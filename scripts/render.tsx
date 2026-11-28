@@ -24,6 +24,7 @@ import {
   SquareCheck,
 } from "lucide-react";
 import { Button } from "../src/ui/components/ui/button";
+import { Card } from "../src/ui/components/ui/card";
 import { Input } from "../src/ui/components/ui/input";
 import { Select } from "../src/ui/components/ui/select";
 
@@ -161,69 +162,71 @@ function Shell({ site }: { site: string }) {
             </div>
           </div>
         </header>
-        <div className="controls">
-          <div className="search-wrap">
-            <Search />
-            <Input
-              id="search"
-              type="search"
-              placeholder="Search chat titles"
-              aria-label="Search chat titles"
-            />
-          </div>
-          <div className="row">
-            <label className="field">
-              <span>Show</span>
-              <Select id="filter" aria-label="Show" options={filterOptions} />
-            </label>
-            <label className="field">
-              <span>Sort by</span>
-              <Select id="sort" aria-label="Sort by" options={sortOptions} />
-            </label>
-          </div>
-          <div className="scan-row">
-            <Button id="scan" variant="outline">
-              <RefreshCw />
-              Load more chats
-            </Button>
-            <Button id="stop" variant="outline" disabled>
-              <Square fill="currentColor" />
-              Stop
-            </Button>
-          </div>
-        </div>
-        <div
-          id="systemStatus"
-          className="status-panel"
-          role="group"
-          aria-labelledby="statusLabel"
-        >
-          <div
-            className="status-readout"
-            role="status"
-            aria-live="polite"
-            aria-atomic="false"
-          >
-            <div className="status-heading">
-              <strong id="statusLabel">Status:</strong>
-              <p id="status" />
+        <section className="control-panel" aria-label="Controls">
+          <div className="controls">
+            <div className="search-wrap">
+              <Search />
+              <Input
+                id="search"
+                type="search"
+                placeholder="Search chat titles"
+                aria-label="Search chat titles"
+              />
             </div>
-            <dl className="status-counts">
-              <div aria-atomic="true">
-                <dt>Discovered</dt>
-                <dd id="count">0</dd>
-              </div>
-              <div aria-atomic="true">
-                <dt id="selectionMetricLabel">Selected</dt>
-                <dd id="selection">0</dd>
-              </div>
-              <div aria-atomic="true">
-                <dt>Protected</dt>
-                <dd id="protectedCount">0</dd>
-              </div>
-            </dl>
+            <div className="row">
+              <label className="field">
+                <span>Show</span>
+                <Select id="filter" aria-label="Show" options={filterOptions} />
+              </label>
+              <label className="field">
+                <span>Sort by</span>
+                <Select id="sort" aria-label="Sort by" options={sortOptions} />
+              </label>
+            </div>
+            <div className="scan-row">
+              <Button id="scan" variant="outline">
+                <RefreshCw />
+                Load more chats
+              </Button>
+              <Button id="stop" variant="outline" disabled>
+                <Square fill="currentColor" />
+                Stop
+              </Button>
+            </div>
           </div>
-          <div id="selectionBar" className="status-actions">
+          <div
+            id="systemStatus"
+            className="status-panel"
+            role="group"
+            aria-labelledby="statusLabel"
+          >
+            <div
+              className="status-readout"
+              role="status"
+              aria-live="polite"
+              aria-atomic="false"
+            >
+              <div className="status-heading">
+                <strong id="statusLabel">Status:</strong>
+                <p id="status" />
+              </div>
+              <dl className="status-counts">
+                <Card aria-atomic="true">
+                  <dt>Discovered</dt>
+                  <dd id="count">0</dd>
+                </Card>
+                <Card aria-atomic="true">
+                  <dt id="selectionMetricLabel">Selected</dt>
+                  <dd id="selection">0</dd>
+                </Card>
+                <Card aria-atomic="true">
+                  <dt>Protected</dt>
+                  <dd id="protectedCount">0</dd>
+                </Card>
+              </dl>
+            </div>
+          </div>
+          <div id="selectionBar" className="list-toolbar">
             <div id="selectionControl">
               <label>
                 <input
@@ -258,8 +261,10 @@ function Shell({ site }: { site: string }) {
               </Button>
             </nav>
           </div>
-        </div>
-        <div id="list" aria-label="Chats" />
+        </section>
+        <section className="chat-list" aria-label="Chats">
+          <div id="list" />
+        </section>
         <footer>
           <Button id="delete" variant="destructive" disabled>
             <Trash2 />

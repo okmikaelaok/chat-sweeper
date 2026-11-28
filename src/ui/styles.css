@@ -45,6 +45,7 @@
   ::before,
   ::after {
     border-color: var(--border);
+    --tw-border-style: solid;
   }
 
   body {
@@ -145,7 +146,7 @@ option {
   height: 13px;
 }
 
-.status-actions label {
+.list-toolbar label {
   display: inline-flex;
   gap: 8px;
   align-items: center;
@@ -355,6 +356,8 @@ dialog::backdrop {
   --header-control-size: 36px;
   --icon-control-size: var(--page-control-size);
   --page-control-size: 32px;
+  --radius-card: 10px;
+  --border-width-card: 1px;
 }
 
 :root[data-theme="dark"],
@@ -1073,9 +1076,7 @@ input[type="checkbox"]:indeterminate::before {
 
 .status-counts > div {
   padding: 6px 8px;
-  background: var(--card);
-  border: 1px solid var(--control-border);
-  border-radius: 7px;
+  border-color: var(--control-border);
 }
 
 .status-counts > div:has(#selection) {
@@ -1100,12 +1101,27 @@ input[type="checkbox"]:indeterminate::before {
   color: var(--primary);
 }
 
-.status-actions {
+.control-panel {
   display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  min-height: 0;
+}
+
+.chat-list {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.list-toolbar {
+  display: flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding-top: 8px;
+  margin: 0 var(--panel-inline-padding) 16px;
 }
 
 #about {
@@ -1360,7 +1376,7 @@ dialog a {
     gap: 8px;
   }
 
-  .status-actions {
+  .list-toolbar {
     flex-wrap: wrap;
   }
 }
@@ -1395,6 +1411,11 @@ dialog a {
 @media (max-height: 600px) {
   #panel {
     overflow-y: auto;
+  }
+
+  .chat-list {
+    flex-shrink: 0;
+    min-height: 160px;
   }
 
   #list {
