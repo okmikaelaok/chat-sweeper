@@ -33,7 +33,7 @@ Find protected chats through **Show → Protected**. Saved IDs that have not bee
 
 ## Delete and follow progress
 
-The red **Delete selected chats** button starts permanent deletion directly, without a ChatSweeper confirmation popup. Before clicking, check the Selected total and the note in Status about any selected chats outside the current page. Protected chats are excluded.
+The red **Delete selected chats** button deletes a single selected chat directly. With **2 or more** chats selected, it first asks for confirmation: a dialog shows how many chats will be deleted and the first few titles. **Cancel**, Escape or Enter (Cancel has focus) close it without deleting anything; **Delete N** starts the deletion. With the site’s sidebar closed, nothing starts and the button explains that the sidebar must be open. Before clicking, check the Selected total and the note in Status about any selected chats outside the current page. Protected chats are excluded.
 
 During the run, the list follows the active chat, switches pages automatically and labels rows **Queued**, **Deleting…**, **Deleted**, **Protected · skipped** or **Check required**. It shows the discovered chats in a fixed order, including protected neighbours, so filters cannot hide the active item. Only the selected, unprotected IDs enter the queue. At most 50 rows render at once. Search, Show and Sort are locked while deletion runs. Select all stays visible and is disabled during deletion.
 

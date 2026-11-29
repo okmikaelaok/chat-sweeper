@@ -372,6 +372,10 @@
           [...$("list").querySelectorAll(".chat-label")].map(
             (label) => label.firstChild.textContent,
           );
+        const deleteSelected = () => {
+          $("delete").click();
+          if ($("delete-dialog")?.open) $("delete-confirm").click();
+        };
         const change = (id, value) => {
           $(id).value = value;
           $(id).dispatchEvent(new Event("input"));
@@ -683,7 +687,7 @@
         );
         change("search", "");
         $("all").click();
-        $("delete").click();
+        deleteSelected();
         await wait(() => deleted.length === 2);
         $("stop").click();
         await wait(finished);
@@ -699,7 +703,7 @@
         otherMenu.setAttribute("role", "menu");
         otherMenu.textContent = "Unrelated menu";
         document.body.append(otherMenu);
-        $("delete").click();
+        deleteSelected();
         await wait(finished);
         assert(
           deleted.length === 2 &&
@@ -950,10 +954,32 @@
               "Protected neighbours are visibly labelled skipped",
             );
         };
+        const deletedBeforeDialog = deleted.length;
         $("delete").click();
+        const deleteDialog = $("delete-dialog");
         assert(
-          !$("confirm") && !$("stop").disabled,
-          "Direct deletion starts the queue with Stop available and no extension overlay",
+          deleteDialog?.open &&
+            $("delete-title").textContent === "Delete 2 chats?" &&
+            $("delete-confirm").textContent.trim() === "Delete 2" &&
+            $("delete-preview").children.length === 2 &&
+            ui.activeElement === $("delete-cancel") &&
+            $("stop").disabled &&
+            deleted.length === deletedBeforeDialog,
+          "Deleting 2 or more chats asks for confirmation first, with Cancel focused",
+        );
+        $("delete-cancel").click();
+        assert(
+          !deleteDialog.open &&
+            $("stop").disabled &&
+            deleted.length === deletedBeforeDialog &&
+            $("selection").textContent === "2",
+          "Cancel closes the confirmation without deleting anything",
+        );
+        $("delete").click();
+        $("delete-confirm").click();
+        assert(
+          !deleteDialog.open && !$("stop").disabled,
+          "Confirming starts the deletion queue with Stop available",
         );
         await wait(finished);
         onChatDialog = null;
@@ -1060,7 +1086,7 @@
           ":" +
           protectedBeforeStart;
         storageFixture.data[protectedKey] = true;
-        $("delete").click();
+        deleteSelected();
         await wait(finished);
         assert(
           deleted.length === beforeProtectedRun &&

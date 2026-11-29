@@ -1322,6 +1322,49 @@ dialog a {
   text-underline-offset: 3px;
 }
 
+.confirm-dialog h2 {
+  margin: 0 0 4px;
+  font-size: 20px;
+}
+
+.confirm-dialog ul {
+  list-style: disc inside;
+  margin: 8px 0 18px;
+  padding-left: 4px;
+  color: var(--foreground);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.confirm-dialog li {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.dialog-actions button {
+  height: var(--field-height);
+  padding: 0 18px;
+}
+
+#delete-confirm {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border-color: var(--danger-border);
+}
+
+#delete-confirm:enabled:hover {
+  background: color-mix(in srgb, var(--danger-bg) 82%, var(--danger));
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
 .about-heading {
   display: flex;
   align-items: center;

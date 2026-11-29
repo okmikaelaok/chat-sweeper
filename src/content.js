@@ -242,7 +242,8 @@
     );
     $("deleted-note").hidden =
       !!deletionRun || $("filter").value !== "deleted" || !deletedChats.size;
-    const navigatingLocked = busy || $("aboutDialog").open;
+    const navigatingLocked =
+      busy || $("aboutDialog").open || $("delete-dialog").open;
     const locked = navigatingLocked || !!deletionRun;
     setText("count", [...chats.values()].filter((c) => !c.unresolved).length);
     setText("protectedCount", protection.count);
@@ -629,6 +630,31 @@
     render();
   };
   $("aboutDialog").addEventListener("close", render);
+  $("delete-dialog").addEventListener("close", render);
+  const openDeleteConfirm = ChatSweeperDialogs.anchor(
+    $("delete-dialog"),
+    $("delete"),
+    $("panel"),
+  );
+  function showDeleteConfirm(targets) {
+    const count = targets.size;
+    setText("delete-title", `Delete ${count} chats?`);
+    setText("delete-confirm", `Delete ${count}`);
+    const titles = orderRows(
+      [...chats.values()].filter((chat) => targets.has(chat.id)),
+    ).map((chat) => shortTitle(chat.title));
+    const lines = titles.slice(0, 3);
+    if (titles.length > 3) lines.push(`…and ${titles.length - 3} more`);
+    $("delete-preview").replaceChildren(
+      ...lines.map((text) => {
+        const item = document.createElement("li");
+        item.textContent = text;
+        return item;
+      }),
+    );
+    openDeleteConfirm();
+    render();
+  }
   $("stop").onclick = () => {
     stopped = true;
     status("Stopping…");
@@ -882,8 +908,14 @@
         Math.max(0, (list.clientHeight - rowBounds.height) / 2);
     }
   }
-  $("delete").onclick = async () => {
-    if (busy || savingProtection.size || $("aboutDialog").open) return;
+  const deleteChats = async (confirmed = false) => {
+    if (
+      busy ||
+      savingProtection.size ||
+      $("aboutDialog").open ||
+      $("delete-dialog").open
+    )
+      return;
     if (!protection.ready) return;
     const targets = new Set(
       [...selected].filter((id) => chats.has(id) && !protection.has(id)),
@@ -901,6 +933,10 @@
           site.name +
           "’s sidebar menus. Expand the sidebar and try again.",
       );
+      return;
+    }
+    if (targets.size >= 2 && !confirmed) {
+      showDeleteConfirm(targets);
       return;
     }
     // Keep a fixed view, including protected neighbours, while site rows disappear.
@@ -966,6 +1002,12 @@
       resumeSidebarRefresh();
     }
   };
+  $("delete").onclick = () => deleteChats();
+  $("delete-confirm").onclick = () => {
+    $("delete-dialog").close();
+    deleteChats(true);
+  };
+  $("delete-cancel").onclick = () => $("delete-dialog").close();
   function scheduleSidebarRefresh() {
     needsSidebarRefresh = true;
     if (scheduled !== null) return;

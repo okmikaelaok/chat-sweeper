@@ -63,6 +63,30 @@ const brandIcon =
 export const BrandIcon = () => (
   <img src={brandIcon} alt="" className="brand-icon" width="32" height="32" />
 );
+function DeleteDialog({ site }: { site: string }) {
+  return (
+    <dialog
+      id="delete-dialog"
+      className="confirm-dialog"
+      aria-labelledby="delete-title"
+      aria-describedby="delete-description"
+    >
+      <h2 id="delete-title">Delete chats?</h2>
+      <p id="delete-description">
+        They will be permanently deleted from {site}. This can’t be undone.
+      </p>
+      <ul id="delete-preview" />
+      <div className="dialog-actions">
+        <Button id="delete-cancel" variant="outline">
+          Cancel
+        </Button>
+        <Button id="delete-confirm" variant="destructive">
+          Delete
+        </Button>
+      </div>
+    </dialog>
+  );
+}
 export function AboutDialog() {
   return (
     <dialog id="aboutDialog" aria-labelledby="aboutTitle">
@@ -292,6 +316,7 @@ function Shell({ site }: { site: string }) {
         </footer>
       </section>
       <AboutDialog />
+      <DeleteDialog site={site} />
     </>
   );
 }
