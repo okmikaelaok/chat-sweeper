@@ -33,6 +33,8 @@
     deletionRun = null;
   let scheduled = null,
     needsSidebarRefresh = false;
+  const REOPEN_KEY = "chatsweeper:reopen-panel";
+  let openRequestedAt = 0;
   const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   const visible = (el) => !!el && el.getClientRects().length > 0;
   const setText = (id, value) => {
@@ -351,6 +353,7 @@
       return;
     }
     emptyListMessage?.remove();
+    const currentId = site.currentId();
     visibleRows.forEach((chat, index) => {
       let view = rowViews.get(chat.id);
       if (!view) {
@@ -370,7 +373,11 @@
       } = view;
       const protectedChat = protection.has(chat.id),
         saving = savingProtection.has(chat.id);
-      row.className = protectedChat ? "chat protected" : "chat";
+      const current = chat.id === currentId;
+      row.className =
+        "chat" +
+        (protectedChat ? " protected" : "") +
+        (current ? " current" : "");
       row.dataset.chatId = chat.id;
       const recordedState = deletionRun?.states.get(chat.id);
       const state =
@@ -412,7 +419,11 @@
         open.setAttribute("href", chat.url);
       open.setAttribute("aria-label", "Open " + chat.title);
       open.setAttribute("aria-disabled", String(locked));
-      open.onclick = locked ? (e) => e.preventDefault() : null;
+      if (current) open.setAttribute("aria-current", "page");
+      else open.removeAttribute("aria-current");
+      open.onclick = locked
+        ? (e) => e.preventDefault()
+        : (e) => openChat(e, chat.id);
       lock.title = saving
         ? "Saving protection…"
         : protectedChat
@@ -446,6 +457,21 @@
       render();
       resumeSidebarRefresh();
     }
+  }
+  function openChat(event, id) {
+    if (
+      event.button !== 0 ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.altKey
+    )
+      return;
+    openRequestedAt = Date.now();
+    const link = links().find((el) => chatId(el) === id);
+    if (!link) return;
+    event.preventDefault();
+    link.click();
   }
   function toggle() {
     $("panel").hidden = !$("panel").hidden;
@@ -847,6 +873,22 @@
   });
   window.addEventListener("focus", scheduleSidebarRefresh);
   window.addEventListener("popstate", scheduleSidebarRefresh);
+  window.navigation?.addEventListener(
+    "navigatesuccess",
+    scheduleSidebarRefresh,
+  );
+  window.addEventListener("pagehide", () => {
+    if ($("panel").hidden || Date.now() - openRequestedAt > 10000) return;
+    try {
+      sessionStorage.setItem(REOPEN_KEY, "1");
+    } catch {}
+  });
+  try {
+    if (sessionStorage.getItem(REOPEN_KEY)) {
+      sessionStorage.removeItem(REOPEN_KEY);
+      toggle();
+    }
+  } catch {}
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) scheduleSidebarRefresh();
   });

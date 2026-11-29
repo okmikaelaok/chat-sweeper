@@ -200,6 +200,7 @@ globalThis.ChatSites = (() => {
       label,
       url,
       urlForId,
+      currentId: () => hrefId(loc.href),
       emptyMessage,
       isRelevantMutation,
     };

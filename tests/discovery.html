@@ -54,7 +54,8 @@
   <script src="../extension/sites.js"></script>
   <script>
     const forLocation = ChatSites.forLocation;
-    ChatSites.forLocation = () => forLocation(new URL(origin));
+    const fakeLocation = new URL(origin);
+    ChatSites.forLocation = () => forLocation(fakeLocation);
   </script>
   <script src="../extension/protection.js"></script>
   <script src="../extension/ui.js"></script>
@@ -249,6 +250,73 @@
           $("status").textContent === "",
           "Sorting clears the previous scan notice",
         );
+        const chatRow = (id) =>
+          $("list").querySelector(`.chat[data-chat-id="${id}"]`);
+        const navigate = (id) => {
+          fakeLocation.href = chatUrl(id);
+          window.dispatchEvent(new PopStateEvent("popstate"));
+        };
+        navigate("second");
+        await wait(() => chatRow("second")?.classList.contains("current"));
+        assert(
+          $("list").querySelectorAll(".chat.current").length === 1 &&
+            chatRow("second")
+              .querySelector(".open-chat")
+              .getAttribute("aria-current") === "page" &&
+            getComputedStyle(chatRow("second")).outlineStyle === "solid",
+          "The chat open in this tab is highlighted",
+        );
+        const currentEye = getComputedStyle(
+            chatRow("second").querySelector(".open-chat"),
+          ),
+          otherEye = getComputedStyle(
+            chatRow("third").querySelector(".open-chat"),
+          ),
+          openOutline = getComputedStyle(chatRow("second")).outlineColor;
+        assert(
+          currentEye.borderTopColor === openOutline &&
+            currentEye.backgroundColor === openOutline &&
+            currentEye.color !== openOutline &&
+            otherEye.borderTopColor !== openOutline,
+          "The open chat's eye button stays switched on",
+        );
+        let routedTo = null;
+        const route = (event) => {
+          event.preventDefault();
+          routedTo = event.target.closest("[data-testid]")?.dataset.testid;
+        };
+        rows.addEventListener("click", route);
+        chatRow("third").querySelector(".open-chat").click();
+        rows.removeEventListener("click", route);
+        assert(
+          routedTo === "history-item-third" && !$("panel").hidden,
+          "Opening a chat uses the site's own link and keeps the panel open",
+        );
+        navigate("third");
+        await wait(() => chatRow("third")?.classList.contains("current"));
+        assert(
+          !chatRow("second").classList.contains("current") &&
+            !chatRow("second")
+              .querySelector(".open-chat")
+              .hasAttribute("aria-current"),
+          "The highlight moves when another chat opens",
+        );
+        document.querySelector('[data-testid="history-item-second"]').remove();
+        const fallbackOpen = chatRow("second").querySelector(".open-chat");
+        fallbackOpen.addEventListener(
+          "click",
+          (event) => event.preventDefault(),
+          {
+            once: true,
+          },
+        );
+        fallbackOpen.click();
+        window.dispatchEvent(new PageTransitionEvent("pagehide"));
+        assert(
+          sessionStorage.getItem("chatsweeper:reopen-panel") === "1",
+          "Opening a chat by full page load remembers to reopen the panel",
+        );
+        sessionStorage.removeItem("chatsweeper:reopen-panel");
         document.getElementById("result").textContent =
           "PASS: " + checks + " " + provider + " live discovery checks";
       } catch (error) {

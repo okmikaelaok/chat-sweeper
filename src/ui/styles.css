@@ -871,6 +871,11 @@ input[type="checkbox"]:indeterminate::before {
   border-color: var(--primary);
 }
 
+.chat.current {
+  outline: 2px solid var(--foreground);
+  outline-offset: 2px;
+}
+
 .chat-label {
   cursor: pointer;
   color: var(--foreground);
@@ -981,6 +986,12 @@ input[type="checkbox"]:indeterminate::before {
   border-color: var(--primary);
   background: var(--accent);
   color: var(--primary);
+}
+
+#panel .open-chat[aria-current="page"] {
+  border-color: var(--foreground);
+  background: var(--foreground);
+  color: var(--card);
 }
 
 #panel .open-chat:focus-visible {
