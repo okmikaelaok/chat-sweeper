@@ -277,6 +277,14 @@ function Shell({ site }: { site: string }) {
           <div id="list" />
         </section>
         <footer>
+          <span
+            id="delete-tip"
+            className="tip delete-tip"
+            aria-hidden="true"
+            hidden
+          >
+            Open {site}’s sidebar to delete chats.
+          </span>
           <Button id="delete" variant="destructive" disabled>
             <Trash2 />
             <span id="deleteLabel">Delete selected chats</span>

@@ -309,41 +309,51 @@
     $("stop").disabled = !busy;
     renderChatRows(visibleRows, locked);
   }
+  function shake(element) {
+    element.classList.remove("shake");
+    void element.offsetWidth;
+    element.classList.add("shake");
+  }
+  function attachTip(target, tip, area, shouldShow) {
+    const show = () => {
+      if (shouldShow()) tip.hidden = false;
+    };
+    const hide = () => (tip.hidden = true);
+    target.addEventListener("pointerenter", show);
+    target.addEventListener("focus", show);
+    target.addEventListener("blur", hide);
+    target.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") hide();
+    });
+    target.addEventListener("animationend", () =>
+      target.classList.remove("shake"),
+    );
+    area.addEventListener("pointerleave", hide);
+  }
   function createChatRow(id) {
     const row = document.createElement("div");
     const check = document.createElement("input");
     check.type = "checkbox";
     const tip = document.createElement("span");
-    tip.className = "protect-tip";
+    tip.className = "tip protect-tip";
     tip.textContent = "Protected. Unprotect to select.";
     tip.setAttribute("aria-hidden", "true");
     tip.hidden = true;
-    const unavailable = () => check.getAttribute("aria-disabled") === "true";
     check.onclick = (event) => {
       if (!protection.has(id) || savingProtection.has(id)) return;
       event.preventDefault();
-      check.classList.remove("shake");
-      void check.offsetWidth;
-      check.classList.add("shake");
+      shake(check);
       tip.hidden = false;
       status(
         `“${shortTitle(chats.get(id)?.title || id)}” is protected, so it can't be selected for deletion. Click its shield to unprotect it first.`,
       );
     };
-    check.addEventListener("animationend", () =>
-      check.classList.remove("shake"),
+    attachTip(
+      check,
+      tip,
+      row,
+      () => check.getAttribute("aria-disabled") === "true",
     );
-    check.addEventListener("pointerenter", () => {
-      if (unavailable()) tip.hidden = false;
-    });
-    check.addEventListener("focus", () => {
-      if (unavailable()) tip.hidden = false;
-    });
-    check.addEventListener("blur", () => (tip.hidden = true));
-    check.addEventListener("keydown", (event) => {
-      if (event.key === "Escape") tip.hidden = true;
-    });
-    row.addEventListener("pointerleave", () => (tip.hidden = true));
     check.onchange = () => {
       check.checked && !protection.has(id) && !savingProtection.has(id)
         ? selected.add(id)
@@ -606,6 +616,12 @@
     render();
   };
   $("aboutClose").onclick = () => $("aboutDialog").close();
+  attachTip(
+    $("delete"),
+    $("delete-tip"),
+    $("delete").parentElement,
+    () => !deletionRun && !links().some(visible),
+  );
   $("clear-deleted").onclick = () => {
     deletedChats.clear();
     currentPage = 0;
@@ -877,6 +893,9 @@
       return;
     }
     if (!links().some(visible)) {
+      sidebarShown = false;
+      shake($("delete"));
+      $("delete-tip").hidden = false;
       status(
         "Sidebar closed; ChatSweeper deletes chats through " +
           site.name +

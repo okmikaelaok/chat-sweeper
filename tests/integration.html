@@ -1009,6 +1009,26 @@
             $("selection").textContent === selectedWithSidebar,
           "Deleting with the sidebar closed does not start and explains why",
         );
+        const deleteTip = $("delete-tip");
+        assert(
+          $("delete").classList.contains("shake") &&
+            deleteTip &&
+            !deleteTip.hidden &&
+            deleteTip.getAttribute("aria-hidden") === "true" &&
+            deleteTip.textContent ===
+              "Open " + adapter.name + "’s sidebar to delete chats.",
+          "Delete shakes and shows a sidebar tooltip when the sidebar is closed",
+        );
+        $("delete").dispatchEvent(
+          new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+        );
+        assert(deleteTip.hidden, "Escape closes the Delete tooltip");
+        window.dispatchEvent(new Event("focus"));
+        await pause(400);
+        assert(
+          $("status").textContent === "Open sidebar to delete.",
+          "A sidebar check after clicking Delete keeps the Delete explanation",
+        );
         sidebarFixture.hidden = false;
         $("delete").click();
         sidebarFixture.hidden = true;
