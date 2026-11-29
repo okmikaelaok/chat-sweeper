@@ -795,7 +795,7 @@ input[type="checkbox"]::before {
   transform: scale(0);
 }
 
-input[type="checkbox"]:not(:disabled):hover {
+input[type="checkbox"]:not(:disabled, [aria-disabled="true"]):hover {
   border-color: var(--primary);
 }
 
