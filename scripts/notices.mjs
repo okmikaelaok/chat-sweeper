@@ -16,6 +16,6 @@ for (const dir of Object.keys(lock.packages)) {
     /^(license|licence|notice)(\.|$)/i.test(name),
   );
   for (const file of files)
-    text += `\n${file}\n${await readFile(dir + "/" + file, "utf8")}\n`;
+    text += `\n${file}\n${(await readFile(dir + "/" + file, "utf8")).replace(/\r\n/g, "\n")}\n`;
 }
 await writeFile("licenses/dependencies.txt", text);
