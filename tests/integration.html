@@ -369,14 +369,38 @@
         panel.style.width = panelWidth;
 
         const listTitles = () =>
-          [...$("list").querySelectorAll(".chat a")].map(
-            (a) => a.firstChild.textContent,
+          [...$("list").querySelectorAll(".chat-label")].map(
+            (label) => label.firstChild.textContent,
           );
         const change = (id, value) => {
           $(id).value = value;
           $(id).dispatchEvent(new Event("input"));
         };
         change("search", "First");
+        const clickRow = $("list").querySelector(".chat"),
+          clickTitle = clickRow.querySelector(".chat-label"),
+          clickOpen = clickRow.querySelector("a.open-chat"),
+          clickBefore = Number($("selection").textContent),
+          panelScroll = $("panel").scrollTop;
+        assert(
+          clickTitle &&
+            !clickTitle.closest("a") &&
+            clickOpen?.href &&
+            clickOpen.getAttribute("aria-label") === "Open " + clickTitle.title,
+          "Only the eye button opens the chat",
+        );
+        clickTitle.click();
+        const clickSelected =
+          clickRow.querySelector("input").checked &&
+          Number($("selection").textContent) === clickBefore + 1;
+        clickTitle.click();
+        assert(
+          clickSelected &&
+            !clickRow.querySelector("input").checked &&
+            Number($("selection").textContent) === clickBefore,
+          "Clicking a chat title selects and unselects the chat",
+        );
+        $("panel").scrollTop = panelScroll;
         $("list").querySelector(".lock").click();
         await wait(() => $("list").getAttribute("aria-busy") === "false");
         assert(
@@ -691,7 +715,7 @@
         const savedRow = $("list").querySelector(".chat"),
           savedSibling = savedRow.nextElementSibling;
         const savedLock = savedRow.querySelector(".lock"),
-          savedTitle = savedRow.querySelector("a");
+          savedTitle = savedRow.querySelector(".chat-label");
         savedLock.focus({ preventScroll: true });
         $("list").scrollTop = 80;
         const beforeBounds = savedTitle.getBoundingClientRect(),
@@ -809,8 +833,11 @@
           "Long display titles are limited to 80 characters including the ellipsis",
         );
         assert(
-          longRow.querySelector("a").title === longTitle &&
-            longRow.querySelector("a").getAttribute("aria-label") === longTitle,
+          longRow.querySelector(".chat-label").title === longTitle &&
+            longRow.querySelector("input").getAttribute("aria-label") ===
+              "Select " + longTitle &&
+            longRow.querySelector(".open-chat").getAttribute("aria-label") ===
+              "Open " + longTitle,
           "The full title remains available on hover and to assistive technology",
         );
         assert(

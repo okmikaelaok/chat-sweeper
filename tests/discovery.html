@@ -81,8 +81,8 @@
         const root = document.getElementById("chatsweeper-root").shadowRoot,
           $ = (id) => root.getElementById(id);
         const titles = () =>
-          [...$("list").querySelectorAll(".chat a")].map(
-            (a) => a.firstChild.textContent,
+          [...$("list").querySelectorAll(".chat-label")].map(
+            (label) => label.firstChild.textContent,
           );
         $("launch").click();
         await wait(() => $("count").textContent === "3");
@@ -127,7 +127,7 @@
           "Attribute updates are detected while unrelated messages continue streaming",
         );
         assert(
-          $("list").querySelector(".chat a").href === chatUrl("saved-new"),
+          $("list").querySelector(".open-chat").href === chatUrl("saved-new"),
           "A newly assigned chat ID is visible on the first page",
         );
         clearInterval(streaming);

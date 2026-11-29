@@ -13,6 +13,7 @@ import {
   Sun,
   Moon,
   ExternalLink,
+  Eye,
   MessageSquare,
   ChevronLeft,
   ChevronRight,
@@ -283,7 +284,7 @@ export const shells = Object.fromEntries(
   ]),
 );
 export const icons = Object.fromEntries(
-  Object.entries({ shield: ShieldCheck }).map(([name, Icon]) => [
+  Object.entries({ shield: ShieldCheck, eye: Eye }).map(([name, Icon]) => [
     name,
     renderToStaticMarkup(<Icon aria-hidden="true" />),
   ]),

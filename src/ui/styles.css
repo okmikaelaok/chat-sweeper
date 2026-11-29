@@ -869,9 +869,9 @@ input[type="checkbox"]:indeterminate::before {
   border-color: var(--primary);
 }
 
-.chat a {
+.chat-label {
+  cursor: pointer;
   color: var(--foreground);
-  text-decoration: none;
   flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
@@ -951,6 +951,45 @@ input[type="checkbox"]:indeterminate::before {
   color: var(--primary);
   background: var(--accent);
   border-color: var(--primary) !important;
+}
+
+.chat:has(input:disabled) .chat-label {
+  cursor: default;
+}
+
+#panel .open-chat {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: var(--icon-control-size);
+  height: var(--icon-control-size);
+  padding: 5px;
+  border: 2px solid var(--control-border);
+  border-radius: 9px;
+  background: var(--background);
+  color: var(--muted-foreground);
+}
+
+#panel .open-chat svg {
+  width: 18px;
+  height: 18px;
+}
+
+#panel .open-chat:hover {
+  border-color: var(--primary);
+  background: var(--accent);
+  color: var(--primary);
+}
+
+#panel .open-chat:focus-visible {
+  border-color: var(--primary);
+  outline: none;
+}
+
+#panel .open-chat[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: default;
+  pointer-events: none;
 }
 
 .pagination {
@@ -1379,7 +1418,7 @@ dialog a {
     gap: 8px;
   }
 
-  .chat a {
+  .chat-label {
     font-size: 15px;
   }
 

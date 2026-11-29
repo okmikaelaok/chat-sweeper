@@ -281,7 +281,10 @@
       status("", "selection");
       render();
     };
-    const a = document.createElement("a");
+    check.id = "chat-check-" + id;
+    const titleLabel = document.createElement("label");
+    titleLabel.className = "chat-label";
+    titleLabel.htmlFor = check.id;
     const title = document.createElement("span");
     title.className = "chat-title";
     const metadata = document.createElement("small");
@@ -299,14 +302,28 @@
     idLabel.className = "chat-id";
     idLabel.id = "chat-id-" + id;
     idLabel.textContent = "ID: " + id;
-    a.append(title, metadata, idLabel);
-    a.setAttribute("aria-describedby", metadata.id + " " + idLabel.id);
+    titleLabel.append(title, metadata, idLabel);
+    check.setAttribute("aria-describedby", metadata.id + " " + idLabel.id);
+    const open = document.createElement("a");
+    open.className = "open-chat";
+    open.title = "Open chat";
+    open.innerHTML = ui.icons.eye;
     const lock = document.createElement("button");
     lock.className = "lock";
     lock.innerHTML = ui.icons.shield;
     lock.onclick = () => setProtection(id, !protection.has(id));
-    row.append(check, a, lock);
-    return { row, check, a, title, metadata, savedLabel, stateLabel, lock };
+    row.append(check, titleLabel, open, lock);
+    return {
+      row,
+      check,
+      titleLabel,
+      title,
+      metadata,
+      savedLabel,
+      stateLabel,
+      open,
+      lock,
+    };
   }
   function renderChatRows(visibleRows, locked) {
     const list = $("list");
@@ -340,8 +357,17 @@
         view = createChatRow(chat.id);
         rowViews.set(chat.id, view);
       }
-      const { row, check, a, title, metadata, savedLabel, stateLabel, lock } =
-        view;
+      const {
+        row,
+        check,
+        titleLabel,
+        title,
+        metadata,
+        savedLabel,
+        stateLabel,
+        open,
+        lock,
+      } = view;
       const protectedChat = protection.has(chat.id),
         saving = savingProtection.has(chat.id);
       row.className = protectedChat ? "chat protected" : "chat";
@@ -381,10 +407,12 @@
       const displayedTitle = shortTitle(chat.title);
       if (title.textContent !== displayedTitle)
         title.textContent = displayedTitle;
-      a.title = chat.title;
-      a.setAttribute("aria-label", chat.title);
-      if (a.getAttribute("href") !== chat.url) a.setAttribute("href", chat.url);
-      a.onclick = locked ? (e) => e.preventDefault() : null;
+      titleLabel.title = chat.title;
+      if (open.getAttribute("href") !== chat.url)
+        open.setAttribute("href", chat.url);
+      open.setAttribute("aria-label", "Open " + chat.title);
+      open.setAttribute("aria-disabled", String(locked));
+      open.onclick = locked ? (e) => e.preventDefault() : null;
       lock.title = saving
         ? "Saving protection…"
         : protectedChat
