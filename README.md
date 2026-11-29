@@ -9,16 +9,19 @@
 
 ## Features
 
-Dark mode and the main chat management features are ready for this early release. Light mode is still being refined.
+Dark mode, light mode and the main chat management features are ready for this early release.
 
-- **Discover** : count sidebar chats and check for new entries before loading older history. View 25, 50 or 100 chats per page.
-- **Select** : choose individual chats or select the current page. Selections carry across pages.
-- **Search and show** — search full titles and filter by protection or selection.
-- **Sort** : title A–Z/Z–A or discovery order.
-- **Protect** : save chats you want to keep. Protection persists across reloads and prevents ChatSweeper from deleting those chats.
-- **Delete** : review the selected count in Status, then use **Delete selected chats** to start permanent deletion. The list follows the active row, displays chat IDs and marks protected chats as skipped. Your normal chat list returns automatically when deletion finishes or stops.
-- **Appearance** : shadcn/ui, Tailwind CSS and Lucide icons, with automatic system detection and saved System / Light / Dark themes.
-- **Privacy** : no analytics, private chat API calls or external data collection. Only protected IDs, theme preferences and settings are saved locally.
+- **Detect:** recognises ChatGPT or Gemini automatically. Open ChatSweeper in a tab for each site and switch between them; each tab manages its own site's chats.
+- **Discover:** count sidebar chats and check for new entries before loading older history. View 25, 50 or 100 chats per page.
+- **Select:** choose individual chats or the whole current page. Selections carry across pages.
+- **Open:** the eye button opens a chat like the site's own sidebar, and the open chat is highlighted.
+- **Search and show:** search full titles and filter by selection, protection or deleted chats.
+- **Sort:** title A–Z/Z–A or discovery order.
+- **Protect:** save chats you want to keep. Protection persists across reloads and prevents ChatSweeper from deleting those chats.
+- **Delete:** review the selected count in Status, then use **Delete selected chats** to start permanent deletion. Deleting 2 or more chats asks for confirmation first. The list follows the active row and marks protected chats as skipped, and **Show → Deleted** lists what was deleted in this tab.
+- **Settings:** confirm before deleting, chats per page and opening the panel when the site loads.
+- **Appearance:** shadcn/ui, Tailwind CSS and Lucide icons, with automatic system detection and saved System / Light / Dark themes.
+- **Privacy:** no analytics, private chat API calls or external data collection. Only protected IDs, theme preferences and settings are saved locally.
 
 ## Gallery
 
@@ -73,9 +76,9 @@ Dark mode and the main chat management features are ready for this early release
 No build step or API key is needed.
 
 1. Download `chatsweeper-extension-vX.Y.Z.zip` from the [latest release](https://github.com/okmikaelaok/chat-sweeper/releases/latest).
-2. Extract it. On Windows, right-click the zip and choose `Extract All`. This creates a `chatsweeper-extension-vX.Y.Z` folder.
-3. Open `chrome://extensions` and switch on `Developer mode` (top right).
-4. Click `Load unpacked` and select the extracted `chatsweeper-extension-vX.Y.Z` folder, the one that contains `manifest.json`.
+2. Extract it. On Windows, right-click the zip and choose **Extract All**. This creates a `chatsweeper-extension-vX.Y.Z` folder.
+3. Open `chrome://extensions` and switch on **Developer mode** (top right).
+4. Click **Load unpacked** and select the extracted `chatsweeper-extension-vX.Y.Z` folder, the one that contains `manifest.json`.
 
    <img src="docs/images/load-chatsweeper.png" width="563" alt="Chrome's Extensions page: click Load unpacked, then select the extracted chatsweeper-extension folder in the file picker">
 
@@ -86,9 +89,9 @@ No build step or API key is needed.
 
 **Installing from the source code instead?** Download or clone this repository, then in step 4 select the `extension/` folder inside it.
 
-To update, extract the new zip and copy its files into the folder you loaded before (replace them), click `Reload` on the extension card, then refresh your chat tabs. Don't remove the extension: that deletes your protected chats and settings.
+To update, extract the new zip and copy its files into the folder you loaded before (replace them), click **Reload** on the extension card, then refresh your chat tabs. Don't remove the extension: that deletes your protected chats and settings.
 
-**Browsers** : `Chrome` is locally tested; other desktop `Chromium browsers` are expected to work. `Firefox` is unsupported. Access is limited to Gemini, ChatGPT and ChatGPT's legacy hostname, with `activeTab` and `storage` permissions.
+**Browsers:** Chrome is locally tested; other desktop Chromium browsers are expected to work. Firefox is unsupported. Access is limited to Gemini, ChatGPT and ChatGPT's legacy hostname, with `activeTab` and `storage` permissions.
 
 ## Limitations
 
@@ -113,7 +116,7 @@ npm run package
 
 React/shadcn markup, Tailwind CSS and Lucide icons are compiled at build time and bundled locally. [Development details →](docs/DEVELOPMENT.md)
 
-## License & credits
+## License & Credits
 
 **© 2026 Mikaela Marie Punzalan** · [@okmikaelaok](https://github.com/okmikaelaok)
 
