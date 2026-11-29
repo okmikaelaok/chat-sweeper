@@ -955,6 +955,41 @@
             findRow(protectedId).dataset.state === "protected",
           "Deleted rows are removed and protected neighbours remain",
         );
+        const sidebarFixture = document.getElementById("fixture");
+        change("filter", "all");
+        change("search", "");
+        const sidebarCheck = [...$("list").querySelectorAll(".chat")]
+          .find((row) => !row.classList.contains("protected"))
+          .querySelector("input");
+        sidebarCheck.click();
+        const selectedWithSidebar = $("selection").textContent;
+        sidebarFixture.hidden = true;
+        $("delete").click();
+        assert(
+          $("status").textContent === "Open sidebar to delete." &&
+            $("status").title.includes("Expand") &&
+            $("stop").disabled &&
+            $("selection").textContent === selectedWithSidebar,
+          "Deleting with the sidebar closed does not start and explains why",
+        );
+        sidebarFixture.hidden = false;
+        $("delete").click();
+        sidebarFixture.hidden = true;
+        await wait(
+          () =>
+            $("stop").disabled &&
+            !["Starting deletion…", "Deleting…"].includes(
+              $("status").textContent,
+            ),
+        );
+        assert(
+          $("status").textContent === "Sidebar closed. Deletion stopped." &&
+            $("status").title.includes("Expand"),
+          "Closing the sidebar during deletion explains why it stopped",
+        );
+        sidebarFixture.hidden = false;
+        sidebarCheck.click();
+        change("filter", "all");
         findRow(protectedId).querySelector(".lock").click();
         await wait(() => $("list").getAttribute("aria-busy") === "false");
         const protectedBeforeStart =

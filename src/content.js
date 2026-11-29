@@ -65,6 +65,8 @@
       [/identifiers could not be read/i, "Chat IDs unavailable."],
       [/^No chats detected/i, "No chats found. Check sidebar."],
       [/^Sidebar hidden/i, "Open sidebar to update list."],
+      [/^Sidebar closed during deletion/i, "Sidebar closed. Deletion stopped."],
+      [/^Sidebar closed;/i, "Open sidebar to delete."],
       [
         /is protected, so it can't be selected/i,
         "Unprotect chat to select it.",
@@ -761,6 +763,12 @@
       }
     }
     if (stopped) throw new Error("Deletion stopped.");
+    if (!link && !links().some(visible))
+      throw new Error(
+        "Sidebar closed during deletion. Expand " +
+          site.name +
+          "’s sidebar and try again; no further chats were deleted.",
+      );
     if (!link)
       throw new Error(
         `Cannot locate “${shortTitle(chat.title)}” in the sidebar. Deletion stopped.`,
@@ -814,6 +822,14 @@
     );
     if (!targets.size) {
       status("No unprotected chats selected.");
+      return;
+    }
+    if (!links().some(visible)) {
+      status(
+        "Sidebar closed; ChatSweeper deletes chats through " +
+          site.name +
+          "’s sidebar menus. Expand the sidebar and try again.",
+      );
       return;
     }
     // Keep a fixed view, including protected neighbours, while site rows disappear.
