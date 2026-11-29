@@ -505,6 +505,32 @@
           !$("about-dialog").open,
           "About closes without changing selection",
         );
+        const settingsKey = "chatsweeper:settings",
+          confirmToggle = $("confirm-delete");
+        $("settings").click();
+        assert(
+          $("settings-dialog").open &&
+            $("settings").getAttribute("aria-label") === "Settings" &&
+            confirmToggle?.type === "checkbox" &&
+            confirmToggle.getAttribute("role") === "switch" &&
+            confirmToggle.checked &&
+            ui.activeElement === $("settings-close"),
+          "Settings opens a dialog with delete confirmation switched on by default",
+        );
+        confirmToggle.click();
+        await wait(
+          () => storageFixture.data[settingsKey]?.confirmDelete === false,
+        );
+        await chrome.storage.local.set({
+          [settingsKey]: { confirmDelete: true },
+        });
+        assert(
+          confirmToggle.checked,
+          "Settings changed in another tab update the switch",
+        );
+        $("settings-close").click();
+        await pause(0);
+        assert(!$("settings-dialog").open, "Settings closes");
         change("sort", "az");
         assert(
           listTitles().join("|") === "First chat|Other chat|Second chat",
@@ -686,8 +712,17 @@
           "Completion restores controls and Select all automatically",
         );
         change("search", "");
+        $("confirm-delete").click();
         $("all").click();
-        deleteSelected();
+        assert(
+          Number($("selection").textContent) >= 2,
+          "Two or more chats are selected before deleting without confirmation",
+        );
+        $("delete").click();
+        assert(
+          !$("delete-dialog").open && !$("stop").disabled,
+          "With confirmation switched off, deleting 2 or more chats starts straight away",
+        );
         await wait(() => deleted.length === 2);
         $("stop").click();
         await wait(finished);
@@ -695,6 +730,7 @@
           deleted.length === 2 && $("count").textContent === "1",
           "Stop prevents next chat deletion",
         );
+        $("confirm-delete").click();
         assert(
           $("list").querySelector("input:checked"),
           "Stopped queue entries remain selected for retry",

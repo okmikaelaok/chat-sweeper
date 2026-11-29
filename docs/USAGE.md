@@ -33,7 +33,7 @@ Find protected chats through **Show → Protected**. Saved IDs that have not bee
 
 ## Delete and follow progress
 
-The red **Delete selected chats** button deletes a single selected chat directly. With **2 or more** chats selected, it first asks for confirmation: a dialog shows how many chats will be deleted. **Cancel**, Escape or Enter (Cancel has focus) close it without deleting anything; **Delete N** starts the deletion. With the site’s sidebar closed, nothing starts and the button explains that the sidebar must be open. Before clicking, check the Selected total and the note in Status about any selected chats outside the current page. Protected chats are excluded.
+The red **Delete selected chats** button deletes a single selected chat directly. With **2 or more** chats selected, it first asks for confirmation (you can switch this off in [Settings](#settings)): a dialog shows how many chats will be deleted. **Cancel**, Escape or Enter (Cancel has focus) close it without deleting anything; **Delete N** starts the deletion. With the site’s sidebar closed, nothing starts and the button explains that the sidebar must be open. Before clicking, check the Selected total and the note in Status about any selected chats outside the current page. Protected chats are excluded.
 
 During the run, the list follows the active chat, switches pages automatically and labels rows **Queued**, **Deleting…**, **Deleted**, **Protected · skipped** or **Check required**. It shows the discovered chats in a fixed order, including protected neighbours, so filters cannot hide the active item. Only the selected, unprotected IDs enter the queue. At most 50 rows render at once. Search, Show and Sort are locked while deletion runs. Select all stays visible and is disabled during deletion.
 
@@ -49,6 +49,12 @@ Status uses short messages of up to five words and 32 characters. Hover over the
 
 **Project-folder management is omitted for now** because detection was unreliable. This version does not delete projects.
 
+## Settings
+
+The **gear** button beside About opens Settings. Changes save immediately, stay across reloads and apply to every supported tab.
+
+- **Confirm before deleting** (on by default): asks for confirmation before deleting 2 or more chats. Switch it off to start deletion straight away.
+
 ## Appearance and About
 
 Choose **System**, **Light** or **Dark** beside the site badge. System follows OS changes automatically. Manual preferences are stored locally and shared across supported tabs. Both themes use the same status colours: Discovered and Load more are blue, Selected is purple, Protected is green, and Stop and Delete are red. Text, controls and borders have been enlarged for readability. The **Status:** area below the scan controls contains discovered, selected/deleted and protected totals, operation results and selection details. Select all and page controls sit in the same area. Search, dropdowns and buttons use matching 2px borders that highlight on focus and hover, without an extra outline or ring. About keeps the normal field background on hover. The Status section has no enclosing background, border or divider. Select all and its page scope appear inline with the page controls; selection checkboxes match their adjacent button sizes.
@@ -57,7 +63,7 @@ The **About** button in the header opens a dialog over the panel, immediately be
 
 ## Privacy and checks
 
-No messages or titles are saved to disk, no analytics/remote servers/private API calls are used, and all UI assets are bundled. Only protected IDs and the theme preference are saved locally. Permissions are `activeTab` and `storage`, with static content scripts limited to the three supported HTTPS hosts.
+No messages or titles are saved to disk, no analytics/remote servers/private API calls are used, and all UI assets are bundled. Only protected IDs, the theme preference and Settings are saved locally. Permissions are `activeTab` and `storage`, with static content scripts limited to the three supported HTTPS hosts.
 
 Tests simulate the sites and extension storage. A user has confirmed signed-in chat discovery and deletion on both sites. The updated deletion flow still needs checking on the live sites; UI changes can affect compatibility. Start with a disposable chat. See [development](DEVELOPMENT.md) for build/test commands and limitations.
 

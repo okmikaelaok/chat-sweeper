@@ -36,7 +36,7 @@ Palette tokens are in `src/ui/styles.css`. Theme choices are `system`, `light`, 
 
 The brand source is `extension/assets/chat-sweeper-icon.png` (512×512). Builds preserve the artwork and produce 16, 32, 48 and 128-pixel PNGs for the manifest. The original 512-pixel PNG is retained as the only master copy. The supplied icon is also used in the launcher, header, chooser, favicon and README. A white icon tile keeps black lettering visible in both themes. Chrome's [icon guidance](https://developer.chrome.com/docs/extensions/develop/ui/configure-icons) lists the standard sizes; the full wordmark can be hard to read at toolbar scale.
 
-Protection intentionally retains the pre-rebrand `chat-manager:protected:<provider>:<chat-id>` storage keys. Do not rename or clear those keys without a migration: existing protected chats must remain protected after upgrading. The new theme preference uses `chatsweeper:theme` and stores no chat data.
+Protection intentionally retains the pre-rebrand `chat-manager:protected:<provider>:<chat-id>` storage keys. Do not rename or clear those keys without a migration: existing protected chats must remain protected after upgrading. The theme preference uses `chatsweeper:theme` and Settings use `chatsweeper:settings` (an object such as `{ confirmDelete: true }`); neither stores chat data.
 
 The shadcn/ui components are copied source, not a runtime component service. `components.json` records the registry configuration and `scripts/vendor.mjs` records source URLs. Normal builds do not fetch registry files. The lockfile pins dependencies. `scripts/notices.mjs` assembles their license notices during builds; third-party license terms remain attached to the generated distribution.
 

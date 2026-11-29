@@ -23,6 +23,7 @@ import {
   ArrowDownAZ,
   ArrowDownZA,
   SquareCheck,
+  Settings,
 } from "lucide-react";
 import { Button } from "../src/ui/components/ui/button";
 import { Card } from "../src/ui/components/ui/card";
@@ -83,6 +84,38 @@ function DeleteDialog({ site }: { site: string }) {
           Delete
         </Button>
       </div>
+    </dialog>
+  );
+}
+function SettingsDialog() {
+  return (
+    <dialog id="settings-dialog" aria-labelledby="settings-title">
+      <div className="about-heading">
+        <h2 id="settings-title">Settings</h2>
+        <Button
+          id="settings-close"
+          variant="outline"
+          size="icon"
+          aria-label="Close Settings"
+        >
+          <X />
+        </Button>
+      </div>
+      <label className="setting">
+        <span className="setting-text">
+          <span className="setting-name">Confirm before deleting</span>
+          <span className="setting-hint">
+            Ask first when deleting 2 or more chats.
+          </span>
+        </span>
+        <input
+          id="confirm-delete"
+          type="checkbox"
+          role="switch"
+          className="switch"
+          defaultChecked
+        />
+      </label>
     </dialog>
   );
 }
@@ -180,6 +213,14 @@ function Shell({ site }: { site: string }) {
             </div>
             <div className="header-tools">
               <Theme />
+              <Button
+                id="settings"
+                variant="outline"
+                size="icon"
+                aria-label="Settings"
+              >
+                <Settings />
+              </Button>
               <Button id="about" variant="outline">
                 <Info />
                 About
@@ -314,6 +355,7 @@ function Shell({ site }: { site: string }) {
           </Button>
         </footer>
       </section>
+      <SettingsDialog />
       <AboutDialog />
       <DeleteDialog site={site} />
     </>

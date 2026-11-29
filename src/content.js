@@ -110,6 +110,41 @@
         (error.cause?.message ? " Browser error: " + error.cause.message : ""),
     );
   ChatSweeperTheme.mount(host, $("theme"), status);
+  const SETTINGS_KEY = "chatsweeper:settings";
+  let settings = { confirmDelete: true },
+    settingsRevision = 0;
+  function applySettings(stored) {
+    const values = stored && typeof stored === "object" ? stored : {};
+    settings = {
+      confirmDelete:
+        typeof values.confirmDelete === "boolean" ? values.confirmDelete : true,
+    };
+    $("confirm-delete").checked = settings.confirmDelete;
+  }
+  const initialSettingsRevision = settingsRevision;
+  chrome.storage.local
+    .get(SETTINGS_KEY)
+    .then((values) => {
+      if (settingsRevision === initialSettingsRevision)
+        applySettings(values[SETTINGS_KEY]);
+    })
+    .catch(() => status("Settings could not be loaded."));
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area !== "local" || !changes[SETTINGS_KEY]) return;
+    settingsRevision++;
+    applySettings(changes[SETTINGS_KEY].newValue);
+  });
+  function saveSetting(change) {
+    settingsRevision++;
+    applySettings({ ...settings, ...change });
+    chrome.storage.local
+      .set({ [SETTINGS_KEY]: settings })
+      .catch(() =>
+        status("Setting changed for this tab, but could not be saved."),
+      );
+  }
+  $("confirm-delete").onchange = () =>
+    saveSetting({ confirmDelete: $("confirm-delete").checked });
   const protection = ChatProtection.create(
     site.name.toLowerCase(),
     (changedIds) => {
@@ -243,7 +278,10 @@
     $("deleted-note").hidden =
       !!deletionRun || $("filter").value !== "deleted" || !deletedChats.size;
     const navigatingLocked =
-      busy || $("about-dialog").open || $("delete-dialog").open;
+      busy ||
+      $("about-dialog").open ||
+      $("settings-dialog").open ||
+      $("delete-dialog").open;
     const locked = navigatingLocked || !!deletionRun;
     setText("count", [...chats.values()].filter((c) => !c.unresolved).length);
     setText("protected-count", protection.count);
@@ -261,6 +299,7 @@
     $("next-page").disabled =
       navigatingLocked || (currentPage + 1) * PAGE_SIZE >= rows.length;
     $("about").disabled = busy;
+    $("settings").disabled = busy;
     $("all").checked =
       selectable.length > 0 && selectable.every((c) => selected.has(c.id));
     $("all").indeterminate =
@@ -617,6 +656,17 @@
     render();
   };
   $("about-close").onclick = () => $("about-dialog").close();
+  const openSettings = ChatSweeperDialogs.anchor(
+    $("settings-dialog"),
+    $("settings"),
+    $("panel"),
+  );
+  $("settings").onclick = () => {
+    openSettings();
+    render();
+  };
+  $("settings-close").onclick = () => $("settings-dialog").close();
+  $("settings-dialog").addEventListener("close", render);
   attachTip(
     $("delete"),
     $("delete-tip"),
@@ -901,6 +951,7 @@
       busy ||
       savingProtection.size ||
       $("about-dialog").open ||
+      $("settings-dialog").open ||
       $("delete-dialog").open
     )
       return;
@@ -923,7 +974,7 @@
       );
       return;
     }
-    if (targets.size >= 2 && !confirmed) {
+    if (targets.size >= 2 && settings.confirmDelete && !confirmed) {
       showDeleteConfirm(targets);
       return;
     }

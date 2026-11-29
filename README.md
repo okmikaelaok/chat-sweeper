@@ -18,7 +18,7 @@ Dark mode and the main chat management features are ready for this early release
 - **Protect** : save chats you want to keep. Protection persists across reloads and prevents ChatSweeper from deleting those chats.
 - **Delete** : review the selected count in Status, then use **Delete selected chats** to start permanent deletion. The list follows the active row, displays chat IDs and marks protected chats as skipped. Your normal chat list returns automatically when deletion finishes or stops.
 - **Appearance** : shadcn/ui, Tailwind CSS and Lucide icons, with automatic system detection and saved System / Light / Dark themes.
-- **Privacy** : no analytics, private chat API calls or external data collection. Only protected IDs and theme preferences are saved locally.
+- **Privacy** : no analytics, private chat API calls or external data collection. Only protected IDs, theme preferences and settings are saved locally.
 
 ## Gallery
 
