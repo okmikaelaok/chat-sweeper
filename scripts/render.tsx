@@ -116,6 +116,23 @@ function SettingsDialog() {
           defaultChecked
         />
       </label>
+      <fieldset className="setting">
+        <legend className="setting-name">Chats per page</legend>
+        <div className="segmented">
+          {[25, 50, 100].map((size) => (
+            <label key={size}>
+              <input
+                id={`page-size-${size}`}
+                type="radio"
+                name="page-size"
+                value={size}
+                defaultChecked={size === 50}
+              />
+              <span>{size}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
     </dialog>
   );
 }

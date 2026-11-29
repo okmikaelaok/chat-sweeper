@@ -14,7 +14,7 @@ The toolbar opens a site chooser on unrelated pages. Supported sites are `gemini
 ## Find and select chats
 
 - The count covers unique chats **discovered in this tab**, not a verified account total. **Load more chats** first checks current entries, returns to the top to check for new chats, then resumes older-history scanning from the previous scroll position. Collapsed sections, searches, archived chats, virtualised lists and site changes can limit coverage. Scans stop at a stable bottom or after 150 steps.
-- Only **50 chats per page** are rendered. Previous/Next changes the page. Search, Show and Sort reset to the first page, so every matching result remains accessible.
+- **50 chats per page** are rendered by default; choose 25 or 100 in [Settings](#settings). Previous/Next changes the page. Search, Show and Sort reset to the first page, so every matching result remains accessible.
 - **Show** filters the single list: All, Selected, Protected, Unprotected or Deleted.
 - **Sort by** includes Discovery order and title A–Z/Z–A. Chat dates, date sorting and date ranges are not included.
 - **Select all** selects/deselects only the current page's unprotected chats. Selections on other pages remain selected and are included in the Selected total and the note about chats outside this page in Status.
@@ -35,7 +35,7 @@ Find protected chats through **Show → Protected**. Saved IDs that have not bee
 
 The red **Delete selected chats** button deletes a single selected chat directly. With **2 or more** chats selected, it first asks for confirmation (you can switch this off in [Settings](#settings)): a dialog shows how many chats will be deleted. **Cancel**, Escape or Enter (Cancel has focus) close it without deleting anything; **Delete N** starts the deletion. With the site’s sidebar closed, nothing starts and the button explains that the sidebar must be open. Before clicking, check the Selected total and the note in Status about any selected chats outside the current page. Protected chats are excluded.
 
-During the run, the list follows the active chat, switches pages automatically and labels rows **Queued**, **Deleting…**, **Deleted**, **Protected · skipped** or **Check required**. It shows the discovered chats in a fixed order, including protected neighbours, so filters cannot hide the active item. Only the selected, unprotected IDs enter the queue. At most 50 rows render at once. Search, Show and Sort are locked while deletion runs. Select all stays visible and is disabled during deletion.
+During the run, the list follows the active chat, switches pages automatically and labels rows **Queued**, **Deleting…**, **Deleted**, **Protected · skipped** or **Check required**. It shows the discovered chats in a fixed order, including protected neighbours, so filters cannot hide the active item. Only the selected, unprotected IDs enter the queue. At most one page of rows (your chats-per-page setting) renders at once. Search, Show and Sort are locked while deletion runs. Select all stays visible and is disabled during deletion.
 
 Chats are processed sequentially through the site's visible English menus and confirmation dialogs. **Stop** ends the queue after the current operation; a deletion already confirmed may finish. Protection is checked again before every deletion and immediately before the site's confirmation. Protection changes in another tab stop the run. The extension waits for the dialog to close and the sidebar entry to disappear before labelling a row Deleted. This is page-level verification, not proof of server-side deletion.
 
@@ -54,6 +54,7 @@ Status uses short messages of up to five words and 32 characters. Hover over the
 The **gear** button beside About opens Settings. Changes save immediately, stay across reloads and apply to every supported tab.
 
 - **Confirm before deleting** (on by default): asks for confirmation before deleting 2 or more chats. Switch it off to start deletion straight away.
+- **Chats per page**: 25, 50 (default) or 100. Changing it keeps the chats you were viewing on screen, and Select all and the page buttons follow the new size.
 
 ## Appearance and About
 

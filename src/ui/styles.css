@@ -873,6 +873,69 @@ input[type="checkbox"].switch:checked::before {
   font-size: 14px;
 }
 
+fieldset.setting {
+  border: 0;
+  padding: 0;
+  margin-inline: 0;
+  cursor: default;
+}
+
+fieldset.setting legend {
+  float: left;
+  padding: 0;
+  color: var(--foreground);
+}
+
+.segmented {
+  display: flex;
+  margin-left: auto;
+  border: 2px solid var(--control-border);
+  border-radius: 9px;
+  overflow: hidden;
+}
+
+.segmented label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 52px;
+  height: 36px;
+  padding: 0 12px;
+  color: var(--foreground);
+  cursor: pointer;
+}
+
+.segmented label + label {
+  border-left: 2px solid var(--control-border);
+}
+
+.segmented input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.segmented label:hover {
+  background: var(--accent);
+}
+
+.segmented label:has(input:checked) {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-weight: 600;
+}
+
+.segmented label:has(input:focus-visible) {
+  outline: 2px solid var(--primary);
+  outline-offset: -4px;
+}
+
+.segmented label:has(input:checked:focus-visible) {
+  outline-color: var(--primary-foreground);
+}
+
 @media (forced-colors: active) {
   input[type="checkbox"] {
     appearance: auto;

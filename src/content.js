@@ -26,8 +26,9 @@
   const savingProtection = new Set();
   const rowViews = new Map();
   let emptyListMessage = null;
-  const PAGE_SIZE = 50,
-    TITLE_MAX_CHARS = 80;
+  const TITLE_MAX_CHARS = 80,
+    PAGE_SIZES = [25, 50, 100];
+  let pageSize = 50;
   let currentPage = 0;
   let busy = false,
     stopped = false,
@@ -111,15 +112,27 @@
     );
   ChatSweeperTheme.mount(host, $("theme"), status);
   const SETTINGS_KEY = "chatsweeper:settings";
-  let settings = { confirmDelete: true },
+  let settings = { confirmDelete: true, pageSize: 50 },
     settingsRevision = 0;
   function applySettings(stored) {
     const values = stored && typeof stored === "object" ? stored : {};
     settings = {
       confirmDelete:
         typeof values.confirmDelete === "boolean" ? values.confirmDelete : true,
+      pageSize: PAGE_SIZES.includes(values.pageSize) ? values.pageSize : 50,
     };
     $("confirm-delete").checked = settings.confirmDelete;
+    $("page-size-" + settings.pageSize).checked = true;
+    if (settings.pageSize === pageSize) return;
+    currentPage = Math.floor((currentPage * pageSize) / settings.pageSize);
+    pageSize = settings.pageSize;
+    $("previous-page").setAttribute("aria-label", `Previous ${pageSize} chats`);
+    $("next-page").setAttribute("aria-label", `Next ${pageSize} chats`);
+    $("all").title =
+      `Select all unprotected chats on this page (up to ${pageSize})`;
+    root.querySelector(".selection-scope").textContent =
+      `on this page · max ${pageSize}`;
+    render();
   }
   const initialSettingsRevision = settingsRevision;
   chrome.storage.local
@@ -145,6 +158,8 @@
   }
   $("confirm-delete").onchange = () =>
     saveSetting({ confirmDelete: $("confirm-delete").checked });
+  for (const input of root.querySelectorAll('input[name="page-size"]'))
+    input.onchange = () => saveSetting({ pageSize: Number(input.value) });
   const protection = ChatProtection.create(
     site.name.toLowerCase(),
     (changedIds) => {
@@ -252,7 +267,7 @@
       }
   }
   function pageRows(rows = filtered()) {
-    return rows.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE);
+    return rows.slice(currentPage * pageSize, (currentPage + 1) * pageSize);
   }
   function shortTitle(value) {
     const characters = Array.from(value.replace(/\s+/g, " ").trim());
@@ -268,7 +283,7 @@
     const rows = filtered();
     currentPage = Math.max(
       0,
-      Math.min(currentPage, Math.ceil(rows.length / PAGE_SIZE) - 1),
+      Math.min(currentPage, Math.ceil(rows.length / pageSize) - 1),
     );
     const visibleRows = pageRows(rows);
     const selectable = visibleRows.filter(
@@ -292,12 +307,12 @@
         ? "Page " +
             (currentPage + 1) +
             " of " +
-            Math.ceil(rows.length / PAGE_SIZE)
+            Math.ceil(rows.length / pageSize)
         : "No chats",
     );
     $("previous-page").disabled = navigatingLocked || currentPage === 0;
     $("next-page").disabled =
-      navigatingLocked || (currentPage + 1) * PAGE_SIZE >= rows.length;
+      navigatingLocked || (currentPage + 1) * pageSize >= rows.length;
     $("about").disabled = busy;
     $("settings").disabled = busy;
     $("all").checked =
@@ -643,7 +658,7 @@
     render();
   };
   $("next-page").onclick = () => {
-    if ((currentPage + 1) * PAGE_SIZE < filtered().length) currentPage++;
+    if ((currentPage + 1) * pageSize < filtered().length) currentPage++;
     render();
   };
   const openAbout = ChatSweeperDialogs.anchor(
@@ -929,7 +944,7 @@
   }
   function followDeletion(id) {
     const index = deletionRun.rows.findIndex((chat) => chat.id === id);
-    currentPage = Math.floor(index / PAGE_SIZE);
+    currentPage = Math.floor(index / pageSize);
     render();
     const row = rowViews.get(id)?.row;
     if (!row) return;

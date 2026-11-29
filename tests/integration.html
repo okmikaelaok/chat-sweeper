@@ -807,6 +807,48 @@
           "Selected filter can clear a complete page selection",
         );
         change("filter", "all");
+        const pageSizes = [...ui.querySelectorAll('input[name="page-size"]')];
+        assert(
+          pageSizes.map((input) => input.value).join() === "25,50,100" &&
+            $("page-size-50").checked &&
+            $("page-size-50").closest("fieldset")?.querySelector("legend")
+              ?.textContent === "Chats per page",
+          "Settings offer 25, 50 or 100 chats per page, with 50 by default",
+        );
+        $("next-page").click();
+        $("next-page").click();
+        $("page-size-25").click();
+        await wait(() => storageFixture.data[settingsKey]?.pageSize === 25);
+        assert(
+          $("list").querySelectorAll(".chat").length === 5 &&
+            $("page-info").textContent === "Page 5 of 5",
+          "Changing chats per page keeps the same chats in view",
+        );
+        $("previous-page").click();
+        assert(
+          $("list").querySelectorAll(".chat").length === 25 &&
+            $("previous-page").getAttribute("aria-label") ===
+              "Previous 25 chats" &&
+            $("next-page").getAttribute("aria-label") === "Next 25 chats" &&
+            ui.querySelector(".selection-scope").textContent ===
+              "on this page · max 25" &&
+            $("all").title.includes("up to 25"),
+          "25 chats per page renders 25 rows and updates page labels",
+        );
+        $("page-size-100").click();
+        assert(
+          $("list").querySelectorAll(".chat").length === 100 &&
+            $("page-info").textContent === "Page 1 of 2",
+          "100 chats per page renders 100 rows",
+        );
+        await chrome.storage.local.set({
+          [settingsKey]: { confirmDelete: true, pageSize: 37 },
+        });
+        assert(
+          $("page-size-50").checked &&
+            $("list").querySelectorAll(".chat").length === 50,
+          "An invalid stored page size falls back to 50",
+        );
         storageFixture.writeDelayMs = 150;
         const savedRow = $("list").querySelector(".chat"),
           savedSibling = savedRow.nextElementSibling;

@@ -11,7 +11,7 @@
 
 Dark mode and the main chat management features are ready for this early release. Light mode is still being refined.
 
-- **Discover** : count sidebar chats and check for new entries before loading older history. View 50 chats per page.
+- **Discover** : count sidebar chats and check for new entries before loading older history. View 25, 50 or 100 chats per page.
 - **Select** : choose individual chats or select the current page. Selections carry across pages.
 - **Search and show** — search full titles and filter by protection or selection.
 - **Sort** : title A–Z/Z–A or discovery order.
