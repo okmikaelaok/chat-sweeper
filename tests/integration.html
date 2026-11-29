@@ -406,12 +406,18 @@
         const protectedCheck = $("list").querySelector("input"),
           protectedTitle = $("list").querySelector(".chat-label"),
           protectedSelection = $("selection").textContent,
-          protectedScroll = $("panel").scrollTop;
+          protectedScroll = $("panel").scrollTop,
+          protectedTip = protectedCheck
+            .closest(".chat")
+            .querySelector(".protect-tip");
         assert(
           !protectedCheck.disabled &&
             protectedCheck.getAttribute("aria-disabled") === "true" &&
             protectedCheck.tabIndex >= 0 &&
-            protectedCheck.title === "Protected. Unprotect to select.",
+            !protectedCheck.hasAttribute("title") &&
+            protectedTip?.hidden === true &&
+            protectedTip.getAttribute("aria-hidden") === "true" &&
+            protectedTip.textContent === "Protected. Unprotect to select.",
           "Protected checkboxes stay reachable by keyboard and explain themselves",
         );
         protectedTitle.click();
@@ -423,6 +429,14 @@
             $("status").title.includes("Click its shield"),
           "Protect prevents selecting the chat and explains how to select it",
         );
+        assert(
+          protectedCheck.classList.contains("shake") && !protectedTip.hidden,
+          "Clicking a protected checkbox shakes it and shows a tooltip beside it",
+        );
+        protectedCheck.dispatchEvent(
+          new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+        );
+        assert(protectedTip.hidden, "Escape closes the protected tooltip");
         change("filter", "protected");
         assert(
           listTitles().join() === "First chat" && !$("savedProtection"),

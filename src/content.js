@@ -301,13 +301,37 @@
     const row = document.createElement("div");
     const check = document.createElement("input");
     check.type = "checkbox";
+    const tip = document.createElement("span");
+    tip.className = "protect-tip";
+    tip.textContent = "Protected. Unprotect to select.";
+    tip.setAttribute("aria-hidden", "true");
+    tip.hidden = true;
+    const unavailable = () => check.getAttribute("aria-disabled") === "true";
     check.onclick = (event) => {
       if (!protection.has(id) || savingProtection.has(id)) return;
       event.preventDefault();
+      check.classList.remove("shake");
+      void check.offsetWidth;
+      check.classList.add("shake");
+      tip.hidden = false;
       status(
         `“${shortTitle(chats.get(id)?.title || id)}” is protected, so it can't be selected for deletion. Click its shield to unprotect it first.`,
       );
     };
+    check.addEventListener("animationend", () =>
+      check.classList.remove("shake"),
+    );
+    check.addEventListener("pointerenter", () => {
+      if (unavailable()) tip.hidden = false;
+    });
+    check.addEventListener("focus", () => {
+      if (unavailable()) tip.hidden = false;
+    });
+    check.addEventListener("blur", () => (tip.hidden = true));
+    check.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") tip.hidden = true;
+    });
+    row.addEventListener("pointerleave", () => (tip.hidden = true));
     check.onchange = () => {
       check.checked && !protection.has(id) && !savingProtection.has(id)
         ? selected.add(id)
@@ -346,10 +370,11 @@
     lock.className = "lock";
     lock.innerHTML = ui.icons.shield;
     lock.onclick = () => setProtection(id, !protection.has(id));
-    row.append(check, titleLabel, open, lock);
+    row.append(check, tip, titleLabel, open, lock);
     return {
       row,
       check,
+      tip,
       titleLabel,
       title,
       metadata,
@@ -395,6 +420,7 @@
       const {
         row,
         check,
+        tip,
         titleLabel,
         title,
         metadata,
@@ -442,12 +468,11 @@
       metadata.hidden = !stateText && !chat.unresolved;
       check.checked = selected.has(chat.id);
       check.disabled = locked || !protection.ready || saving;
-      if (protectedChat && !check.disabled) {
+      if (protectedChat && !check.disabled)
         check.setAttribute("aria-disabled", "true");
-        check.title = "Protected. Unprotect to select.";
-      } else {
+      else {
         check.removeAttribute("aria-disabled");
-        check.removeAttribute("title");
+        tip.hidden = true;
       }
       check.setAttribute("aria-label", "Select " + chat.title);
       const displayedTitle = shortTitle(chat.title);
