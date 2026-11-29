@@ -21,6 +21,7 @@
   for (const section of [root.querySelector(".controls"), $("list")])
     scrollbarObserver.observe(section);
   const chats = new Map();
+  const deletedChats = new Map();
   const selected = new Set();
   const savingProtection = new Set();
   const rowViews = new Map();
@@ -58,6 +59,8 @@
       const summary = `Permanent; ${offPage[1]} off-page.`;
       return fits(summary) ? summary : "Off-page selections. Review.";
     }
+    const deletedCount = text.match(/^Deleted (\d+) chats?\./);
+    if (deletedCount) return `${deletedCount[1]} deleted. Show → Deleted.`;
     const summaries = [
       [/^Protection changed/i, "Protection changed. Review."],
       [/^Loading protection/i, "Loading protection."],
@@ -175,6 +178,12 @@
     if (deletionRun) return deletionRun.rows;
     const query = $("search").value.toLocaleLowerCase().trim(),
       filter = $("filter").value;
+    if (filter === "deleted")
+      return orderRows(
+        [...deletedChats.values()].filter((c) =>
+          c.title.toLocaleLowerCase().includes(query),
+        ),
+      );
     const rows = [...chats.values()].filter(
       (c) =>
         (!c.unresolved || filter === "protected") &&
@@ -228,8 +237,11 @@
     );
     const visibleRows = pageRows(rows);
     const selectable = visibleRows.filter(
-      (c) => !protection.has(c.id) && !savingProtection.has(c.id),
+      (c) =>
+        chats.has(c.id) && !protection.has(c.id) && !savingProtection.has(c.id),
     );
+    $("deleted-note").hidden =
+      !!deletionRun || $("filter").value !== "deleted" || !deletedChats.size;
     const navigatingLocked = busy || $("aboutDialog").open;
     const locked = navigatingLocked || !!deletionRun;
     setText("count", [...chats.values()].filter((c) => !c.unresolved).length);
@@ -399,11 +411,13 @@
     if (!visibleRows.length) {
       if (!emptyListMessage) emptyListMessage = document.createElement("p");
       const message =
-        ![...chats.values()].some((c) => !c.unresolved) &&
-        $("filter").value === "all" &&
-        !$("search").value.trim()
-          ? site.emptyMessage()
-          : "No chats match the current search or filter.";
+        $("filter").value === "deleted" && !deletedChats.size
+          ? "No deleted chats in this tab yet."
+          : ![...chats.values()].some((c) => !c.unresolved) &&
+              $("filter").value === "all" &&
+              !$("search").value.trim()
+            ? site.emptyMessage()
+            : "No chats match the current search or filter.";
       if (emptyListMessage.textContent !== message)
         emptyListMessage.textContent = message;
       if (emptyListMessage.parentNode !== list) list.append(emptyListMessage);
@@ -438,8 +452,10 @@
         (current ? " current" : "");
       row.dataset.chatId = chat.id;
       const recordedState = deletionRun?.states.get(chat.id);
+      const gone = !deletionRun && !chats.has(chat.id);
+      check.hidden = open.hidden = lock.hidden = gone;
       const state =
-        recordedState === "deleted"
+        recordedState === "deleted" || gone
           ? "deleted"
           : protectedChat
             ? "protected"
@@ -590,6 +606,12 @@
     render();
   };
   $("aboutClose").onclick = () => $("aboutDialog").close();
+  $("clear-deleted").onclick = () => {
+    deletedChats.clear();
+    currentPage = 0;
+    status("Deleted list cleared.");
+    render();
+  };
   $("aboutDialog").addEventListener("close", render);
   $("stop").onclick = () => {
     stopped = true;
@@ -818,6 +840,11 @@
       10000,
     );
     chats.delete(chat.id);
+    deletedChats.set(chat.id, {
+      id: chat.id,
+      title: chat.title,
+      url: chat.url,
+    });
     selected.delete(chat.id);
   }
   function followDeletion(id) {
@@ -898,7 +925,14 @@
         render();
         await sleep(400);
       }
-      status(stopped ? "Deletion stopped." : "Deletion finished.", "deletion");
+      status(
+        stopped
+          ? "Deletion stopped."
+          : run.done
+            ? `Deleted ${run.done} ${run.done === 1 ? "chat" : "chats"}. Choose Show → Deleted to see them; that list is only kept in this tab.`
+            : "Deletion finished.",
+        "deletion",
+      );
     } catch (e) {
       if (run.activeId)
         run.states.set(

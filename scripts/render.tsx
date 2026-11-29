@@ -34,6 +34,7 @@ const filterOptions = [
   { value: "selected", label: "Selected", icon: SquareCheck },
   { value: "protected", label: "Protected", icon: ShieldCheck },
   { value: "unprotected", label: "Unprotected", icon: ShieldOff },
+  { value: "deleted", label: "Deleted", icon: Trash2 },
 ];
 const sortOptions = [
   { value: "sidebar", label: "Discovery order", icon: ListChecks },
@@ -264,6 +265,15 @@ function Shell({ site }: { site: string }) {
           </div>
         </section>
         <section className="chat-list" aria-label="Chats">
+          <div id="deleted-note" className="deleted-note" hidden>
+            <p>
+              These chats are deleted from {site}. This list is only kept in
+              this tab and clears when you reload.
+            </p>
+            <Button id="clear-deleted" variant="outline" size="sm">
+              Clear list
+            </Button>
+          </div>
           <div id="list" />
         </section>
         <footer>

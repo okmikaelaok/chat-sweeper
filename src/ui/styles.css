@@ -843,8 +843,29 @@ input[type="checkbox"]:indeterminate::before {
     calc(var(--panel-inline-padding) - var(--scrollbar-width, 0px))
   );
   min-height: 80px;
-  border-top: 1.5px solid var(--control-border);
-  box-shadow: inset 0 6px 8px -8px #0004;
+}
+
+.deleted-note {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 10px var(--panel-inline-padding) 0;
+  padding: 10px 12px;
+  border: 1px solid var(--danger-border);
+  border-radius: var(--radius-card);
+  background: var(--danger-bg);
+}
+
+.deleted-note p {
+  flex: 1;
+  margin: 0;
+  color: var(--foreground);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.deleted-note[hidden] {
+  display: none;
 }
 
 #list > p {
@@ -1228,6 +1249,8 @@ input[type="checkbox"].shake {
   flex-direction: column;
   flex: 1;
   min-height: 0;
+  border-top: 1.5px solid var(--control-border);
+  box-shadow: inset 0 6px 8px -8px #0004;
 }
 
 .list-toolbar {

@@ -647,9 +647,31 @@
           "Only selected chat deleted through its own menu",
         );
         assert(
-          !findRow("first") && $("status").textContent === "Deletion finished.",
-          "Verified deletion removes the deleted row and reports completion",
+          !findRow("first") &&
+            $("status").textContent === "1 deleted. Show → Deleted." &&
+            $("status").title.includes("Show → Deleted"),
+          "Verified deletion removes the deleted row and points to the Deleted view",
         );
+        change("filter", "deleted");
+        const deletedRow = findRow("first");
+        assert(
+          deletedRow?.dataset.state === "deleted" &&
+            deletedRow.querySelector(".chat-state").textContent === "Deleted" &&
+            deletedRow.querySelector("input").hidden &&
+            deletedRow.querySelector(".open-chat").hidden &&
+            deletedRow.querySelector(".lock").hidden &&
+            !$("deleted-note").hidden &&
+            $("deleted-note").textContent.includes("only kept in this tab"),
+          "Show → Deleted lists deleted chats without controls and explains where they are",
+        );
+        $("clear-deleted").click();
+        assert(
+          !findRow("first") &&
+            $("deleted-note").hidden &&
+            $("list").textContent.includes("No deleted chats"),
+          "Clear list empties the Deleted view",
+        );
+        change("filter", "all");
         assert(
           $("deleteLabel").textContent === "Delete selected chats" &&
             $("count").textContent === "2",
@@ -954,7 +976,7 @@
         assert(
           $("selection").textContent === "0" &&
             $("selectionMetricLabel").textContent === "Selected" &&
-            $("status").textContent === "Deletion finished.",
+            $("status").textContent === "2 deleted. Show → Deleted.",
           "Completion restores the selection count and reports success",
         );
         assert(

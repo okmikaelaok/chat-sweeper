@@ -15,7 +15,7 @@ The toolbar opens a site chooser on unrelated pages. Supported sites are `gemini
 
 - The count covers unique chats **discovered in this tab**, not a verified account total. **Load more chats** first checks current entries, returns to the top to check for new chats, then resumes older-history scanning from the previous scroll position. Collapsed sections, searches, archived chats, virtualised lists and site changes can limit coverage. Scans stop at a stable bottom or after 150 steps.
 - Only **50 chats per page** are rendered. Previous/Next changes the page. Search, Show and Sort reset to the first page, so every matching result remains accessible.
-- **Show** filters the single list: All, Selected, Protected or Unprotected.
+- **Show** filters the single list: All, Selected, Protected, Unprotected or Deleted.
 - **Sort by** includes Discovery order and title A–Z/Z–A. Chat dates, date sorting and date ranges are not included.
 - **Select all** selects/deselects only the current page's unprotected chats. Selections on other pages remain selected and are included in the Selected total and the note about chats outside this page in Status.
 - New sidebar rows, titles and chat IDs are detected automatically while the panel is open, including rows whose text/attributes update in place. Unrelated message streaming does not postpone sidebar updates. Empty unsaved drafts are not counted before the site exposes a saved chat and stable ID. Search, Show filters or the current page may hide a newly discovered entry.
@@ -40,6 +40,8 @@ During the run, the list follows the active chat, switches pages automatically a
 Chats are processed sequentially through the site's visible English menus and confirmation dialogs. **Stop** ends the queue after the current operation; a deletion already confirmed may finish. Protection is checked again before every deletion and immediately before the site's confirmation. Protection changes in another tab stop the run. The extension waits for the dialog to close and the sidebar entry to disappear before labelling a row Deleted. This is page-level verification, not proof of server-side deletion.
 
 When deletion finishes, stops or fails, the normal chat list and controls return automatically. Verified deleted rows are removed, your search, Show and Sort settings stay in place, and remaining selections are preserved. The Status message shows the outcome.
+
+After a run, Status shows how many chats were deleted. Choose **Show → Deleted** to see them: titles are crossed out and the rows have no controls, because the chats no longer exist on the site. That list is only kept in memory in this tab; it clears when you reload, and **Clear list** empties it sooner. It never deletes anything else.
 
 Missing/ambiguous controls, existing site menus/dialogs, unavailable protection storage or a timeout stop deletion with an error. There is no automatic retry. A timeout after confirmation can mean the site completed deletion without verification: inspect the site, close any remaining dialog/menu, and refresh before retrying.
 
