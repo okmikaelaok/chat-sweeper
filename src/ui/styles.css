@@ -159,6 +159,7 @@ option {
 }
 
 input:disabled,
+input[aria-disabled="true"],
 select:disabled {
   cursor: default;
   opacity: 0.45;
@@ -955,7 +956,8 @@ input[type="checkbox"]:indeterminate::before {
   border-color: var(--primary) !important;
 }
 
-.chat:has(input:disabled) .chat-label {
+.chat:has(input:disabled) .chat-label,
+.chat:has(input[aria-disabled="true"]) .chat-label {
   cursor: default;
 }
 

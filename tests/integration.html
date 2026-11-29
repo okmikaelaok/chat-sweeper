@@ -403,9 +403,25 @@
         $("panel").scrollTop = panelScroll;
         $("list").querySelector(".lock").click();
         await wait(() => $("list").getAttribute("aria-busy") === "false");
+        const protectedCheck = $("list").querySelector("input"),
+          protectedTitle = $("list").querySelector(".chat-label"),
+          protectedSelection = $("selection").textContent,
+          protectedScroll = $("panel").scrollTop;
         assert(
-          $("list").querySelector("input").disabled,
-          "Protect prevents selecting the chat for deletion",
+          !protectedCheck.disabled &&
+            protectedCheck.getAttribute("aria-disabled") === "true" &&
+            protectedCheck.tabIndex >= 0 &&
+            protectedCheck.title === "Protected. Unprotect to select.",
+          "Protected checkboxes stay reachable by keyboard and explain themselves",
+        );
+        protectedTitle.click();
+        $("panel").scrollTop = protectedScroll;
+        assert(
+          !protectedCheck.checked &&
+            $("selection").textContent === protectedSelection &&
+            $("status").textContent === "Unprotect chat to select it." &&
+            $("status").title.includes("Click its shield"),
+          "Protect prevents selecting the chat and explains how to select it",
         );
         change("filter", "protected");
         assert(
@@ -494,7 +510,8 @@
         $("list").querySelector(".lock").click();
         await wait(() => $("list").getAttribute("aria-busy") === "false");
         assert(
-          $("list").querySelector("input").disabled,
+          $("list").querySelector("input").getAttribute("aria-disabled") ===
+            "true" && !$("list").querySelector("input").checked,
           "Protected chat cannot be selected",
         );
         assert(
@@ -527,7 +544,9 @@
         $("list").querySelector(".lock").click();
         await wait(() => $("list").getAttribute("aria-busy") === "false");
         assert(
-          !$("list").querySelector("input").disabled,
+          !$("list").querySelector("input").disabled &&
+            $("list").querySelector("input").getAttribute("aria-disabled") !==
+              "true",
           "Unprotect restores selection",
         );
         const findRow = (id) =>

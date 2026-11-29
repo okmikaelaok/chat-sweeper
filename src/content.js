@@ -65,6 +65,10 @@
       [/identifiers could not be read/i, "Chat IDs unavailable."],
       [/^No chats detected/i, "No chats found. Check sidebar."],
       [/^Sidebar hidden/i, "Open sidebar to update list."],
+      [
+        /is protected, so it can't be selected/i,
+        "Unprotect chat to select it.",
+      ],
       [/is protected.*Deletion stopped/i, "Chat protected. Stopped."],
       [/^Close the open/i, "Close the open popup."],
       [/^Stopped before|^Deletion stopped/i, "Deletion stopped."],
@@ -295,6 +299,13 @@
     const row = document.createElement("div");
     const check = document.createElement("input");
     check.type = "checkbox";
+    check.onclick = (event) => {
+      if (!protection.has(id) || savingProtection.has(id)) return;
+      event.preventDefault();
+      status(
+        `“${shortTitle(chats.get(id)?.title || id)}” is protected, so it can't be selected for deletion. Click its shield to unprotect it first.`,
+      );
+    };
     check.onchange = () => {
       check.checked && !protection.has(id) && !savingProtection.has(id)
         ? selected.add(id)
@@ -428,7 +439,14 @@
         savedLabel.textContent = savedText;
       metadata.hidden = !stateText && !chat.unresolved;
       check.checked = selected.has(chat.id);
-      check.disabled = locked || !protection.ready || protectedChat || saving;
+      check.disabled = locked || !protection.ready || saving;
+      if (protectedChat && !check.disabled) {
+        check.setAttribute("aria-disabled", "true");
+        check.title = "Protected. Unprotect to select.";
+      } else {
+        check.removeAttribute("aria-disabled");
+        check.removeAttribute("title");
+      }
       check.setAttribute("aria-label", "Select " + chat.title);
       const displayedTitle = shortTitle(chat.title);
       if (title.textContent !== displayedTitle)
