@@ -9,7 +9,7 @@
 
 ## Features
 
-Dark mode, light mode and the main chat management features are ready for this early release.
+Dark mode and the main chat management features are ready for this early release. Light mode works fully, but its appearance is still being refined.
 
 - **Detect:** recognises ChatGPT or Gemini automatically. Open ChatSweeper in a tab for each site and switch between them; each tab manages its own site's chats.
 - **Discover:** count sidebar chats and check for new entries before loading older history. View 25, 50 or 100 chats per page.
