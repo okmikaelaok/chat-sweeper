@@ -621,7 +621,10 @@
     const link = links().find((el) => chatId(el) === id);
     if (!link) return;
     event.preventDefault();
-    link.click();
+    const anchor = link.matches("a[href]")
+      ? link
+      : link.querySelector("a[href]") || link.closest("a[href]");
+    (anchor || link).click();
   }
   function toggle() {
     $("panel").hidden = !$("panel").hidden;

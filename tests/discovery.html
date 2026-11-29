@@ -301,6 +301,41 @@
               .hasAttribute("aria-current"),
           "The highlight moves when another chat opens",
         );
+        const wrapped = document.createElement("div");
+        wrapped.setAttribute("data-test-id", "conversation");
+        wrapped.setAttribute("jslog", '["c_fourth"]');
+        const innerLink = document.createElement("a");
+        innerLink.href = chatUrl("fourth");
+        innerLink.textContent = "Fourth chat";
+        innerLink.addEventListener("click", (event) => {
+          event.preventDefault();
+          navigate("fourth");
+        });
+        wrapped.append(innerLink);
+        rows.append(wrapped);
+        await wait(() => chatRow("fourth"));
+        chatRow("fourth").querySelector(".open-chat").click();
+        await pause(300);
+        assert(
+          chatRow("fourth").classList.contains("current"),
+          "Opening a chat clicks the sidebar's real link, even inside a wrapper row, without reloading",
+        );
+        const siteRoute = (event) => {
+          const testId = event.target.closest("[data-testid]")?.dataset.testid;
+          if (!testId) return;
+          event.preventDefault();
+          navigate(testId.replace("history-item-", ""));
+        };
+        rows.addEventListener("click", siteRoute);
+        chatRow("third").querySelector(".open-chat").click();
+        await pause(300);
+        chatRow("fourth").querySelector(".open-chat").click();
+        rows.removeEventListener("click", siteRoute);
+        await pause(300);
+        assert(
+          chatRow("fourth").classList.contains("current"),
+          "Opening chats quickly one after another never reloads an earlier chat",
+        );
         document.querySelector('[data-testid="history-item-second"]').remove();
         const fallbackOpen = chatRow("second").querySelector(".open-chat");
         fallbackOpen.addEventListener(
