@@ -6,15 +6,15 @@ ChatSweeperTheme.mount(
 );
 
 document.getElementById("about").onclick = ChatSweeperDialogs.anchor(
-  document.getElementById("aboutDialog"),
+  document.getElementById("about-dialog"),
   document.getElementById("about"),
 );
-document.getElementById("aboutClose").onclick = () =>
-  document.getElementById("aboutDialog").close();
+document.getElementById("about-close").onclick = () =>
+  document.getElementById("about-dialog").close();
 
-const carousel = document.getElementById("screenshotCarousel");
+const carousel = document.getElementById("screenshot-carousel");
 const slides = [...carousel.querySelectorAll(".carousel-slide")];
-const screenshotDialog = document.getElementById("screenshotDialog");
+const screenshotDialog = document.getElementById("screenshot-dialog");
 let selectedSlide = 1;
 
 function selectSlide(index) {
@@ -39,7 +39,7 @@ function selectSlide(index) {
     if (offset === 0) slide.setAttribute("aria-current", "true");
     else slide.removeAttribute("aria-current");
   });
-  document.getElementById("carouselCaption").textContent =
+  document.getElementById("carousel-caption").textContent =
     slides[selectedSlide].dataset.caption +
     " · " +
     (selectedSlide + 1) +
@@ -49,30 +49,30 @@ function selectSlide(index) {
 
 function expandSlide() {
   const selectedImage = slides[selectedSlide].querySelector("img");
-  const expandedImage = document.getElementById("screenshotImage");
+  const expandedImage = document.getElementById("screenshot-image");
   expandedImage.src = selectedImage.src;
   expandedImage.alt = selectedImage.alt;
-  document.getElementById("screenshotTitle").textContent =
+  document.getElementById("screenshot-title").textContent =
     slides[selectedSlide].dataset.caption;
   screenshotDialog.showModal();
-  document.getElementById("screenshotClose").focus({ preventScroll: true });
+  document.getElementById("screenshot-close").focus({ preventScroll: true });
 }
 
 slides.forEach((slide, index) => {
   slide.onclick = () =>
     index === selectedSlide ? expandSlide() : selectSlide(index);
 });
-document.getElementById("carouselPrevious").onclick = () =>
+document.getElementById("carousel-previous").onclick = () =>
   selectSlide(selectedSlide - 1);
-document.getElementById("carouselNext").onclick = () =>
+document.getElementById("carousel-next").onclick = () =>
   selectSlide(selectedSlide + 1);
-document.getElementById("carouselExpand").onclick = expandSlide;
+document.getElementById("carousel-expand").onclick = expandSlide;
 carousel.addEventListener("keydown", (event) => {
   if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
   event.preventDefault();
   selectSlide(selectedSlide + (event.key === "ArrowRight" ? 1 : -1));
 });
-document.getElementById("screenshotClose").onclick = () =>
+document.getElementById("screenshot-close").onclick = () =>
   screenshotDialog.close();
 screenshotDialog.addEventListener("click", (event) => {
   if (event.target !== screenshotDialog) return;

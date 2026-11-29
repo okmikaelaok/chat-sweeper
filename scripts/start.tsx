@@ -102,7 +102,7 @@ function Start() {
         </div>
       </header>
 
-      <section className="welcome-body" aria-labelledby="welcomeTitle">
+      <section className="welcome-body" aria-labelledby="welcome-title">
         <div className="welcome-hero">
           <div className="welcome-intro">
             <img
@@ -113,7 +113,7 @@ function Start() {
               height="128"
             />
             <p className="welcome-subtitle">Select. Manage. Keep or Sweep.</p>
-            <h1 id="welcomeTitle">Select and manage your chat space.</h1>
+            <h1 id="welcome-title">Select and manage your chat space.</h1>
             <p className="welcome-description">
               Open a site to search, protect and clear your chats.
             </p>
@@ -208,14 +208,14 @@ function Start() {
       </section>
       <section
         className="welcome-gallery"
-        aria-labelledby="galleryTitle"
+        aria-labelledby="gallery-title"
         aria-roledescription="carousel"
       >
-        <h2 id="galleryTitle" className="sr-only">
+        <h2 id="gallery-title" className="sr-only">
           ChatSweeper in action
         </h2>
         <div
-          id="screenshotCarousel"
+          id="screenshot-carousel"
           className="carousel-stage"
           tabIndex={0}
           aria-label="Screenshots. Use left and right arrow keys to browse."
@@ -251,39 +251,39 @@ function Start() {
         </div>
         <div className="carousel-controls">
           <Button
-            id="carouselPrevious"
+            id="carousel-previous"
             variant="outline"
             size="icon"
             aria-label="Previous screenshot"
           >
             <ChevronLeft />
           </Button>
-          <p id="carouselCaption" aria-live="polite" aria-atomic="true">
+          <p id="carousel-caption" aria-live="polite" aria-atomic="true">
             {gallery[1].caption} · 2 of {gallery.length}
           </p>
           <Button
-            id="carouselNext"
+            id="carousel-next"
             variant="outline"
             size="icon"
             aria-label="Next screenshot"
           >
             <ChevronRight />
           </Button>
-          <Button id="carouselExpand" variant="outline">
+          <Button id="carousel-expand" variant="outline">
             <Maximize2 />
             Expand
           </Button>
         </div>
       </section>
       <dialog
-        id="screenshotDialog"
+        id="screenshot-dialog"
         className="screenshot-dialog"
-        aria-labelledby="screenshotTitle"
+        aria-labelledby="screenshot-title"
       >
         <div className="screenshot-dialog-heading">
-          <h2 id="screenshotTitle">ChatGPT</h2>
+          <h2 id="screenshot-title">ChatGPT</h2>
           <Button
-            id="screenshotClose"
+            id="screenshot-close"
             variant="outline"
             size="icon"
             aria-label="Close screenshot"
@@ -292,7 +292,7 @@ function Start() {
           </Button>
         </div>
         <img
-          id="screenshotImage"
+          id="screenshot-image"
           src="assets/previews/chatgpt-chatsweeper-deleting.png"
           alt="ChatSweeper showing deleted, deleting and protected chats on ChatGPT"
           width="1920"

@@ -88,14 +88,14 @@ function DeleteDialog({ site }: { site: string }) {
 }
 export function AboutDialog() {
   return (
-    <dialog id="aboutDialog" aria-labelledby="aboutTitle">
+    <dialog id="about-dialog" aria-labelledby="about-title">
       <div className="about-heading">
         <div className="brand-mark">
           <BrandIcon />
         </div>
-        <h2 id="aboutTitle">About ChatSweeper</h2>
+        <h2 id="about-title">About ChatSweeper</h2>
         <Button
-          id="aboutClose"
+          id="about-close"
           variant="outline"
           size="icon"
           aria-label="Close About"
@@ -220,10 +220,10 @@ function Shell({ site }: { site: string }) {
             </div>
           </div>
           <div
-            id="systemStatus"
+            id="system-status"
             className="status-panel"
             role="group"
-            aria-labelledby="statusLabel"
+            aria-labelledby="status-label"
           >
             <div
               className="status-readout"
@@ -232,7 +232,7 @@ function Shell({ site }: { site: string }) {
               aria-atomic="false"
             >
               <div className="status-heading">
-                <strong id="statusLabel">Status</strong>
+                <strong id="status-label">Status</strong>
                 <p id="status" />
               </div>
               <dl className="status-counts">
@@ -241,18 +241,18 @@ function Shell({ site }: { site: string }) {
                   <dd id="count">0</dd>
                 </Card>
                 <Card aria-atomic="true">
-                  <dt id="selectionMetricLabel">Selected</dt>
+                  <dt id="selection-metric-label">Selected</dt>
                   <dd id="selection">0</dd>
                 </Card>
                 <Card aria-atomic="true">
                   <dt>Protected</dt>
-                  <dd id="protectedCount">0</dd>
+                  <dd id="protected-count">0</dd>
                 </Card>
               </dl>
             </div>
           </div>
-          <div id="selectionBar" className="list-toolbar">
-            <div id="selectionControl">
+          <div id="selection-bar" className="list-toolbar">
+            <div id="selection-control">
               <label>
                 <input
                   id="all"
@@ -266,18 +266,18 @@ function Shell({ site }: { site: string }) {
             </div>
             <nav className="pagination" aria-label="Chat pages">
               <Button
-                id="previousPage"
+                id="previous-page"
                 variant="outline"
                 size="icon"
                 aria-label="Previous 50 chats"
               >
                 <ChevronLeft />
               </Button>
-              <span id="pageInfo" role="status" aria-live="polite">
+              <span id="page-info" role="status" aria-live="polite">
                 No chats
               </span>
               <Button
-                id="nextPage"
+                id="next-page"
                 variant="outline"
                 size="icon"
                 aria-label="Next 50 chats"
@@ -310,7 +310,7 @@ function Shell({ site }: { site: string }) {
           </span>
           <Button id="delete" variant="destructive" disabled>
             <Trash2 />
-            <span id="deleteLabel">Delete selected chats</span>
+            <span id="delete-label">Delete selected chats</span>
           </Button>
         </footer>
       </section>

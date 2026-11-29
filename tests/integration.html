@@ -295,7 +295,7 @@
         });
         const aligned = () => {
           const row = originalRows[0].getBoundingClientRect();
-          return ["search", "systemStatus", "delete"].every((id) => {
+          return ["search", "system-status", "delete"].every((id) => {
             const control = $(id).getBoundingClientRect();
             return (
               Math.abs(row.left - control.left) < 1 &&
@@ -342,7 +342,7 @@
                 [
                   originalRows[0],
                   $("search"),
-                  $("systemStatus"),
+                  $("system-status"),
                   $("delete"),
                   list,
                   ui.querySelector(".controls"),
@@ -453,17 +453,17 @@
         change("search", "");
         $("about").click();
         assert(
-          $("aboutDialog").open &&
-            $("aboutDialog").textContent.includes("Mikaela Marie Punzalan") &&
-            $("aboutDialog").textContent.includes("GPLv3"),
+          $("about-dialog").open &&
+            $("about-dialog").textContent.includes("Mikaela Marie Punzalan") &&
+            $("about-dialog").textContent.includes("GPLv3"),
           "About dialog exposes author and license",
         );
         assert(
-          getComputedStyle($("aboutDialog"), "::backdrop").backdropFilter ===
+          getComputedStyle($("about-dialog"), "::backdrop").backdropFilter ===
             "none",
           "About backdrop has no blur",
         );
-        const aboutBounds = $("aboutDialog").getBoundingClientRect(),
+        const aboutBounds = $("about-dialog").getBoundingClientRect(),
           aboutTrigger = $("about").getBoundingClientRect(),
           panelBounds = $("panel").getBoundingClientRect();
         assert(
@@ -483,7 +483,7 @@
         window.dispatchEvent(new Event("resize"));
         assert(
           Math.abs(
-            $("aboutDialog").getBoundingClientRect().top -
+            $("about-dialog").getBoundingClientRect().top -
               aboutTrigger.bottom -
               8,
           ) < 1,
@@ -491,7 +491,7 @@
         );
 
         assert(
-          $("aboutDialog").querySelector(".about-source").href ===
+          $("about-dialog").querySelector(".about-source").href ===
             "https://github.com/okmikaelaok/chat-sweeper",
           "About links to the exact source repository",
         );
@@ -499,10 +499,10 @@
           !$("panel").textContent.includes("Mikaela Marie Punzalan"),
           "Author name is omitted from the panel footer",
         );
-        $("aboutClose").click();
+        $("about-close").click();
         await pause(0);
         assert(
-          !$("aboutDialog").open,
+          !$("about-dialog").open,
           "About closes without changing selection",
         );
         change("sort", "az");
@@ -578,7 +578,7 @@
         change("search", "First");
         assert(
           $("selection").textContent === "3" &&
-            $("deleteLabel").textContent === "Delete selected chats",
+            $("delete-label").textContent === "Delete selected chats",
           "The selected count includes chats outside the current view",
         );
         assert(
@@ -615,7 +615,7 @@
         );
         assert(
           findRow("first").querySelector("input").checked &&
-            !$("selectionControl").hidden,
+            !$("selection-control").hidden,
           "Stopping restores the normal list and preserves pending selection",
         );
         onChatDialog = () =>
@@ -677,12 +677,12 @@
         );
         change("filter", "all");
         assert(
-          $("deleteLabel").textContent === "Delete selected chats" &&
+          $("delete-label").textContent === "Delete selected chats" &&
             $("count").textContent === "2",
           "Completion restores the normal delete action and updates the count",
         );
         assert(
-          !$("search").disabled && !$("selectionControl").hidden,
+          !$("search").disabled && !$("selection-control").hidden,
           "Completion restores controls and Select all automatically",
         );
         change("search", "");
@@ -737,8 +737,8 @@
           "Only 50 chats render even when 105 are discovered",
         );
         assert(
-          $("pageInfo").textContent.includes("Page 1 of 3") &&
-            $("previousPage").disabled,
+          $("page-info").textContent.includes("Page 1 of 3") &&
+            $("previous-page").disabled,
           "First-page range and controls are correct",
         );
         $("all").click();
@@ -746,10 +746,10 @@
           $("selection").textContent === "50",
           "Select this page never selects the undisplayed rows",
         );
-        $("nextPage").click();
+        $("next-page").click();
         assert(
           $("list").querySelectorAll(".chat").length === 50 &&
-            $("pageInfo").textContent.includes("Page 2 of 3"),
+            $("page-info").textContent.includes("Page 2 of 3"),
           "Second page renders its own 50 chats",
         );
         assert(!$("all").checked, "Page selection state is independent");
@@ -758,10 +758,10 @@
             $("status").textContent.includes("50 off-page"),
           "Status reports selections on other pages",
         );
-        $("nextPage").click();
+        $("next-page").click();
         assert(
           $("list").querySelectorAll(".chat").length === 5 &&
-            $("nextPage").disabled,
+            $("next-page").disabled,
           "Final partial page has only the remaining chats",
         );
         change("filter", "selected");
@@ -796,7 +796,7 @@
         assert(
           !$("search").disabled &&
             !$("scan").disabled &&
-            !$("nextPage").disabled,
+            !$("next-page").disabled,
           "Protection saving keeps the panel controls usable",
         );
         assert(
@@ -817,7 +817,7 @@
         $("delete").click();
         $("scan").click();
         assert(
-          $("deleteLabel").textContent === "Delete selected chats" &&
+          $("delete-label").textContent === "Delete selected chats" &&
             $("stop").disabled,
           "Deletion and scanning wait for protection saves",
         );
@@ -916,7 +916,7 @@
         findRow(protectedId).querySelector(".lock").click();
         await wait(() => $("list").getAttribute("aria-busy") === "false");
         findRow(firstTarget).querySelector("input").click();
-        $("nextPage").click();
+        $("next-page").click();
         const secondTarget =
           $("list").querySelectorAll(".chat")[8].dataset.chatId;
         findRow(secondTarget).querySelector("input").click();
@@ -937,7 +937,7 @@
             visible:
               bounds.top >= viewport.top - 1 &&
               bounds.bottom <= viewport.bottom + 1,
-            page: $("pageInfo").textContent,
+            page: $("page-info").textContent,
           });
           assert(
             active.dataset.state === "deleting",
@@ -1003,7 +1003,7 @@
         );
         assert(
           $("selection").textContent === "0" &&
-            $("selectionMetricLabel").textContent === "Selected" &&
+            $("selection-metric-label").textContent === "Selected" &&
             $("status").textContent === "2 deleted. Show → Deleted.",
           "Completion restores the selection count and reports success",
         );
@@ -1097,7 +1097,7 @@
         );
         assert(
           findRow(protectedBeforeStart).dataset.state === "protected" &&
-            $("protectedCount").textContent === "1" &&
+            $("protected-count").textContent === "1" &&
             findRow(protectedBeforeStart).querySelector(".chat-state")
               .textContent === "Protected",
           "A freshly protected target stays protected in the restored list",

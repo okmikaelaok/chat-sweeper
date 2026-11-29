@@ -243,13 +243,13 @@
     $("deleted-note").hidden =
       !!deletionRun || $("filter").value !== "deleted" || !deletedChats.size;
     const navigatingLocked =
-      busy || $("aboutDialog").open || $("delete-dialog").open;
+      busy || $("about-dialog").open || $("delete-dialog").open;
     const locked = navigatingLocked || !!deletionRun;
     setText("count", [...chats.values()].filter((c) => !c.unresolved).length);
-    setText("protectedCount", protection.count);
-    setText("selectionMetricLabel", deletionRun ? "Deleted" : "Selected");
+    setText("protected-count", protection.count);
+    setText("selection-metric-label", deletionRun ? "Deleted" : "Selected");
     setText(
-      "pageInfo",
+      "page-info",
       rows.length
         ? "Page " +
             (currentPage + 1) +
@@ -257,8 +257,8 @@
             Math.ceil(rows.length / PAGE_SIZE)
         : "No chats",
     );
-    $("previousPage").disabled = navigatingLocked || currentPage === 0;
-    $("nextPage").disabled =
+    $("previous-page").disabled = navigatingLocked || currentPage === 0;
+    $("next-page").disabled =
       navigatingLocked || (currentPage + 1) * PAGE_SIZE >= rows.length;
     $("about").disabled = busy;
     $("all").checked =
@@ -278,7 +278,7 @@
     );
     $("delete").disabled = locked || !protection.ready || !eligible.length;
     setText(
-      "deleteLabel",
+      "delete-label",
       deletionRun ? "Deleting chats…" : "Delete selected chats",
     );
     if (statusSource === "selection") {
@@ -599,16 +599,16 @@
     status("", "selection");
     render();
   };
-  $("previousPage").onclick = () => {
+  $("previous-page").onclick = () => {
     if (currentPage > 0) currentPage--;
     render();
   };
-  $("nextPage").onclick = () => {
+  $("next-page").onclick = () => {
     if ((currentPage + 1) * PAGE_SIZE < filtered().length) currentPage++;
     render();
   };
   const openAbout = ChatSweeperDialogs.anchor(
-    $("aboutDialog"),
+    $("about-dialog"),
     $("about"),
     $("panel"),
   );
@@ -616,7 +616,7 @@
     openAbout();
     render();
   };
-  $("aboutClose").onclick = () => $("aboutDialog").close();
+  $("about-close").onclick = () => $("about-dialog").close();
   attachTip(
     $("delete"),
     $("delete-tip"),
@@ -629,7 +629,7 @@
     status("Deleted list cleared.");
     render();
   };
-  $("aboutDialog").addEventListener("close", render);
+  $("about-dialog").addEventListener("close", render);
   $("delete-dialog").addEventListener("close", render);
   const openDeleteConfirm = ChatSweeperDialogs.anchor(
     $("delete-dialog"),
@@ -900,7 +900,7 @@
     if (
       busy ||
       savingProtection.size ||
-      $("aboutDialog").open ||
+      $("about-dialog").open ||
       $("delete-dialog").open
     )
       return;

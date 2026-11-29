@@ -149,7 +149,7 @@
           "Actual panel matches the screenshot surface",
         );
         assert(
-          getComputedStyle(root.getElementById("systemStatus"))
+          getComputedStyle(root.getElementById("system-status"))
             .backgroundColor === "rgba(0, 0, 0, 0)",
           "Status panel is transparent",
         );
@@ -173,9 +173,9 @@
               "rgb(167, 139, 250)",
           "Selected chats use dark purple with a bright purple border",
         );
-        const statusLabel = root.getElementById("statusLabel");
+        const statusLabel = root.getElementById("status-label");
         assert(
-          ["count", "selection", "protectedCount"].every(
+          ["count", "selection", "protected-count"].every(
             (id) =>
               getComputedStyle(
                 root.getElementById(id).closest(".status-counts > div"),
@@ -212,9 +212,9 @@
             root.getElementById(id).closest(".status-counts > div"),
           );
         assert(
-          tile("protectedCount").backgroundColor !==
+          tile("protected-count").backgroundColor !==
             tile("count").backgroundColor &&
-            getComputedStyle(root.getElementById("protectedCount")).color !==
+            getComputedStyle(root.getElementById("protected-count")).color !==
               getComputedStyle(root.getElementById("count")).color,
           "Light Protected tile does not look like Discovered",
         );

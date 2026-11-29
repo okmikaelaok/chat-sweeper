@@ -491,14 +491,14 @@ dialog button:enabled:hover {
 
 #close,
 #about,
-#aboutClose {
+#about-close {
   background: var(--background);
   color: var(--foreground);
 }
 
 #panel #close:enabled:hover,
 #panel #about:enabled:hover,
-#aboutClose:enabled:hover,
+#about-close:enabled:hover,
 .search-wrap input:enabled:hover,
 .field select:enabled:hover,
 .theme-control select:enabled:hover {
@@ -722,7 +722,7 @@ dialog button svg {
 .search-wrap input:focus,
 #close:focus,
 #about:focus,
-#aboutClose:focus,
+#about-close:focus,
 .field select:focus,
 .field select:open,
 .theme-control select:focus,
@@ -1107,7 +1107,7 @@ input[type="checkbox"]:indeterminate::before {
   height: var(--page-control-size);
 }
 
-#pageInfo {
+#page-info {
   color: var(--foreground);
   font-size: var(--control-font-size);
   text-align: center;
@@ -1189,7 +1189,7 @@ input[type="checkbox"]:indeterminate::before {
   gap: 8px;
 }
 
-#statusLabel {
+#status-label {
   display: inline-flex;
   align-items: center;
   flex-shrink: 0;
@@ -1204,8 +1204,8 @@ input[type="checkbox"]:indeterminate::before {
   line-height: 1.4;
 }
 
-:root[data-theme="dark"] #statusLabel,
-:host([data-theme="dark"]) #statusLabel {
+:root[data-theme="dark"] #status-label,
+:host([data-theme="dark"]) #status-label {
   background: #5a341c;
 }
 
@@ -1366,7 +1366,7 @@ dialog a {
   flex: 1;
 }
 
-#aboutClose {
+#about-close {
   width: 38px;
   height: 38px;
   flex-shrink: 0;
@@ -1443,11 +1443,11 @@ dialog a {
     color: var(--info);
   }
 
-  & .status-counts > div:has(#protectedCount) {
+  & .status-counts > div:has(#protected-count) {
     background: var(--success-bg);
   }
 
-  & #protectedCount,
+  & #protected-count,
   & .chat[data-state="protected"] .chat-state {
     color: var(--success);
   }
