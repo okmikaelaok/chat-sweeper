@@ -217,7 +217,31 @@
               primaryRgb,
           "Light Protected chats do not look like Selected",
         );
+        const tokenRgb = (token) => {
+          swatch.style.color = getComputedStyle(host)
+            .getPropertyValue(token)
+            .trim();
+          return getComputedStyle(swatch).color;
+        };
+        const protectedStyle = getComputedStyle(protectedRow);
+        assert(
+          protectedStyle.boxShadow === "none" &&
+            protectedStyle.borderTopColor === tokenRgb("--success") &&
+            protectedStyle.borderLeftColor === tokenRgb("--success"),
+          "Protected chats have a full green border instead of a side stripe",
+        );
         protectedRow.remove();
+        const deletingRow = document.createElement("div");
+        deletingRow.className = "chat";
+        deletingRow.dataset.state = "deleting";
+        root.getElementById("list").append(deletingRow);
+        const deletingStyle = getComputedStyle(deletingRow);
+        assert(
+          deletingStyle.boxShadow === "none" &&
+            deletingStyle.borderTopColor === tokenRgb("--danger"),
+          "The chat being deleted has a full red border instead of a side stripe",
+        );
+        deletingRow.remove();
         assert(
           !root.getElementById("dateDetails") &&
             !root.getElementById("projects"),

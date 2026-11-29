@@ -168,10 +168,6 @@ select:disabled {
   background: var(--background);
 }
 
-.chat.protected {
-  box-shadow: inset 2px 0 0 var(--primary);
-}
-
 .lock[aria-busy="true"] {
   cursor: progress;
 }
@@ -917,7 +913,6 @@ input[type="checkbox"]:indeterminate::before {
 .chat[data-state="deleting"] {
   background: var(--accent);
   border-color: var(--primary);
-  box-shadow: inset 3px 0 0 var(--primary);
 }
 
 .chat[data-state="deleted"] .chat-title {
@@ -1331,7 +1326,7 @@ dialog a {
   }
 
   & .chat.protected {
-    box-shadow: inset 2px 0 0 var(--success);
+    border-color: var(--success);
   }
 
   & #panel .lock[aria-pressed="true"],
@@ -1389,7 +1384,7 @@ dialog a {
   }
 
   & .chat[data-state="deleting"] {
-    box-shadow: inset 3px 0 0 var(--danger);
+    border-color: var(--danger);
   }
   & .chat[data-state="deleted"] .chat-state,
   & .chat[data-state="deleting"] .chat-state,
