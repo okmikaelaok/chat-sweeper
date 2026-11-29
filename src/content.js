@@ -35,6 +35,7 @@
     needsSidebarRefresh = false;
   const REOPEN_KEY = "chatsweeper:reopen-panel";
   let openRequestedAt = 0;
+  let sidebarShown = null;
   const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   const visible = (el) => !!el && el.getClientRects().length > 0;
   const setText = (id, value) => {
@@ -63,6 +64,7 @@
       [/^Scan limit reached/i, "Scan limit reached. Load more."],
       [/identifiers could not be read/i, "Chat IDs unavailable."],
       [/^No chats detected/i, "No chats found. Check sidebar."],
+      [/^Sidebar hidden/i, "Open sidebar to update list."],
       [/is protected.*Deletion stopped/i, "Chat protected. Stopped."],
       [/^Close the open/i, "Close the open popup."],
       [/^Stopped before|^Deletion stopped/i, "Deletion stopped."],
@@ -145,6 +147,23 @@
         for (const [id, chat] of ordered) chats.set(id, chat);
       }
     }
+    updateSidebarNotice();
+  }
+  function updateSidebarNotice() {
+    const shown = links().some(visible);
+    if (shown === sidebarShown) return;
+    sidebarShown = shown;
+    if (busy || deletionRun) return;
+    if (!shown)
+      status(
+        [...chats.values()].some((c) => !c.unresolved)
+          ? "Sidebar hidden; the chat list may be out of date. Expand " +
+              site.name +
+              "’s sidebar to update it."
+          : site.emptyMessage(),
+        "sidebar",
+      );
+    else if (statusSource === "sidebar") statusSource = "protection";
   }
   function filtered() {
     if (deletionRun) return deletionRun.rows;

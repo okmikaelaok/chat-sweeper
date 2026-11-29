@@ -317,6 +317,25 @@
           "Opening a chat by full page load remembers to reopen the panel",
         );
         sessionStorage.removeItem("chatsweeper:reopen-panel");
+        sidebar.hidden = true;
+        window.dispatchEvent(new Event("focus"));
+        await wait(
+          () => $("status").textContent === "Open sidebar to update list.",
+        );
+        assert(
+          $("status").title.includes("Expand") &&
+            $("list").querySelectorAll(".chat").length > 0,
+          "A closed sidebar is reported in Status while known chats stay listed",
+        );
+        sidebar.hidden = false;
+        window.dispatchEvent(new Event("focus"));
+        await wait(
+          () => $("status").textContent !== "Open sidebar to update list.",
+        );
+        assert(
+          $("status").textContent === "Protected chats excluded.",
+          "Reopening the sidebar clears the sidebar notice",
+        );
         document.getElementById("result").textContent =
           "PASS: " + checks + " " + provider + " live discovery checks";
       } catch (error) {
