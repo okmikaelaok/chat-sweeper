@@ -180,6 +180,36 @@
             "rgb(255, 255, 255)",
           "Actual panel uses light card colour",
         );
+        const lightPrimary = getComputedStyle(host)
+          .getPropertyValue("--primary")
+          .trim();
+        const swatch = document.createElement("span");
+        swatch.style.color = lightPrimary;
+        document.body.append(swatch);
+        const primaryRgb = getComputedStyle(swatch).color;
+        const tile = (id) =>
+          getComputedStyle(
+            root.getElementById(id).closest(".status-counts > div"),
+          );
+        assert(
+          tile("protectedCount").borderTopColor !==
+            tile("count").borderTopColor &&
+            getComputedStyle(root.getElementById("protectedCount")).color !==
+              getComputedStyle(root.getElementById("count")).color,
+          "Light Protected tile does not look like Discovered",
+        );
+        const protectedRow = document.createElement("div");
+        protectedRow.className = "chat protected";
+        protectedRow.innerHTML =
+          '<button class="lock" aria-pressed="true"></button>';
+        root.getElementById("list").append(protectedRow);
+        assert(
+          !getComputedStyle(protectedRow).boxShadow.includes(primaryRgb) &&
+            getComputedStyle(protectedRow.querySelector(".lock")).color !==
+              primaryRgb,
+          "Light Protected chats do not look like Selected",
+        );
+        protectedRow.remove();
         assert(
           !root.getElementById("dateDetails") &&
             !root.getElementById("projects"),

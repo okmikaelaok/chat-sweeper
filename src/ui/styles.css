@@ -358,6 +358,18 @@ dialog::backdrop {
   --page-control-size: 32px;
   --radius-card: 10px;
   --border-width-card: 1px;
+  --info: #2563eb;
+  --info-bg: #eff6ff;
+  --info-border: #60a5fa;
+  --success: #15803d;
+  --success-bg: #f0fdf4;
+  --success-border: #4ade80;
+  --warning: #c2410c;
+  --warning-bg: #fff7ed;
+  --warning-border: #fb923c;
+  --danger: #b91c1c;
+  --danger-bg: #fef2f2;
+  --danger-border: #f87171;
 }
 
 :root[data-theme="dark"],
@@ -1245,9 +1257,8 @@ dialog a {
   border-color: var(--primary);
 }
 
-/* Semantic colours are scoped to the resolved dark theme, including shadow UI. */
-:root[data-theme="dark"],
-:host([data-theme="dark"]) {
+:root,
+:host {
   & .status-counts > div:has(#count) {
     background: var(--info-bg);
     border-color: var(--info-border);
