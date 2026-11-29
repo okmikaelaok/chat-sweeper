@@ -1178,8 +1178,8 @@ input[type="checkbox"].shake {
   box-sizing: border-box;
   padding: 8px 10px;
   border-radius: 9px;
-  background: #fff7ed;
-  color: #9a3412;
+  background: #ffedd5;
+  color: var(--foreground);
   font-size: var(--control-font-size);
   font-weight: 600;
   line-height: 1.4;
@@ -1187,8 +1187,7 @@ input[type="checkbox"].shake {
 
 :root[data-theme="dark"] #statusLabel,
 :host([data-theme="dark"]) #statusLabel {
-  background: #402a20;
-  color: #fb923c;
+  background: #5a341c;
 }
 
 #status {
@@ -1212,12 +1211,11 @@ input[type="checkbox"].shake {
 
 .status-counts > div {
   padding: 6px 8px;
-  border-color: var(--control-border);
+  border: 0;
 }
 
 .status-counts > div:has(#selection) {
   background: var(--accent);
-  border-color: var(--primary);
 }
 
 .status-counts dt {
@@ -1387,7 +1385,6 @@ dialog a {
 :host {
   & .status-counts > div:has(#count) {
     background: var(--info-bg);
-    border-color: var(--info-border);
   }
 
   & #count {
@@ -1396,7 +1393,6 @@ dialog a {
 
   & .status-counts > div:has(#protectedCount) {
     background: var(--success-bg);
-    border-color: var(--success-border);
   }
 
   & #protectedCount,

@@ -173,6 +173,18 @@
               "rgb(167, 139, 250)",
           "Selected chats use dark purple with a bright purple border",
         );
+        const statusLabel = root.getElementById("statusLabel");
+        assert(
+          ["count", "selection", "protectedCount"].every(
+            (id) =>
+              getComputedStyle(
+                root.getElementById(id).closest(".status-counts > div"),
+              ).borderTopWidth === "0px",
+          ) &&
+            statusLabel.textContent === "Status" &&
+            getComputedStyle(statusLabel).color === "rgb(244, 244, 245)",
+          "Status tiles have no borders and the Status label uses the text colour",
+        );
         const emptyMessage = document.createElement("p");
         emptyMessage.textContent = "No chats detected.";
         root.getElementById("list").append(emptyMessage);
@@ -200,11 +212,15 @@
             root.getElementById(id).closest(".status-counts > div"),
           );
         assert(
-          tile("protectedCount").borderTopColor !==
-            tile("count").borderTopColor &&
+          tile("protectedCount").backgroundColor !==
+            tile("count").backgroundColor &&
             getComputedStyle(root.getElementById("protectedCount")).color !==
               getComputedStyle(root.getElementById("count")).color,
           "Light Protected tile does not look like Discovered",
+        );
+        assert(
+          getComputedStyle(statusLabel).color === "rgb(24, 24, 27)",
+          "Light Status label uses the dark text colour",
         );
         const protectedRow = document.createElement("div");
         protectedRow.className = "chat protected";

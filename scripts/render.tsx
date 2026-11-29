@@ -209,7 +209,7 @@ function Shell({ site }: { site: string }) {
               aria-atomic="false"
             >
               <div className="status-heading">
-                <strong id="statusLabel">Status:</strong>
+                <strong id="statusLabel">Status</strong>
                 <p id="status" />
               </div>
               <dl className="status-counts">
