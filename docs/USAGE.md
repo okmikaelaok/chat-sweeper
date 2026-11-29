@@ -41,13 +41,15 @@ Chats are processed sequentially through the site's visible English menus and co
 
 When deletion finishes, stops or fails, the normal chat list and controls return automatically. Verified deleted rows are removed, your search, Show and Sort settings stay in place, and remaining selections are preserved. The Status message shows the outcome.
 
-After a run, Status shows how many chats were deleted. Choose **Show → Deleted** to see them: titles are crossed out and the rows have no controls, because the chats no longer exist on the site. That list is only kept in memory in this tab; it clears when you reload, and **Clear list** empties it sooner. It never deletes anything else.
-
 Missing/ambiguous controls, existing site menus/dialogs, unavailable protection storage or a timeout stop deletion with an error. There is no automatic retry. A timeout after confirmation can mean the site completed deletion without verification: inspect the site, close any remaining dialog/menu, and refresh before retrying.
 
 Status uses short messages of up to five words and 32 characters. Hover over the message for the full explanation, including error details and selections on other pages. Screen readers receive those full details too. The Status label matches the dropdown height, and messages wrap on narrow screens rather than being cut off.
 
 **Project-folder management is omitted for now** because detection was unreliable. This version does not delete projects.
+
+### Find deleted chats
+
+After a run, Status shows how many chats were deleted. Choose **Show → Deleted** to see them: titles are crossed out and the rows have no controls, because the chats no longer exist on the site. That list is only kept in memory in this tab; it clears when you reload, and **Clear list** empties it sooner. It never deletes anything else.
 
 ## Settings
 
@@ -61,7 +63,7 @@ The **gear** button beside About opens Settings. Changes save immediately, stay 
 
 Choose **System**, **Light** or **Dark** beside the site badge. System follows OS changes automatically. Manual preferences are stored locally and shared across supported tabs. Both themes use the same status colours: Discovered and Load more are blue, Selected is purple, Protected is green, and Stop and Delete are red. Text, controls and borders have been enlarged for readability. The **Status:** area below the scan controls contains discovered, selected/deleted and protected totals, operation results and selection details. Select all and page controls sit in the same area. Search, dropdowns and buttons use matching 2px borders that highlight on focus and hover, without an extra outline or ring. About keeps the normal field background on hover. The Status section has no enclosing background, border or divider. Select all and its page scope appear inline with the page controls; selection checkboxes match their adjacent button sizes.
 
-The **About** button in the header opens a dialog over the panel, immediately below the button, with author/copyright, GPLv3 license, the protection explanation and [the GitHub source](https://github.com/okmikaelaok/chat-sweeper). The name is shown inside About instead of in the panel footer. About stays within the viewport and uses a dimmed backdrop without blur. Deletion progress stays in the main list.
+The **About** button in the header opens a dialog over the panel, immediately below the button, with author/copyright, GPLv3 license, short explanations of Protect and where deleted chats appear, and [the GitHub source](https://github.com/okmikaelaok/chat-sweeper). The name is shown inside About instead of in the panel footer. About stays within the viewport and uses a dimmed backdrop without blur. Deletion progress stays in the main list.
 
 ## Privacy and checks
 

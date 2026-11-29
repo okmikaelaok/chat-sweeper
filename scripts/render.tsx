@@ -204,6 +204,14 @@ export function AboutDialog() {
           ChatSweeper; it does not prevent manual deletion on Gemini or ChatGPT.
         </p>
       </div>
+      <div className="about-explanation">
+        <h3>Find deleted chats</h3>
+        <p>
+          After deleting, choose <strong>Show → Deleted</strong> to see the
+          chats ChatSweeper deleted in this tab. The list is kept until you
+          reload the page; <strong>Clear list</strong> empties it sooner.
+        </p>
+      </div>
     </dialog>
   );
 }

@@ -458,6 +458,16 @@
             $("about-dialog").textContent.includes("GPLv3"),
           "About dialog exposes author and license",
         );
+        const aboutSections = [
+          ...$("about-dialog").querySelectorAll(".about-explanation"),
+        ];
+        assert(
+          aboutSections[1]?.querySelector("h3")?.textContent ===
+            "Find deleted chats" &&
+            aboutSections[1].textContent.includes("Show → Deleted") &&
+            aboutSections[1].textContent.includes("reload"),
+          "About explains where deleted chats appear in the panel",
+        );
         assert(
           getComputedStyle($("about-dialog"), "::backdrop").backdropFilter ===
             "none",
