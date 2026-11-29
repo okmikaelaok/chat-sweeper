@@ -87,7 +87,7 @@ function DeleteDialog({ site }: { site: string }) {
     </dialog>
   );
 }
-function SettingsDialog() {
+function SettingsDialog({ site }: { site: string }) {
   return (
     <dialog id="settings-dialog" aria-labelledby="settings-title">
       <div className="about-heading">
@@ -114,6 +114,20 @@ function SettingsDialog() {
           role="switch"
           className="switch"
           defaultChecked
+        />
+      </label>
+      <label className="setting">
+        <span className="setting-text">
+          <span className="setting-name">Open panel on load</span>
+          <span className="setting-hint">
+            Show ChatSweeper when {site} opens.
+          </span>
+        </span>
+        <input
+          id="open-on-load"
+          type="checkbox"
+          role="switch"
+          className="switch"
         />
       </label>
       <fieldset className="setting">
@@ -372,7 +386,7 @@ function Shell({ site }: { site: string }) {
           </Button>
         </footer>
       </section>
-      <SettingsDialog />
+      <SettingsDialog site={site} />
       <AboutDialog />
       <DeleteDialog site={site} />
     </>

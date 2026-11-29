@@ -54,6 +54,7 @@ Status uses short messages of up to five words and 32 characters. Hover over the
 The **gear** button beside About opens Settings. Changes save immediately, stay across reloads and apply to every supported tab.
 
 - **Confirm before deleting** (on by default): asks for confirmation before deleting 2 or more chats. Switch it off to start deletion straight away.
+- **Open panel on load** (off by default): opens the ChatSweeper panel whenever Gemini or ChatGPT loads. Switching it on doesn't open the panel in tabs that are already loaded; it applies from their next load.
 - **Chats per page**: 25, 50 (default) or 100. Changing it keeps the chats you were viewing on screen, and Select all and the page buttons follow the new size.
 
 ## Appearance and About

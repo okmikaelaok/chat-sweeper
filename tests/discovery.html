@@ -336,6 +336,39 @@
           $("status").textContent === "Protected chats excluded.",
           "Reopening the sidebar clears the sidebar notice",
         );
+        const reload = async () => {
+          document.getElementById("chatsweeper-root").remove();
+          await new Promise((resolve) => {
+            const script = document.createElement("script");
+            script.src = "../extension/content.js";
+            script.onload = resolve;
+            document.body.append(script);
+          });
+          return document.getElementById("chatsweeper-root").shadowRoot;
+        };
+        let fresh = await reload();
+        await pause(200);
+        assert(
+          fresh.getElementById("panel").hidden &&
+            fresh.getElementById("open-on-load")?.getAttribute("role") ===
+              "switch" &&
+            !fresh.getElementById("open-on-load").checked,
+          "The panel stays closed on page load by default",
+        );
+        await chrome.storage.local.set({
+          "chatsweeper:settings": { openOnLoad: true },
+        });
+        assert(
+          fresh.getElementById("panel").hidden &&
+            fresh.getElementById("open-on-load").checked,
+          "Switching Open panel on load on does not open an already loaded page",
+        );
+        fresh = await reload();
+        await wait(() => !fresh.getElementById("panel").hidden);
+        assert(
+          fresh.getElementById("open-on-load").checked,
+          "With Open panel on load switched on, the panel opens when the page loads",
+        );
         document.getElementById("result").textContent =
           "PASS: " + checks + " " + provider + " live discovery checks";
       } catch (error) {

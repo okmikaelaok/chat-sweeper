@@ -112,7 +112,7 @@
     );
   ChatSweeperTheme.mount(host, $("theme"), status);
   const SETTINGS_KEY = "chatsweeper:settings";
-  let settings = { confirmDelete: true, pageSize: 50 },
+  let settings = { confirmDelete: true, pageSize: 50, openOnLoad: false },
     settingsRevision = 0;
   function applySettings(stored) {
     const values = stored && typeof stored === "object" ? stored : {};
@@ -120,8 +120,10 @@
       confirmDelete:
         typeof values.confirmDelete === "boolean" ? values.confirmDelete : true,
       pageSize: PAGE_SIZES.includes(values.pageSize) ? values.pageSize : 50,
+      openOnLoad: values.openOnLoad === true,
     };
     $("confirm-delete").checked = settings.confirmDelete;
+    $("open-on-load").checked = settings.openOnLoad;
     $("page-size-" + settings.pageSize).checked = true;
     if (settings.pageSize === pageSize) return;
     currentPage = Math.floor((currentPage * pageSize) / settings.pageSize);
@@ -140,6 +142,7 @@
     .then((values) => {
       if (settingsRevision === initialSettingsRevision)
         applySettings(values[SETTINGS_KEY]);
+      if (settings.openOnLoad && $("panel").hidden) toggle();
     })
     .catch(() => status("Settings could not be loaded."));
   chrome.storage.onChanged.addListener((changes, area) => {
@@ -158,6 +161,8 @@
   }
   $("confirm-delete").onchange = () =>
     saveSetting({ confirmDelete: $("confirm-delete").checked });
+  $("open-on-load").onchange = () =>
+    saveSetting({ openOnLoad: $("open-on-load").checked });
   for (const input of root.querySelectorAll('input[name="page-size"]'))
     input.onchange = () => saveSetting({ pageSize: Number(input.value) });
   const protection = ChatProtection.create(
