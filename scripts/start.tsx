@@ -23,34 +23,95 @@ const { version } = JSON.parse(readFileSync("package.json", "utf8")) as {
 };
 const gallery = [
   {
-    file: "search-title.png",
-    caption: "Search",
-    alt: "ChatSweeper searching chat titles and showing matching selected chats on ChatGPT",
-  },
-  {
-    file: "chatgpt-chatsweeper-deleting.png",
-    caption: "ChatGPT",
-    alt: "ChatSweeper showing deleted, deleting and protected chats on ChatGPT",
-  },
-  {
-    file: "gemini-chatsweeper-deleting.png",
+    file: "full-gemini-chatsweeper.png",
     caption: "Gemini",
-    alt: "ChatSweeper showing deletion progress and protected chats on Gemini",
+    alt: "ChatSweeper beside a Gemini chat, deleting chats with deleted, protected and skipped rows",
+    width: 2560,
+    height: 1440,
   },
   {
-    file: "show-filter.png",
-    caption: "Show filters",
-    alt: "ChatSweeper Show dropdown for filtering chats",
+    file: "full-chatgpt-chatsweeper.png",
+    caption: "ChatGPT",
+    alt: "ChatSweeper beside a ChatGPT chat, deleting chats with the open chat highlighted",
+    width: 2560,
+    height: 1440,
   },
   {
-    file: "sortby-filter.png",
+    file: "full-chatsweeper-deleted-chats.png",
+    caption: "Deleted view",
+    alt: "ChatSweeper's Deleted view on ChatGPT, listing crossed-out deleted chats and a Clear list button",
+    width: 2560,
+    height: 1440,
+  },
+  {
+    file: "panel-chatsweeper-chatgpt.png",
+    caption: "Open chat",
+    alt: "ChatSweeper panel on ChatGPT with selected, protected and the open chat highlighted by its eye button",
+    width: 504,
+    height: 1320,
+  },
+  {
+    file: "panel-chatsweeper-gemini.png",
+    caption: "Gemini panel",
+    alt: "ChatSweeper panel on Gemini with selected, protected and the open chat highlighted",
+    width: 504,
+    height: 1320,
+  },
+  {
+    file: "settings.png",
+    caption: "Settings",
+    alt: "ChatSweeper Settings with Confirm before deleting, Open panel on load and Chats per page",
+    width: 504,
+    height: 1320,
+  },
+  {
+    file: "confirm-del.png",
+    caption: "Confirm delete",
+    alt: "ChatSweeper asking to confirm before deleting 12 chats on Gemini",
+    width: 504,
+    height: 1320,
+  },
+  {
+    file: "search-chatgpt.png",
+    caption: "Search",
+    alt: "Searching chat titles for sun in ChatSweeper on ChatGPT",
+    width: 504,
+    height: 1320,
+  },
+  {
+    file: "search-gemini.png",
+    caption: "Search on Gemini",
+    alt: "Searching chat titles for why in ChatSweeper on Gemini",
+    width: 504,
+    height: 1320,
+  },
+  {
+    file: "show-selected.png",
+    caption: "Show selected",
+    alt: "ChatSweeper Show dropdown filtering to selected chats",
+    width: 504,
+    height: 1320,
+  },
+  {
+    file: "show-protected.png",
+    caption: "Show protected",
+    alt: "ChatSweeper Show dropdown filtering to protected chats",
+    width: 504,
+    height: 1320,
+  },
+  {
+    file: "show-unprotected.png",
+    caption: "Show unprotected",
+    alt: "ChatSweeper Show dropdown filtering to unprotected chats on Gemini",
+    width: 504,
+    height: 1320,
+  },
+  {
+    file: "sortby.png",
     caption: "Sort by",
-    alt: "ChatSweeper Sort by dropdown with discovery order and title sorting",
-  },
-  {
-    file: "no-matching-chats.png",
-    caption: "No matches",
-    alt: "ChatSweeper showing no matching chats for the current search or filter",
+    alt: "ChatSweeper Sort by dropdown with discovery order and title A–Z and Z–A",
+    width: 504,
+    height: 1320,
   },
 ];
 
@@ -190,16 +251,16 @@ function Start() {
             </span>
             <a
               className="welcome-panel-preview"
-              href="assets/previews/closeup-deleting.png"
+              href="assets/previews/panel-hero.png"
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="View the ChatSweeper deletion close-up full size"
+              aria-label="View the ChatSweeper panel full size"
             >
               <img
-                src="assets/previews/closeup-deleting.png"
-                alt="Close-up of ChatSweeper deleting chats on Gemini, with deleted and protected states visible"
-                width="536"
-                height="1108"
+                src="assets/previews/panel-hero.png"
+                alt="ChatSweeper panel deleting chats on ChatGPT, with deleted, deleting and protected rows"
+                width="504"
+                height="1320"
                 decoding="async"
               />
             </a>
@@ -220,12 +281,13 @@ function Start() {
           tabIndex={0}
           aria-label="Screenshots. Use left and right arrow keys to browse."
         >
-          {gallery.map(({ file, caption, alt }, index) => (
+          {gallery.map(({ file, caption, alt, width, height }, index) => (
             <button
               type="button"
               className="carousel-slide"
               key={file}
               data-caption={caption}
+              style={{ aspectRatio: `${width} / ${height}` }}
               data-position={
                 index === 1
                   ? "current"
@@ -242,8 +304,8 @@ function Start() {
               <img
                 src={`assets/previews/${file}`}
                 alt={alt}
-                width="1920"
-                height="1200"
+                width={width}
+                height={height}
                 decoding="async"
               />
             </button>

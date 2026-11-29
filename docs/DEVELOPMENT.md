@@ -26,7 +26,7 @@ The TypeScript compiler and React, React DOM and Node type definitions are pinne
 | `docs/` | Usage details, development notes and gallery images |
 | `licenses/` | Upstream license texts and generated dependency notices |
 
-Current screenshots are in `docs/images/v0.1.2/`; older screenshots are archived in `docs/images/v0.1.0/`. The build synchronizes the current images into `extension/assets/previews/`. The fallback hero uses the deletion close-up, and its six-image carousel shows the latest full-page screenshots.
+Current screenshots are in `docs/images/v0.2.1/`; older screenshots are archived in `docs/images/v0.1.2/` and `docs/images/v0.1.0/`. The build synchronizes the current images into `extension/assets/previews/`. The welcome-page hero uses `panel-hero.png`, and the 13-image carousel shows the rest; each slide gets its screenshot's `aspect-ratio` (from the width and height in `scripts/start.tsx`), so wide browser shots and tall panel shots keep their proportions; `npm test` checks this. Expand shows the screenshot almost window-sized.
 
 `scripts/render.tsx` renders the extension panel and shared components to static markup **at build time**. `scripts/start.tsx` renders the fallback page separately. Tailwind compiles CSS and Lucide supplies inline SVG icons. `src/content.js` attaches the existing DOM controller to those stable element IDs inside a shadow root. This preserves behaviour without mounting a new React application or bundling a React runtime in the extension. Rebuild `extension/` after changing source; reload the extension and refresh supported tabs.
 

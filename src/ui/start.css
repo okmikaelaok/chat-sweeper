@@ -440,7 +440,7 @@ dialog::backdrop {
 .carousel-slide {
   position: absolute;
   top: 50%;
-  width: 66%;
+  height: 92%;
   padding: 0;
   background: var(--card);
   border: 1px solid var(--control-border);
@@ -489,7 +489,7 @@ dialog::backdrop {
 .carousel-slide img {
   display: block;
   width: 100%;
-  height: auto;
+  height: 100%;
 }
 
 .carousel-controls {
@@ -525,9 +525,9 @@ dialog::backdrop {
 }
 
 dialog.screenshot-dialog {
-  width: min(1280px, calc(100vw - 32px));
+  width: min(2560px, calc(100vw - 32px));
   max-width: none;
-  max-height: 92vh;
+  max-height: calc(100vh - 32px);
   padding: 12px;
   margin: auto;
   inset: 0;
@@ -552,7 +552,7 @@ dialog.screenshot-dialog {
   max-width: 100%;
   margin-inline: auto;
   height: auto;
-  max-height: calc(92vh - 88px);
+  max-height: calc(100vh - 108px);
   object-fit: contain;
   object-position: center;
   border-radius: 8px;

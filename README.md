@@ -24,39 +24,47 @@ Dark mode and the main chat management features are ready for this early release
 
 **ChatGPT**
 
-<a href="docs/images/v0.1.2/chatgpt-chatsweeper-deleting.png"><img src="docs/images/v0.1.2/chatgpt-chatsweeper-deleting.png" width="800" alt="ChatSweeper on ChatGPT showing deleted, deleting and protected chats"></a>
+<a href="docs/images/v0.2.1/full-chatgpt-chatsweeper.png"><img src="docs/images/v0.2.1/full-chatgpt-chatsweeper.png" width="800" alt="ChatSweeper beside a ChatGPT chat, deleting chats with the open chat highlighted"></a>
 
 **Gemini**
 
-<a href="docs/images/v0.1.2/gemini-chatsweeper-deleting.png"><img src="docs/images/v0.1.2/gemini-chatsweeper-deleting.png" width="800" alt="ChatSweeper on Gemini showing deletion progress and protected chats"></a>
+<a href="docs/images/v0.2.1/full-gemini-chatsweeper.png"><img src="docs/images/v0.2.1/full-gemini-chatsweeper.png" width="800" alt="ChatSweeper beside a Gemini chat, deleting chats with deleted, protected and skipped rows"></a>
 
-**Deletion close-up**
+**Panel close-up**
 
-<a href="docs/images/v0.1.2/closeup-deleting.png"><img src="docs/images/v0.1.2/closeup-deleting.png" width="360" alt="Close-up of the ChatSweeper panel during deletion on Gemini"></a>
+<a href="docs/images/v0.2.1/panel-hero.png"><img src="docs/images/v0.2.1/panel-hero.png" width="360" alt="ChatSweeper panel deleting chats on ChatGPT, with deleted, deleting and protected rows"></a>
 
 <details>
-<summary>More examples: search, filters, sorting etc.</summary>
+<summary>More examples: settings, deleted view, search, filters, sorting etc.</summary>
 
-**No matching chats**
+**Deleted view**
 
-<a href="docs/images/v0.1.2/no-matching-chats.png"><img src="docs/images/v0.1.2/no-matching-chats.png" width="800" alt="ChatSweeper showing no matching chats for the current search or filter"></a>
+<a href="docs/images/v0.2.1/full-chatsweeper-deleted-chats.png"><img src="docs/images/v0.2.1/full-chatsweeper-deleted-chats.png" width="800" alt="ChatSweeper's Deleted view on ChatGPT, listing crossed-out deleted chats and a Clear list button"></a>
+
+**Settings and delete confirmation**
+
+<a href="docs/images/v0.2.1/settings.png"><img src="docs/images/v0.2.1/settings.png" width="360" alt="ChatSweeper Settings with Confirm before deleting, Open panel on load and Chats per page"></a>
+<a href="docs/images/v0.2.1/confirm-del.png"><img src="docs/images/v0.2.1/confirm-del.png" width="360" alt="ChatSweeper asking to confirm before deleting 12 chats on Gemini"></a>
+
+**Open chat highlight**
+
+<a href="docs/images/v0.2.1/panel-chatsweeper-chatgpt.png"><img src="docs/images/v0.2.1/panel-chatsweeper-chatgpt.png" width="360" alt="ChatSweeper panel on ChatGPT with the open chat highlighted by its eye button"></a>
+<a href="docs/images/v0.2.1/panel-chatsweeper-gemini.png"><img src="docs/images/v0.2.1/panel-chatsweeper-gemini.png" width="360" alt="ChatSweeper panel on Gemini with selected, protected and the open chat highlighted"></a>
 
 **Search chat titles**
 
-<a href="docs/images/v0.1.2/search-title.png"><img src="docs/images/v0.1.2/search-title.png" width="800" alt="Searching for day in ChatSweeper shows matching selected chats on ChatGPT"></a>
+<a href="docs/images/v0.2.1/search-chatgpt.png"><img src="docs/images/v0.2.1/search-chatgpt.png" width="360" alt="Searching chat titles for sun in ChatSweeper on ChatGPT"></a>
+<a href="docs/images/v0.2.1/search-gemini.png"><img src="docs/images/v0.2.1/search-gemini.png" width="360" alt="Searching chat titles for why in ChatSweeper on Gemini"></a>
 
 **Show**
 
-<a href="docs/images/v0.1.2/show-filter.png"><img src="docs/images/v0.1.2/show-filter.png" width="800" alt="ChatSweeper Show dropdown for filtering chats"></a>
+<a href="docs/images/v0.2.1/show-selected.png"><img src="docs/images/v0.2.1/show-selected.png" width="240" alt="ChatSweeper Show dropdown filtering to selected chats"></a>
+<a href="docs/images/v0.2.1/show-protected.png"><img src="docs/images/v0.2.1/show-protected.png" width="240" alt="ChatSweeper Show dropdown filtering to protected chats"></a>
+<a href="docs/images/v0.2.1/show-unprotected.png"><img src="docs/images/v0.2.1/show-unprotected.png" width="240" alt="ChatSweeper Show dropdown filtering to unprotected chats on Gemini"></a>
 
 **Sort**
 
-<a href="docs/images/v0.1.2/sortby-filter.png"><img src="docs/images/v0.1.2/sortby-filter.png" width="800" alt="ChatSweeper Sort by dropdown showing discovery order and title sorting options"></a>
-
-**Filter close-ups**
-
-<a href="docs/images/v0.1.2/closeup-show-filter.png"><img src="docs/images/v0.1.2/closeup-show-filter.png" width="360" alt="Close-up of the ChatSweeper Show dropdown"></a>
-<a href="docs/images/v0.1.2/closeup-sortby-filter.png"><img src="docs/images/v0.1.2/closeup-sortby-filter.png" width="360" alt="Close-up of the ChatSweeper Sort by dropdown"></a>
+<a href="docs/images/v0.2.1/sortby.png"><img src="docs/images/v0.2.1/sortby.png" width="360" alt="ChatSweeper Sort by dropdown with discovery order and title A–Z and Z–A"></a>
 
 </details>
 

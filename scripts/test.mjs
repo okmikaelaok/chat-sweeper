@@ -141,6 +141,20 @@ if (
   /#panel\b/.test(fallbackStyles)
 )
   throw new Error("Panel and fallback stylesheet rules are mixed");
+const slides = [
+  ...fallbackHtml.matchAll(
+    /<button[^>]*class="carousel-slide"[^>]*>.*?<\/button>/gs,
+  ),
+].map(([slide]) => slide);
+if (
+  !slides.length ||
+  slides.some((slide) => {
+    const ratio = slide.match(/aspect-ratio:\s*(\d+)\s*\/\s*(\d+)/);
+    const size = slide.match(/<img[^>]*width="(\d+)"[^>]*height="(\d+)"/);
+    return !ratio || !size || ratio[1] !== size[1] || ratio[2] !== size[2];
+  })
+)
+  throw new Error("Carousel slides must keep each screenshot's proportions");
 console.log(
   `${checks} browser checks; manifest, asset paths and permission checks passed.`,
 );

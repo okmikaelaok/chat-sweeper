@@ -14,7 +14,7 @@ await import("./notices.mjs");
 await mkdir(".tools", { recursive: true });
 await mkdir("extension/assets", { recursive: true });
 await mkdir("extension/assets/previews", { recursive: true });
-const previewSource = "docs/images/v0.1.2";
+const previewSource = "docs/images/v0.2.1";
 const previewFiles = (await readdir(previewSource)).filter((file) =>
   file.endsWith(".png"),
 );
