@@ -640,18 +640,6 @@
     const count = targets.size;
     setText("delete-title", `Delete ${count} chats?`);
     setText("delete-confirm", `Delete ${count}`);
-    const titles = orderRows(
-      [...chats.values()].filter((chat) => targets.has(chat.id)),
-    ).map((chat) => shortTitle(chat.title));
-    const lines = titles.slice(0, 3);
-    if (titles.length > 3) lines.push(`…and ${titles.length - 3} more`);
-    $("delete-preview").replaceChildren(
-      ...lines.map((text) => {
-        const item = document.createElement("li");
-        item.textContent = text;
-        return item;
-      }),
-    );
     openDeleteConfirm();
     render();
   }

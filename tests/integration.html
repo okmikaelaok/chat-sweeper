@@ -961,11 +961,13 @@
           deleteDialog?.open &&
             $("delete-title").textContent === "Delete 2 chats?" &&
             $("delete-confirm").textContent.trim() === "Delete 2" &&
-            $("delete-preview").children.length === 2 &&
+            !$("delete-preview") &&
+            getComputedStyle($("delete-description")).color ===
+              getComputedStyle($("delete-title")).color &&
             ui.activeElement === $("delete-cancel") &&
             $("stop").disabled &&
             deleted.length === deletedBeforeDialog,
-          "Deleting 2 or more chats asks for confirmation first, with Cancel focused",
+          "Deleting 2 or more chats asks for confirmation first, in the text colour without a title list, with Cancel focused",
         );
         $("delete-cancel").click();
         assert(

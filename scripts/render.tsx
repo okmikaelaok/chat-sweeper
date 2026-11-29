@@ -75,7 +75,6 @@ function DeleteDialog({ site }: { site: string }) {
       <p id="delete-description">
         They will be permanently deleted from {site}. This can’t be undone.
       </p>
-      <ul id="delete-preview" />
       <div className="dialog-actions">
         <Button id="delete-cancel" variant="outline">
           Cancel

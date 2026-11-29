@@ -1327,19 +1327,9 @@ dialog a {
   font-size: 20px;
 }
 
-.confirm-dialog ul {
-  list-style: disc inside;
-  margin: 8px 0 18px;
-  padding-left: 4px;
+.confirm-dialog p {
+  margin: 0 0 18px;
   color: var(--foreground);
-  font-size: 14px;
-  line-height: 1.5;
-}
-
-.confirm-dialog li {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .dialog-actions {
