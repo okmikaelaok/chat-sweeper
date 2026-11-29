@@ -10,7 +10,7 @@ npm test
 npm run package
 ```
 
-`npm test` needs a local Chrome/Chromium installation. Set `CHROME_BIN` to its executable if automatic discovery fails. Browser fixtures run headlessly in isolated profiles under `.tools/`; they never sign in to accounts or delete real chats. The package command also needs Python 3 (`py` on Windows or `python3` elsewhere; override with `PYTHON_BIN`). It writes `dist/chatsweeper.zip` and `dist/chatsweeper-source.zip`. The second archive includes corresponding editable source and build instructions for GPLv3 distribution. Publish both together if distributing a generated release.
+`npm test` needs a local Chrome/Chromium installation. Set `CHROME_BIN` to its executable if automatic discovery fails. Browser fixtures run headlessly in isolated profiles under `.tools/`; they never sign in to accounts or delete real chats. The package command also needs Python 3 (`py` on Windows or `python3` elsewhere; override with `PYTHON_BIN`). It writes `dist/chatsweeper-extension-vX.Y.Z.zip` and `dist/chatsweeper-source-vX.Y.Z.zip`, using the version in `package.json`. The second archive includes corresponding editable source and build instructions for GPLv3 distribution. Publish both together if distributing a generated release.
 
 The TypeScript compiler and React, React DOM and Node type definitions are pinned development dependencies. `npm run typecheck` checks the UI components and build-time renderer using `tsconfig.json` without emitting files. Run it before rebuilding.
 

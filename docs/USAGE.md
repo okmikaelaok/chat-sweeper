@@ -4,10 +4,11 @@
 
 ## Install or update
 
-1. Open `chrome://extensions` and enable **Developer mode**.
-2. Click **Load unpacked** and select **`extension/`**, the folder containing `manifest.json`. If using `chatsweeper.zip`, extract it first and select its extracted folder.
-3. Refresh Gemini or ChatGPT, expand the chat sidebar, and click **ChatSweeper**.
-4. To update, replace the files in the folder already loaded by Chrome, click **Reload** on its extension card, then refresh the chat tabs. Do not remove/reinstall if you want to keep local protection choices.
+1. Download `chatsweeper-extension-vX.Y.Z.zip` from the [latest release](https://github.com/okmikaelaok/chat-sweeper/releases/latest) and extract it (on Windows: right-click → **Extract All**).
+2. Open `chrome://extensions` and enable **Developer mode**.
+3. Click **Load unpacked** and select the extracted **`chatsweeper-extension-vX.Y.Z`** folder, the one containing `manifest.json`. From the source code, select the **`extension/`** folder instead.
+4. Refresh Gemini or ChatGPT, expand the chat sidebar, and click **ChatSweeper**.
+5. To update, copy the new zip's files into the folder already loaded by Chrome, click **Reload** on its extension card, then refresh the chat tabs. Do not remove/reinstall if you want to keep protected chats and settings.
 
 The toolbar opens a site chooser on unrelated pages. Supported sites are `gemini.google.com`, `chatgpt.com` and the legacy `chat.openai.com` hostname.
 

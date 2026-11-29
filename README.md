@@ -70,20 +70,23 @@ Dark mode and the main chat management features are ready for this early release
 
 ## Install
 
-No build step or API key is needed to use the included extension.
+No build step or API key is needed.
 
-1. Extract the repository ZIP, source ZIP or installable `chatsweeper.zip`.
-2. Open `chrome://extensions` and enable `Developer mode`.
-3. Click `Load unpacked` and select the `chatsweeper.zip` folder or `extension/` folder, (see table below) for more info.
-4. Refresh [Gemini](https://gemini.google.com/app) or [ChatGPT](https://chatgpt.com/), sign in and expand the chat sidebar.
-5. Open ChatSweeper with its corner button or the browser's extension icon.
+1. Download `chatsweeper-extension-vX.Y.Z.zip` from the [latest release](https://github.com/okmikaelaok/chat-sweeper/releases/latest).
+2. Extract it. On Windows, right-click the zip and choose `Extract All`. This creates a `chatsweeper-extension-vX.Y.Z` folder.
+3. Open `chrome://extensions` and switch on `Developer mode` (top right).
+4. Click `Load unpacked` and select the extracted `chatsweeper-extension-vX.Y.Z` folder, the one that contains `manifest.json`.
 
-| Download | Folder to select |
-| --- | --- |
-| Repository or source ZIP | The `extension/` folder inside the extracted project |
-| Installable `chatsweeper.zip` | The extracted folder containing `manifest.json` |
+   <img src="docs/images/load-chatsweeper.png" width="563" alt="Chrome's Extensions page: click Load unpacked, then select the extracted chatsweeper-extension folder in the file picker">
 
-To update, replace the files in the same loaded folder, click `Reload` on the extension card, then refresh your chat tabs. Existing protected-chat settings are preserved.
+5. Refresh [Gemini](https://gemini.google.com/app) or [ChatGPT](https://chatgpt.com/), sign in and expand the chat sidebar.
+6. Open ChatSweeper with the purple **ChatSweeper** button in the bottom-right corner, or the browser's extension icon.
+
+   <img src="docs/images/floating-action-button.png" width="450" alt="The purple ChatSweeper button in the bottom-right corner of ChatGPT">
+
+**Installing from the source code instead?** Download or clone this repository, then in step 4 select the `extension/` folder inside it.
+
+To update, extract the new zip and copy its files into the folder you loaded before (replace them), click `Reload` on the extension card, then refresh your chat tabs. Don't remove the extension: that deletes your protected chats and settings.
 
 **Browsers** : `Chrome` is locally tested; other desktop `Chromium browsers` are expected to work. `Firefox` is unsupported. Access is limited to Gemini, ChatGPT and ChatGPT's legacy hostname, with `activeTab` and `storage` permissions.
 
@@ -96,9 +99,9 @@ To update, replace the files in the same loaded folder, click `Reload` on the ex
 
 **Signed-in discovery and deletion have been confirmed in user testing on both sites.** Automated checks use simulated pages; the updated deletion flow still needs live testing. Try a disposable chat first. [Full usage and limitations →](docs/USAGE.md)
 
-## Build & test
+## Build & Test
 
-Development requires Node.js 22+ and npm, Chrome/Chromium for browser tests, and Python 3 for ZIP packaging.
+**Development requires Node.js 22+ and npm, Chrome/Chromium for browser tests, and Python 3 for ZIP packaging.**
 
 ```sh
 npm ci
