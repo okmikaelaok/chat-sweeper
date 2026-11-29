@@ -370,6 +370,7 @@ dialog::backdrop {
   --danger: #b91c1c;
   --danger-bg: #fef2f2;
   --danger-border: #f87171;
+  --list-message-foreground: var(--muted-foreground);
 }
 
 :root[data-theme="dark"],
@@ -398,6 +399,7 @@ dialog::backdrop {
   --danger: #fb7185;
   --danger-bg: #442530;
   --danger-border: #8b4251;
+  --list-message-foreground: var(--foreground);
 }
 
 :host {
@@ -848,7 +850,7 @@ input[type="checkbox"]:indeterminate::before {
 #list > p {
   padding: 28px 16px;
   text-align: center;
-  color: var(--muted-foreground);
+  color: var(--list-message-foreground);
   font-size: 15px;
 }
 

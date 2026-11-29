@@ -173,6 +173,14 @@
               "rgb(167, 139, 250)",
           "Selected chats use dark purple with a bright purple border",
         );
+        const emptyMessage = document.createElement("p");
+        emptyMessage.textContent = "No chats detected.";
+        root.getElementById("list").append(emptyMessage);
+        assert(
+          getComputedStyle(emptyMessage).color === "rgb(244, 244, 245)",
+          "Dark empty list message is white so it is easy to see",
+        );
+        emptyMessage.remove();
         darkSelect.value = "light";
         darkSelect.dispatchEvent(new Event("change"));
         assert(
