@@ -159,10 +159,13 @@ option {
 }
 
 input:disabled,
-input[aria-disabled="true"],
 select:disabled {
   cursor: default;
   opacity: 0.45;
+}
+
+input[aria-disabled="true"] {
+  cursor: default;
 }
 
 .chat:hover {

@@ -414,6 +414,7 @@
           !protectedCheck.disabled &&
             protectedCheck.getAttribute("aria-disabled") === "true" &&
             protectedCheck.tabIndex >= 0 &&
+            Number(getComputedStyle(protectedCheck).opacity) === 1 &&
             !protectedCheck.hasAttribute("title") &&
             protectedTip?.hidden === true &&
             protectedTip.getAttribute("aria-hidden") === "true" &&
