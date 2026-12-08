@@ -8,11 +8,11 @@ import {
 } from "@/components/ui/button";
 import { PanelSurface } from "./panel-surface";
 
-const variants = Object.keys(buttonVariantStyles.variant) as Array<
+const variants = ["outline", "destructive"] satisfies Array<
   keyof typeof buttonVariantStyles.variant
 >;
 
-const sizes = Object.keys(buttonVariantStyles.size) as Array<
+const sizes = ["default", "sm", "icon"] satisfies Array<
   keyof typeof buttonVariantStyles.size
 >;
 
@@ -23,7 +23,7 @@ type ButtonArgs = Pick<ButtonProps, "variant" | "size" | "disabled"> & {
 };
 
 const meta = {
-  title: "Design system/Button",
+  title: "Components/Button",
   args: {
     variant: "outline",
     size: "default",
@@ -57,7 +57,7 @@ export const Destructive: Story = {
 
 export const Disabled: Story = { args: { disabled: true } };
 
-export const AllVariants: Story = {
+export const Variants: Story = {
   parameters: { controls: { disable: true } },
   render: (_, { globals }) => (
     <PanelSurface mode={globals.theme}>
