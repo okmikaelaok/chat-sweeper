@@ -25,6 +25,7 @@
     globalThis.chrome = { runtime: { onMessage: { addListener() {} } } };
   </script>
   <script src="storage.js"></script>
+  <script src="fire-change.js"></script>
   <script src="../extension/protection.js"></script>
   <script src="../extension/sites.js"></script>
   <script>
@@ -59,10 +60,7 @@
           [...$("list").querySelectorAll(".chat-title")]
             .map((node) => node.textContent)
             .join("|");
-        const change = (id, value) => {
-          $(id).value = value;
-          $(id).dispatchEvent(new Event("input"));
-        };
+        const change = (id, value) => fireChange($(id), value);
         $("launch").click();
         await wait(() => $("count").textContent === "3");
         assert(

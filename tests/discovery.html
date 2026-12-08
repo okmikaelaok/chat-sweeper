@@ -51,6 +51,7 @@
     entry("third", "Third chat");
   </script>
   <script src="storage.js"></script>
+  <script src="fire-change.js"></script>
   <script src="../extension/sites.js"></script>
   <script>
     const forLocation = ChatSites.forLocation;
@@ -244,8 +245,7 @@
           $("status").textContent === "No new chats found.",
           "Repeated checks clearly report that no additional chats were found",
         );
-        $("sort").value = "az";
-        $("sort").dispatchEvent(new Event("input"));
+        fireChange($("sort"), "az");
         assert(
           $("status").textContent === "",
           "Sorting clears the previous scan notice",

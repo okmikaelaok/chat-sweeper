@@ -50,6 +50,8 @@ function mount(
     setRunning: now(panelStore.setRunning),
     setConfirmCount: now(panelStore.setConfirmCount),
     nudgeDelete: now(panelStore.nudgeDelete),
+    setView: now(panelStore.setView),
+    setViewLocked: now(panelStore.setViewLocked),
   };
   return { settings, panel };
 }

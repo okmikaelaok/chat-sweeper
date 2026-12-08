@@ -138,6 +138,7 @@
       `<a href="${url("main-link")}">A chat link in a message</a>`;
   </script>
   <script src="storage.js"></script>
+  <script src="fire-change.js"></script>
   <script src="../extension/protection.js"></script>
   <script src="../extension/sites.js"></script>
   <script>
@@ -376,10 +377,7 @@
           $("delete").click();
           if ($("delete-dialog")?.open) $("delete-confirm").click();
         };
-        const change = (id, value) => {
-          $(id).value = value;
-          $(id).dispatchEvent(new Event("input"));
-        };
+        const change = (id, value) => fireChange($(id), value);
         change("search", "First");
         const clickRow = $("list").querySelector(".chat"),
           clickTitle = clickRow.querySelector(".chat-label"),

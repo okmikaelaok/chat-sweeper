@@ -1,23 +1,12 @@
 import {
-  ArrowDownAZ,
-  ArrowDownZA,
   ChevronLeft,
   ChevronRight,
   Info,
-  Layers,
-  ListChecks,
   RefreshCw,
-  Search,
   Settings,
-  ShieldCheck,
-  ShieldOff,
-  SquareCheck,
-  Trash2,
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Select } from "@/components/ui/select";
 import { AboutDialog } from "@/components/about-dialog";
 import { BrandIcon } from "@/components/brand-icon";
 import {
@@ -28,22 +17,9 @@ import {
 import { SettingsDialog } from "@/components/settings-dialog";
 import { StatusPanel } from "@/components/status-panel";
 import { ThemeControl } from "@/components/theme-control";
+import { ViewControls } from "@/components/view-controls";
 import type { PanelStore } from "@/lib/panel-store";
 import type { SettingsStore } from "@/lib/settings-store";
-
-const filterOptions = [
-  { value: "all", label: "All chats", icon: Layers },
-  { value: "selected", label: "Selected", icon: SquareCheck },
-  { value: "protected", label: "Protected", icon: ShieldCheck },
-  { value: "unprotected", label: "Unprotected", icon: ShieldOff },
-  { value: "deleted", label: "Deleted", icon: Trash2 },
-];
-
-const sortOptions = [
-  { value: "sidebar", label: "Discovery order", icon: ListChecks },
-  { value: "az", label: "Title A–Z", icon: ArrowDownAZ },
-  { value: "za", label: "Title Z–A", icon: ArrowDownZA },
-];
 
 type PanelProps = {
   site: string;
@@ -105,25 +81,7 @@ export function Panel({ site, settings, panelStore }: PanelProps) {
         </header>
         <section className="control-panel" aria-label="Controls">
           <div className="controls">
-            <div className="search-wrap">
-              <Search />
-              <Input
-                id="search"
-                type="search"
-                placeholder="Search chat titles"
-                aria-label="Search chat titles"
-              />
-            </div>
-            <div className="row">
-              <label className="field">
-                <span>Show</span>
-                <Select id="filter" aria-label="Show" options={filterOptions} />
-              </label>
-              <label className="field">
-                <span>Sort by</span>
-                <Select id="sort" aria-label="Sort by" options={sortOptions} />
-              </label>
-            </div>
+            <ViewControls store={panelStore} />
             <div className="scan-row">
               <Button id="scan" variant="outline">
                 <RefreshCw />

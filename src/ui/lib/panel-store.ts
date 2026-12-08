@@ -21,6 +21,17 @@ export type DeleteControls = {
   deleting: boolean;
 };
 
+export type ViewFilter =
+  "all" | "selected" | "protected" | "unprotected" | "deleted";
+
+export type ViewSort = "sidebar" | "az" | "za";
+
+export type View = {
+  query: string;
+  filter: ViewFilter;
+  sort: ViewSort;
+};
+
 export type PanelState = {
   status: Status;
   counts: Counts;
@@ -28,6 +39,8 @@ export type PanelState = {
   running: boolean;
   confirmCount: number | null;
   deleteNudge: number;
+  view: View;
+  viewLocked: boolean;
 };
 
 export type PanelActions = {
@@ -36,6 +49,7 @@ export type PanelActions = {
   cancelDelete: () => void;
   stop: () => void;
   canShowDeleteTip: () => boolean;
+  changeView: (change: Partial<View>) => void;
 };
 
 export type PanelStore = ReturnType<typeof createPanelStore>;
@@ -68,6 +82,8 @@ export function createPanelStore() {
     running: false,
     confirmCount: null,
     deleteNudge: 0,
+    view: { query: "", filter: "all", sort: "sidebar" },
+    viewLocked: false,
   };
   const listeners = new Set<() => void>();
   const actions: PanelActions = {
@@ -76,11 +92,16 @@ export function createPanelStore() {
     cancelDelete: () => {},
     stop: () => {},
     canShowDeleteTip: () => false,
+    changeView: (change) => setView(change),
   };
 
   function replace(next: PanelState) {
     state = next;
     listeners.forEach((listener) => listener());
+  }
+
+  function setView(change: Partial<View>) {
+    replace({ ...state, view: { ...state.view, ...change } });
   }
 
   return {
@@ -120,6 +141,10 @@ export function createPanelStore() {
     },
     setConfirmCount(confirmCount: number) {
       replace({ ...state, confirmCount });
+    },
+    setView,
+    setViewLocked(viewLocked: boolean) {
+      if (state.viewLocked !== viewLocked) replace({ ...state, viewLocked });
     },
     nudgeDelete() {
       replace({ ...state, deleteNudge: state.deleteNudge + 1 });

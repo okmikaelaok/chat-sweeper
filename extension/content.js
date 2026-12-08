@@ -140,8 +140,8 @@
   }
   function filtered() {
     if (deletionRun) return deletionRun.rows;
-    const query = $("search").value.toLocaleLowerCase().trim(),
-      filter = $("filter").value;
+    const { query: search, filter } = panel.get().view;
+    const query = search.toLocaleLowerCase().trim();
     if (filter === "deleted")
       return orderRows(
         [...deletedChats.values()].filter((c) =>
@@ -160,7 +160,7 @@
     return orderRows(rows);
   }
   function orderRows(rows) {
-    const sort = $("sort").value;
+    const { sort } = panel.get().view;
     if (sort === "az" || sort === "za")
       rows.sort(
         (a, b) => a.title.localeCompare(b.title) * (sort === "az" ? 1 : -1),
@@ -205,7 +205,9 @@
         chats.has(c.id) && !protection.has(c.id) && !savingProtection.has(c.id),
     );
     $("deleted-note").hidden =
-      !!deletionRun || $("filter").value !== "deleted" || !deletedChats.size;
+      !!deletionRun ||
+      panel.get().view.filter !== "deleted" ||
+      !deletedChats.size;
     const navigatingLocked =
       busy ||
       $("about-dialog").open ||
@@ -259,8 +261,8 @@
         "selection",
       );
     }
-    for (const id of ["search", "filter", "sort", "all", "scan"])
-      $(id).disabled = locked;
+    panel.setViewLocked(locked);
+    for (const id of ["all", "scan"]) $(id).disabled = locked;
     $("scan").setAttribute(
       "aria-disabled",
       String($("scan").disabled || savingProtection.size > 0),
@@ -389,11 +391,11 @@
     if (!visibleRows.length) {
       if (!emptyListMessage) emptyListMessage = document.createElement("p");
       const message =
-        $("filter").value === "deleted" && !deletedChats.size
+        panel.get().view.filter === "deleted" && !deletedChats.size
           ? "No deleted chats in this tab yet."
           : ![...chats.values()].some((c) => !c.unresolved) &&
-              $("filter").value === "all" &&
-              !$("search").value.trim()
+              panel.get().view.filter === "all" &&
+              !panel.get().view.query.trim()
             ? site.emptyMessage()
             : "No chats match the current search or filter.";
       if (emptyListMessage.textContent !== message)
@@ -552,15 +554,15 @@
   chrome.runtime.onMessage.addListener((message) => {
     if (message.type === "toggle-manager") toggle();
   });
-  for (const id of ["search", "filter", "sort"])
-    $(id).addEventListener("input", () => {
+  panel.setActions({
+    changeView: (change) => {
+      panel.setView(change);
       currentPage = 0;
       status("", "sort");
-      if (id === "sort") {
-        discover();
-      }
+      if ("sort" in change) discover();
       render();
-    });
+    },
+  });
   $("all").onchange = () => {
     for (const c of pageRows())
       $("all").checked && !protection.has(c.id) && !savingProtection.has(c.id)
