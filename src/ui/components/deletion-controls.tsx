@@ -1,7 +1,9 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Square, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { usePanelState, type PanelStore } from "@/lib/panel-store";
+import { restartAnimation } from "@/lib/restart-animation";
+import { useNudge } from "@/lib/use-nudge";
 
 type DeletionProps = {
   site: string;
@@ -14,14 +16,10 @@ export function DeleteFooter({ site, store }: DeletionProps) {
   const [tipOpen, setTipOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
 
-  useLayoutEffect(() => {
-    const button = buttonRef.current;
-    if (!nudge || !button) return;
-    button.classList.remove("shake");
-    void button.offsetWidth;
-    button.classList.add("shake");
+  useNudge(nudge, () => {
+    if (buttonRef.current) restartAnimation(buttonRef.current, "shake");
     setTipOpen(true);
-  }, [nudge]);
+  });
 
   const showTip = () => {
     if (store.actions.canShowDeleteTip()) setTipOpen(true);

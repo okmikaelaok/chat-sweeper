@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from "react";
+import { useSyncExternalStore, type MouseEvent } from "react";
 
 export type StatusSource = string | null;
 
@@ -32,6 +32,31 @@ export type View = {
   sort: ViewSort;
 };
 
+export type RowState =
+  "" | "protected" | "queued" | "deleting" | "deleted" | "error" | "stopped";
+
+export type ChatRowModel = {
+  id: string;
+  title: string;
+  url: string;
+  unresolved: boolean;
+  protected: boolean;
+  saving: boolean;
+  selected: boolean;
+  current: boolean;
+  gone: boolean;
+  state: RowState;
+  inDeletion: boolean;
+  locked: boolean;
+  ready: boolean;
+};
+
+export type ChatListModel = {
+  rows: ChatRowModel[];
+  empty: string | null;
+  busy: boolean;
+};
+
 export type PanelState = {
   status: Status;
   counts: Counts;
@@ -41,6 +66,8 @@ export type PanelState = {
   deleteNudge: number;
   view: View;
   viewLocked: boolean;
+  list: ChatListModel | null;
+  rowNudge: { id: string; count: number } | null;
 };
 
 export type PanelActions = {
@@ -50,6 +77,10 @@ export type PanelActions = {
   stop: () => void;
   canShowDeleteTip: () => boolean;
   changeView: (change: Partial<View>) => void;
+  selectChat: (id: string, checked: boolean) => void;
+  protectedClick: (id: string) => void;
+  toggleProtection: (id: string) => void;
+  openChat: (event: MouseEvent, id: string) => void;
 };
 
 export type PanelStore = ReturnType<typeof createPanelStore>;
@@ -84,6 +115,8 @@ export function createPanelStore() {
     deleteNudge: 0,
     view: { query: "", filter: "all", sort: "sidebar" },
     viewLocked: false,
+    list: null,
+    rowNudge: null,
   };
   const listeners = new Set<() => void>();
   const actions: PanelActions = {
@@ -93,6 +126,10 @@ export function createPanelStore() {
     stop: () => {},
     canShowDeleteTip: () => false,
     changeView: (change) => setView(change),
+    selectChat: () => {},
+    protectedClick: () => {},
+    toggleProtection: () => {},
+    openChat: () => {},
   };
 
   function replace(next: PanelState) {
@@ -145,6 +182,15 @@ export function createPanelStore() {
     setView,
     setViewLocked(viewLocked: boolean) {
       if (state.viewLocked !== viewLocked) replace({ ...state, viewLocked });
+    },
+    setList(list: ChatListModel) {
+      replace({ ...state, list });
+    },
+    nudgeRow(id: string) {
+      replace({
+        ...state,
+        rowNudge: { id, count: (state.rowNudge?.count ?? 0) + 1 },
+      });
     },
     nudgeDelete() {
       replace({ ...state, deleteNudge: state.deleteNudge + 1 });

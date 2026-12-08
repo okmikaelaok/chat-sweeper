@@ -439,6 +439,7 @@
         protectedCheck.dispatchEvent(
           new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
         );
+        await wait(() => protectedTip.hidden);
         assert(protectedTip.hidden, "Escape closes the protected tooltip");
         change("filter", "protected");
         assert(

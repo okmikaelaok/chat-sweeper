@@ -26,9 +26,6 @@
   const deletedChats = new Map();
   const selected = new Set();
   const savingProtection = new Set();
-  const rowViews = new Map();
-  let emptyListMessage = null;
-  const TITLE_MAX_CHARS = 80;
   let pageSize = 50;
   let currentPage = 0;
   let busy = false,
@@ -183,15 +180,7 @@
   function pageRows(rows = filtered()) {
     return rows.slice(currentPage * pageSize, (currentPage + 1) * pageSize);
   }
-  function shortTitle(value) {
-    const characters = Array.from(value.replace(/\s+/g, " ").trim());
-    return characters.length > TITLE_MAX_CHARS
-      ? characters
-          .slice(0, TITLE_MAX_CHARS - 3)
-          .join("")
-          .trimEnd() + "..."
-      : characters.join("");
-  }
+  const shortTitle = ui.shortTitle;
   function render() {
     syncSavedProtection();
     const rows = filtered();
@@ -279,227 +268,45 @@
     panel.setRunning(busy);
     renderChatRows(visibleRows, locked);
   }
-  function shake(element) {
-    element.classList.remove("shake");
-    void element.offsetWidth;
-    element.classList.add("shake");
+  function emptyMessage() {
+    const { filter, query } = panel.get().view;
+    if (filter === "deleted" && !deletedChats.size)
+      return "No deleted chats in this tab yet.";
+    if (
+      ![...chats.values()].some((c) => !c.unresolved) &&
+      filter === "all" &&
+      !query.trim()
+    )
+      return site.emptyMessage();
+    return "No chats match the current search or filter.";
   }
-  function attachTip(target, tip, area, shouldShow) {
-    const show = () => {
-      if (shouldShow()) tip.hidden = false;
-    };
-    const hide = () => (tip.hidden = true);
-    target.addEventListener("pointerenter", show);
-    target.addEventListener("focus", show);
-    target.addEventListener("blur", hide);
-    target.addEventListener("keydown", (event) => {
-      if (event.key === "Escape") hide();
-    });
-    target.addEventListener("animationend", () =>
-      target.classList.remove("shake"),
-    );
-    area.addEventListener("pointerleave", hide);
-  }
-  function createChatRow(id) {
-    const row = document.createElement("div");
-    const check = document.createElement("input");
-    check.type = "checkbox";
-    const tip = document.createElement("span");
-    tip.className = "tip protect-tip";
-    tip.textContent = "Protected. Unprotect to select.";
-    tip.setAttribute("aria-hidden", "true");
-    tip.hidden = true;
-    check.onclick = (event) => {
-      if (!protection.has(id) || savingProtection.has(id)) return;
-      event.preventDefault();
-      shake(check);
-      tip.hidden = false;
-      status(
-        `“${shortTitle(chats.get(id)?.title || id)}” is protected, so it can't be selected for deletion. Click its shield to unprotect it first.`,
-      );
-    };
-    attachTip(
-      check,
-      tip,
-      row,
-      () => check.getAttribute("aria-disabled") === "true",
-    );
-    check.onchange = () => {
-      check.checked && !protection.has(id) && !savingProtection.has(id)
-        ? selected.add(id)
-        : selected.delete(id);
-      status("", "selection");
-      render();
-    };
-    check.id = "chat-check-" + id;
-    const titleLabel = document.createElement("label");
-    titleLabel.className = "chat-label";
-    titleLabel.htmlFor = check.id;
-    const title = document.createElement("span");
-    title.className = "chat-title";
-    const metadata = document.createElement("small");
-    metadata.className = "chat-meta";
-    metadata.id = "chat-meta-" + id;
-    const savedLabel = document.createElement("span");
-    savedLabel.className = "chat-note";
-    savedLabel.hidden = true;
-    const stateLabel = document.createElement("span");
-    stateLabel.className = "chat-state";
-    stateLabel.hidden = true;
-    metadata.append(savedLabel, stateLabel);
-    metadata.hidden = true;
-    const idLabel = document.createElement("small");
-    idLabel.className = "chat-id";
-    idLabel.id = "chat-id-" + id;
-    idLabel.textContent = "ID: " + id;
-    titleLabel.append(title, metadata, idLabel);
-    check.setAttribute("aria-describedby", metadata.id + " " + idLabel.id);
-    const open = document.createElement("a");
-    open.className = "open-chat";
-    open.title = "Open chat";
-    open.innerHTML = ui.icons.eye;
-    const lock = document.createElement("button");
-    lock.className = "lock";
-    lock.innerHTML = ui.icons.shield;
-    lock.onclick = () => setProtection(id, !protection.has(id));
-    row.append(check, tip, titleLabel, open, lock);
-    return {
-      row,
-      check,
-      tip,
-      titleLabel,
-      title,
-      metadata,
-      savedLabel,
-      stateLabel,
-      open,
-      lock,
-    };
+  function rowState(chat) {
+    const recordedState = deletionRun?.states.get(chat.id);
+    if (recordedState === "deleted" || (!deletionRun && !chats.has(chat.id)))
+      return "deleted";
+    if (protection.has(chat.id)) return "protected";
+    return recordedState || "";
   }
   function renderChatRows(visibleRows, locked) {
-    const list = $("list");
-    list.setAttribute(
-      "aria-busy",
-      String(savingProtection.size > 0 || (busy && !!deletionRun)),
-    );
-    const visibleIds = new Set(visibleRows.map((chat) => chat.id));
-    for (const [id, view] of rowViews)
-      if (!visibleIds.has(id)) {
-        view.row.remove();
-        rowViews.delete(id);
-      }
-    if (!visibleRows.length) {
-      if (!emptyListMessage) emptyListMessage = document.createElement("p");
-      const message =
-        panel.get().view.filter === "deleted" && !deletedChats.size
-          ? "No deleted chats in this tab yet."
-          : ![...chats.values()].some((c) => !c.unresolved) &&
-              panel.get().view.filter === "all" &&
-              !panel.get().view.query.trim()
-            ? site.emptyMessage()
-            : "No chats match the current search or filter.";
-      if (emptyListMessage.textContent !== message)
-        emptyListMessage.textContent = message;
-      if (emptyListMessage.parentNode !== list) list.append(emptyListMessage);
-      return;
-    }
-    emptyListMessage?.remove();
     const currentId = site.currentId();
-    visibleRows.forEach((chat, index) => {
-      let view = rowViews.get(chat.id);
-      if (!view) {
-        view = createChatRow(chat.id);
-        rowViews.set(chat.id, view);
-      }
-      const {
-        row,
-        check,
-        tip,
-        titleLabel,
-        title,
-        metadata,
-        savedLabel,
-        stateLabel,
-        open,
-        lock,
-      } = view;
-      const protectedChat = protection.has(chat.id),
-        saving = savingProtection.has(chat.id);
-      const current = chat.id === currentId;
-      row.className =
-        "chat" +
-        (protectedChat ? " protected" : "") +
-        (current ? " current" : "");
-      row.dataset.chatId = chat.id;
-      const recordedState = deletionRun?.states.get(chat.id);
-      const gone = !deletionRun && !chats.has(chat.id);
-      check.hidden = open.hidden = lock.hidden = gone;
-      const state =
-        recordedState === "deleted" || gone
-          ? "deleted"
-          : protectedChat
-            ? "protected"
-            : recordedState || "";
-      row.dataset.state = state;
-      if (state === "deleting") row.setAttribute("aria-current", "step");
-      else row.removeAttribute("aria-current");
-      const stateText =
-        {
-          protected: deletionRun ? "Protected · skipped" : "Protected",
-          queued: "Queued",
-          deleting: "Deleting…",
-          deleted: "Deleted",
-          error: "Check required",
-          stopped: "Not deleted",
-        }[state] || "";
-      stateLabel.hidden = !stateText;
-      if (stateLabel.textContent !== stateText)
-        stateLabel.textContent = stateText;
-      savedLabel.hidden = !chat.unresolved;
-      const savedText = chat.unresolved
-        ? "Saved protection · not loaded in this sidebar"
-        : "";
-      if (savedLabel.textContent !== savedText)
-        savedLabel.textContent = savedText;
-      metadata.hidden = !stateText && !chat.unresolved;
-      check.checked = selected.has(chat.id);
-      check.disabled = locked || !protection.ready || saving;
-      if (protectedChat && !check.disabled)
-        check.setAttribute("aria-disabled", "true");
-      else {
-        check.removeAttribute("aria-disabled");
-        tip.hidden = true;
-      }
-      check.setAttribute("aria-label", "Select " + chat.title);
-      const displayedTitle = shortTitle(chat.title);
-      if (title.textContent !== displayedTitle)
-        title.textContent = displayedTitle;
-      titleLabel.title = chat.title;
-      if (open.getAttribute("href") !== chat.url)
-        open.setAttribute("href", chat.url);
-      open.setAttribute("aria-label", "Open " + chat.title);
-      open.setAttribute("aria-disabled", String(locked));
-      if (current) open.setAttribute("aria-current", "page");
-      else open.removeAttribute("aria-current");
-      open.onclick = locked
-        ? (e) => e.preventDefault()
-        : (e) => openChat(e, chat.id);
-      lock.title = saving
-        ? "Saving protection…"
-        : protectedChat
-          ? "Unprotect chat"
-          : "Protect chat (prevent deletion)";
-      lock.disabled = locked || !protection.ready;
-      lock.setAttribute("aria-disabled", String(lock.disabled || saving));
-      lock.setAttribute("aria-busy", String(saving));
-      lock.setAttribute("aria-pressed", String(protectedChat));
-      lock.setAttribute(
-        "aria-label",
-        (protectedChat ? "Unprotect " : "Protect ") + chat.title,
-      );
-      // Keep unchanged rows mounted so updates preserve focus, scroll and layout.
-      if (list.children[index] !== row)
-        list.insertBefore(row, list.children[index] || null);
+    panel.setList({
+      busy: savingProtection.size > 0 || (busy && !!deletionRun),
+      empty: visibleRows.length ? null : emptyMessage(),
+      rows: visibleRows.map((chat) => ({
+        id: chat.id,
+        title: chat.title,
+        url: chat.url,
+        unresolved: !!chat.unresolved,
+        protected: protection.has(chat.id),
+        saving: savingProtection.has(chat.id),
+        selected: selected.has(chat.id),
+        current: chat.id === currentId,
+        gone: !deletionRun && !chats.has(chat.id),
+        state: rowState(chat),
+        inDeletion: !!deletionRun,
+        locked,
+        ready: protection.ready,
+      })),
     });
   }
   async function setProtection(id, protect) {
@@ -562,6 +369,21 @@
       if ("sort" in change) discover();
       render();
     },
+    selectChat: (id, checked) => {
+      checked && !protection.has(id) && !savingProtection.has(id)
+        ? selected.add(id)
+        : selected.delete(id);
+      status("", "selection");
+      render();
+    },
+    protectedClick: (id) => {
+      panel.nudgeRow(id);
+      status(
+        `“${shortTitle(chats.get(id)?.title || id)}” is protected, so it can't be selected for deletion. Click its shield to unprotect it first.`,
+      );
+    },
+    toggleProtection: (id) => setProtection(id, !protection.has(id)),
+    openChat,
   });
   $("all").onchange = () => {
     for (const c of pageRows())
@@ -852,7 +674,9 @@
     const index = deletionRun.rows.findIndex((chat) => chat.id === id);
     currentPage = Math.floor(index / pageSize);
     render();
-    const row = rowViews.get(id)?.row;
+    const row = $("list").querySelector(
+      `.chat[data-chat-id="${CSS.escape(id)}"]`,
+    );
     if (!row) return;
     const list = $("list"),
       rowBounds = row.getBoundingClientRect(),

@@ -1,20 +1,10 @@
-import type { ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
-import { Eye, ShieldCheck } from "lucide-react";
 import styles from "../../extension/assets/styles.css";
 import { Panel } from "@/components/panel";
 import { createPanelStore } from "@/lib/panel-store";
 import { createSettingsStore } from "@/lib/settings-store";
-
-function toMarkup(node: ReactNode) {
-  const container = document.createElement("div");
-  const root = createRoot(container);
-  flushSync(() => root.render(node));
-  const markup = container.innerHTML;
-  root.unmount();
-  return markup;
-}
+import { shortTitle } from "@/lib/short-title";
 
 type MountOptions = {
   onError: (message: string) => void;
@@ -52,13 +42,10 @@ function mount(
     nudgeDelete: now(panelStore.nudgeDelete),
     setView: now(panelStore.setView),
     setViewLocked: now(panelStore.setViewLocked),
+    setList: now(panelStore.setList),
+    nudgeRow: now(panelStore.nudgeRow),
   };
   return { settings, panel };
 }
 
-const icons = {
-  eye: toMarkup(<Eye aria-hidden="true" />),
-  shield: toMarkup(<ShieldCheck aria-hidden="true" />),
-};
-
-Object.assign(globalThis, { ChatSweeperUI: { styles, icons, mount } });
+Object.assign(globalThis, { ChatSweeperUI: { styles, mount, shortTitle } });

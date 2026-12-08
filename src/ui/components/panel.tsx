@@ -9,6 +9,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { AboutDialog } from "@/components/about-dialog";
 import { BrandIcon } from "@/components/brand-icon";
+import { ChatList } from "@/components/chat-list";
 import {
   DeleteDialog,
   DeleteFooter,
@@ -137,7 +138,7 @@ export function Panel({ site, settings, panelStore }: PanelProps) {
               Clear list
             </Button>
           </div>
-          <div id="list" />
+          <ChatList store={panelStore} />
         </section>
         <DeleteFooter site={site} store={panelStore} />
       </section>
