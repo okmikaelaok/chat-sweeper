@@ -4,7 +4,7 @@
   <p><strong>v0.3.0</strong> · Early release</p>
   <p><strong>Select. Manage. Keep or Sweep.</strong></p>
   <p>Find, organise and delete Gemini and ChatGPT chats from one panel.</p>
-  <p><a href="#gallery">Gallery</a> · <a href="#install">Install</a> · <a href="docs/USAGE.md">Usage</a> · <a href="docs/DEVELOPMENT.md">Development</a> · <a href="LICENSE">GPLv3</a></p>
+  <p><a href="#gallery">Gallery</a> · <a href="#install">Install</a> · <a href="docs/USAGE.md">Usage</a> · <a href="docs/DEVELOPMENT.md">Development</a> · <a href=".storybook/README.md">Storybook</a> · <a href="LICENSE">GPLv3</a></p>
 </div>
 
 ## Features
@@ -114,7 +114,7 @@ npm test
 npm run package
 ```
 
-React, shadcn/ui components, Tailwind CSS and Lucide icons are bundled locally at build time; the panel and welcome page render with React in the browser. `npm run storybook` shows the panel's preview states in Storybook. [Development details →](docs/DEVELOPMENT.md)
+React, shadcn/ui components, Tailwind CSS and Lucide icons are bundled locally at build time; the panel and welcome page render with React in the browser. `npm run storybook` shows the panel's preview states in Storybook, which is experimental and a work in progress ([Storybook guide →](.storybook/README.md)). [Development details →](docs/DEVELOPMENT.md)
 
 ## License & Credits
 
