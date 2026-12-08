@@ -60,7 +60,6 @@
   </script>
   <script src="../extension/protection.js"></script>
   <script src="../extension/ui.js"></script>
-  <script src="../extension/theme.js"></script>
   <script src="../extension/content.js"></script>
   <script>
     (async () => {
@@ -83,6 +82,7 @@
       };
       let streaming, scrollMonitor;
       try {
+        await settle();
         const root = document.getElementById("chatsweeper-root").shadowRoot,
           $ = (id) => root.getElementById(id);
         const titles = () =>
@@ -388,6 +388,7 @@
             script.onload = resolve;
             document.body.append(script);
           });
+          await settle();
           return document.getElementById("chatsweeper-root").shadowRoot;
         };
         let fresh = await reload();

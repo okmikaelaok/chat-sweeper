@@ -34,7 +34,6 @@
         "sites.js",
         "protection.js",
         "ui.js",
-        "theme.js",
         "content.js"
       ],
       "run_at": "document_idle"

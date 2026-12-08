@@ -23,14 +23,16 @@ import {
 } from "@/lib/panel-store";
 import { useScrollbarWidth } from "@/lib/use-scrollbar-width";
 import type { SettingsStore } from "@/lib/settings-store";
+import type { ThemeStore } from "@/lib/theme-store";
 
 type PanelProps = {
   site: string;
   settings: SettingsStore;
+  theme: ThemeStore;
   panelStore: PanelStore;
 };
 
-export function Panel({ site, settings, panelStore }: PanelProps) {
+export function Panel({ site, settings, theme, panelStore }: PanelProps) {
   const panelOpen = usePanelState(panelStore, (state) => state.panelOpen);
   const dialog = usePanelState(panelStore, (state) => state.dialog);
   const running = usePanelState(panelStore, (state) => state.running);
@@ -96,7 +98,7 @@ export function Panel({ site, settings, panelStore }: PanelProps) {
               {site}
             </div>
             <div className="header-tools">
-              <ThemeControl />
+              <ThemeControl store={theme} />
               <Button
                 ref={settingsRef}
                 id="settings"

@@ -21,12 +21,11 @@
   </script>
   <script src="../extension/protection.js"></script>
   <script src="../extension/ui.js"></script>
-  <script src="../extension/theme.js"></script>
   <script>
-    const mount = ChatSweeperTheme.mount;
-    ChatSweeperTheme.mount = (target, select, report, ...options) => {
-      globalThis.reportStatus = report;
-      return mount(target, select, report, ...options);
+    const mount = ChatSweeperUI.mount;
+    ChatSweeperUI.mount = (container, site, options) => {
+      globalThis.reportStatus = options.onError;
+      return mount(container, site, options);
     };
   </script>
   <script src="../extension/content.js"></script>
@@ -50,6 +49,7 @@
         throw new Error("Status test timed out");
       };
       try {
+        await settle();
         const root = document.getElementById("chatsweeper-root").shadowRoot,
           $ = (id) => root.getElementById(id);
         await click($("launch"));

@@ -1,9 +1,11 @@
-globalThis.settle = () =>
-  new Promise((resolve) => {
+globalThis.settle = async () => {
+  await null;
+  await new Promise((resolve) => {
     const channel = new MessageChannel();
     channel.port1.onmessage = () => resolve();
     channel.port2.postMessage(null);
   });
+};
 
 globalThis.click = async (element) => {
   element.click();

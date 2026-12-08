@@ -10,7 +10,6 @@
   const { settings, panel } = ui.mount(root, site.name, {
     onError: (message) => status(message),
   });
-  const $ = (id) => root.getElementById(id);
   const panelHidden = () => !panel.get().panelOpen;
   const dialogOpen = () => panel.get().dialog !== null;
   const chats = new Map();
@@ -38,7 +37,6 @@
       "Protection unavailable. Deletion is disabled; reload this tab to retry." +
         (error.cause?.message ? " Browser error: " + error.cause.message : ""),
     );
-  ChatSweeperTheme.mount(host, $("theme"), status);
   function applyPageSize() {
     const size = settings.get().pageSize;
     if (size === pageSize) return;

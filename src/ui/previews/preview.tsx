@@ -4,11 +4,8 @@ import styles from "../../../extension/assets/styles.css";
 import { Panel } from "@/components/panel";
 import { createPanelStore } from "@/lib/panel-store";
 import { createSettingsStore } from "@/lib/settings-store";
+import { createThemeStore } from "@/lib/theme-store";
 import { panelStates, type PanelStateName } from "./panel-states";
-
-declare const ChatSweeperTheme: {
-  mount(target: HTMLElement, select: HTMLSelectElement): void;
-};
 
 const previewLayout =
   "#panel{left:50%;right:auto;transform:translateX(-50%);top:20px;bottom:20px}#launch{display:none}";
@@ -32,12 +29,12 @@ flushSync(() =>
       <Panel
         site="ChatGPT"
         settings={createSettingsStore(() => {})}
+        theme={createThemeStore(host)}
         panelStore={createPanelStore(state)}
       />
     </>,
   ),
 );
-ChatSweeperTheme.mount(host, root.getElementById("theme") as HTMLSelectElement);
 
 const focusId = params.get("focus");
 if (focusId) root.getElementById(focusId)?.focus({ preventScroll: true });

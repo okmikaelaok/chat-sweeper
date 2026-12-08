@@ -6,6 +6,7 @@
     data,
     failReads: false,
     failWrites: false,
+    readDelayMs: 0,
     writeDelayMs: 0,
   };
   chrome.storage = {
@@ -16,6 +17,10 @@
     },
     local: {
       async get() {
+        if (storageFixture.readDelayMs)
+          await new Promise((resolve) =>
+            setTimeout(resolve, storageFixture.readDelayMs),
+          );
         if (storageFixture.failReads) throw new Error("Read failure");
         return { ...data };
       },

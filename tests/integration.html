@@ -147,7 +147,6 @@
     ChatSites.forLocation = () => adapter;
   </script>
   <script src="../extension/ui.js"></script>
-  <script src="../extension/theme.js"></script>
   <script src="../extension/content.js"></script>
   <script src="../extension/background.js"></script>
   <script>
@@ -174,6 +173,7 @@
         throw new Error("Test timed out");
       };
       try {
+        await settle();
         const gpt = original(new URL("https://chatgpt.com"));
         const gemini = original(new URL("https://gemini.google.com"));
         await assert(
