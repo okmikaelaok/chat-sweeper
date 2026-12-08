@@ -370,6 +370,15 @@ dialog::backdrop {
   --danger-bg: #fef2f2;
   --danger-border: #f87171;
   --list-message-foreground: var(--muted-foreground);
+  --status-label-bg: #ffedd5;
+  --status-card-label-size: 13px;
+  --status-card-number-size: 22px;
+  --discovered-card-bg: var(--info-bg);
+  --discovered-card-number: var(--info);
+  --selected-card-bg: var(--accent);
+  --selected-card-number: var(--primary);
+  --protected-card-bg: var(--success-bg);
+  --protected-card-number: var(--success);
 }
 
 :root[data-theme="dark"],
@@ -399,6 +408,7 @@ dialog::backdrop {
   --danger-bg: #442530;
   --danger-border: #8b4251;
   --list-message-foreground: var(--foreground);
+  --status-label-bg: #5a341c;
 }
 
 :host {
@@ -1312,16 +1322,11 @@ fieldset.setting legend {
   box-sizing: border-box;
   padding: 8px 10px;
   border-radius: 9px;
-  background: #ffedd5;
+  background: var(--status-label-bg);
   color: var(--foreground);
   font-size: var(--control-font-size);
   font-weight: 600;
   line-height: 1.4;
-}
-
-:root[data-theme="dark"] #status-label,
-:host([data-theme="dark"]) #status-label {
-  background: #5a341c;
 }
 
 #status {
@@ -1349,24 +1354,24 @@ fieldset.setting legend {
 }
 
 .status-counts > div:has(#selection) {
-  background: var(--accent);
+  background: var(--selected-card-bg);
 }
 
 .status-counts dt {
-  font-size: 13px;
+  font-size: var(--status-card-label-size);
   font-weight: 600;
   line-height: 1.4;
 }
 
 .status-counts dd {
   margin: 3px 0 0;
-  font-size: 22px;
+  font-size: var(--status-card-number-size);
   font-weight: 750;
   line-height: 1.2;
 }
 
 #selection {
-  color: var(--primary);
+  color: var(--selected-card-number);
 }
 
 .control-panel {
@@ -1557,18 +1562,21 @@ dialog a {
 :root,
 :host {
   & .status-counts > div:has(#count) {
-    background: var(--info-bg);
+    background: var(--discovered-card-bg);
   }
 
   & #count {
-    color: var(--info);
+    color: var(--discovered-card-number);
   }
 
   & .status-counts > div:has(#protected-count) {
-    background: var(--success-bg);
+    background: var(--protected-card-bg);
   }
 
-  & #protected-count,
+  & #protected-count {
+    color: var(--protected-card-number);
+  }
+
   & .chat[data-state="protected"] .chat-state {
     color: var(--success);
   }
