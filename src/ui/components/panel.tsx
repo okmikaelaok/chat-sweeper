@@ -22,7 +22,9 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { AboutDialog } from "@/components/about-dialog";
 import { BrandIcon } from "@/components/brand-icon";
+import { SettingsDialog } from "@/components/settings-dialog";
 import { ThemeControl } from "@/components/theme-control";
+import type { SettingsStore } from "@/lib/settings-store";
 
 const filterOptions = [
   { value: "all", label: "All chats", icon: Layers },
@@ -62,71 +64,12 @@ function DeleteDialog({ site }: { site: string }) {
   );
 }
 
-function SettingsDialog({ site }: { site: string }) {
-  return (
-    <dialog id="settings-dialog" aria-labelledby="settings-title">
-      <div className="about-heading">
-        <h2 id="settings-title">Settings</h2>
-        <Button
-          id="settings-close"
-          variant="outline"
-          size="icon"
-          aria-label="Close Settings"
-        >
-          <X />
-        </Button>
-      </div>
-      <label className="setting">
-        <span className="setting-text">
-          <span className="setting-name">Confirm before deleting</span>
-          <span className="setting-hint">
-            Ask first when deleting 2 or more chats.
-          </span>
-        </span>
-        <input
-          id="confirm-delete"
-          type="checkbox"
-          role="switch"
-          className="switch"
-          defaultChecked
-        />
-      </label>
-      <label className="setting">
-        <span className="setting-text">
-          <span className="setting-name">Open panel on load</span>
-          <span className="setting-hint">
-            Show ChatSweeper when {site} opens.
-          </span>
-        </span>
-        <input
-          id="open-on-load"
-          type="checkbox"
-          role="switch"
-          className="switch"
-        />
-      </label>
-      <fieldset className="setting">
-        <legend className="setting-name">Chats per page</legend>
-        <div className="segmented">
-          {[25, 50, 100].map((size) => (
-            <label key={size}>
-              <input
-                id={`page-size-${size}`}
-                type="radio"
-                name="page-size"
-                value={size}
-                defaultChecked={size === 50}
-              />
-              <span>{size}</span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
-    </dialog>
-  );
-}
+type PanelProps = {
+  site: string;
+  settings: SettingsStore;
+};
 
-export function Panel({ site }: { site: string }) {
+export function Panel({ site, settings }: PanelProps) {
   return (
     <>
       <Button id="launch" className="launcher">
@@ -305,7 +248,7 @@ export function Panel({ site }: { site: string }) {
           </Button>
         </footer>
       </section>
-      <SettingsDialog site={site} />
+      <SettingsDialog site={site} store={settings} />
       <AboutDialog />
       <DeleteDialog site={site} />
     </>

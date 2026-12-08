@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client";
 import { Eye, ShieldCheck } from "lucide-react";
 import styles from "../../extension/assets/styles.css";
 import { Panel } from "@/components/panel";
+import { createSettingsStore } from "@/lib/settings-store";
 
 function toMarkup(node: ReactNode) {
   const container = document.createElement("div");
@@ -14,17 +15,26 @@ function toMarkup(node: ReactNode) {
   return markup;
 }
 
-function mount(container: ShadowRoot, site: string) {
+type MountOptions = {
+  onError: (message: string) => void;
+};
+
+function mount(
+  container: ShadowRoot,
+  site: string,
+  { onError }: MountOptions = { onError: () => {} },
+) {
+  const settings = createSettingsStore(onError);
   const root = createRoot(container);
   flushSync(() =>
     root.render(
       <>
         <style>{styles}</style>
-        <Panel site={site} />
+        <Panel site={site} settings={settings} />
       </>,
     ),
   );
-  return root;
+  return { settings };
 }
 
 const icons = {

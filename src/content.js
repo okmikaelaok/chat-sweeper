@@ -7,7 +7,9 @@
   document.documentElement.append(host);
   const root = host.attachShadow({ mode: "open" });
   const ui = ChatSweeperUI;
-  ui.mount(root, site.name);
+  const { settings } = ui.mount(root, site.name, {
+    onError: (message) => status(message),
+  });
   const $ = (id) => root.getElementById(id);
   const scrollbarObserver = new ResizeObserver((entries) => {
     for (const { target } of entries) {
@@ -26,8 +28,7 @@
   const savingProtection = new Set();
   const rowViews = new Map();
   let emptyListMessage = null;
-  const TITLE_MAX_CHARS = 80,
-    PAGE_SIZES = [25, 50, 100];
+  const TITLE_MAX_CHARS = 80;
   let pageSize = 50;
   let currentPage = 0;
   let busy = false,
@@ -111,23 +112,11 @@
         (error.cause?.message ? " Browser error: " + error.cause.message : ""),
     );
   ChatSweeperTheme.mount(host, $("theme"), status);
-  const SETTINGS_KEY = "chatsweeper:settings";
-  let settings = { confirmDelete: true, pageSize: 50, openOnLoad: false },
-    settingsRevision = 0;
-  function applySettings(stored) {
-    const values = stored && typeof stored === "object" ? stored : {};
-    settings = {
-      confirmDelete:
-        typeof values.confirmDelete === "boolean" ? values.confirmDelete : true,
-      pageSize: PAGE_SIZES.includes(values.pageSize) ? values.pageSize : 50,
-      openOnLoad: values.openOnLoad === true,
-    };
-    $("confirm-delete").checked = settings.confirmDelete;
-    $("open-on-load").checked = settings.openOnLoad;
-    $("page-size-" + settings.pageSize).checked = true;
-    if (settings.pageSize === pageSize) return;
-    currentPage = Math.floor((currentPage * pageSize) / settings.pageSize);
-    pageSize = settings.pageSize;
+  function applyPageSize() {
+    const size = settings.get().pageSize;
+    if (size === pageSize) return;
+    currentPage = Math.floor((currentPage * pageSize) / size);
+    pageSize = size;
     $("previous-page").setAttribute("aria-label", `Previous ${pageSize} chats`);
     $("next-page").setAttribute("aria-label", `Next ${pageSize} chats`);
     $("all").title =
@@ -136,35 +125,10 @@
       `on this page · max ${pageSize}`;
     render();
   }
-  const initialSettingsRevision = settingsRevision;
-  chrome.storage.local
-    .get(SETTINGS_KEY)
-    .then((values) => {
-      if (settingsRevision === initialSettingsRevision)
-        applySettings(values[SETTINGS_KEY]);
-      if (settings.openOnLoad && $("panel").hidden) toggle();
-    })
-    .catch(() => status("Settings could not be loaded."));
-  chrome.storage.onChanged.addListener((changes, area) => {
-    if (area !== "local" || !changes[SETTINGS_KEY]) return;
-    settingsRevision++;
-    applySettings(changes[SETTINGS_KEY].newValue);
+  settings.subscribe(applyPageSize);
+  settings.ready.then(() => {
+    if (settings.get().openOnLoad && $("panel").hidden) toggle();
   });
-  function saveSetting(change) {
-    settingsRevision++;
-    applySettings({ ...settings, ...change });
-    chrome.storage.local
-      .set({ [SETTINGS_KEY]: settings })
-      .catch(() =>
-        status("Setting changed for this tab, but could not be saved."),
-      );
-  }
-  $("confirm-delete").onchange = () =>
-    saveSetting({ confirmDelete: $("confirm-delete").checked });
-  $("open-on-load").onchange = () =>
-    saveSetting({ openOnLoad: $("open-on-load").checked });
-  for (const input of root.querySelectorAll('input[name="page-size"]'))
-    input.onchange = () => saveSetting({ pageSize: Number(input.value) });
   const protection = ChatProtection.create(
     site.name.toLowerCase(),
     (changedIds) => {
@@ -997,7 +961,7 @@
       );
       return;
     }
-    if (targets.size >= 2 && settings.confirmDelete && !confirmed) {
+    if (targets.size >= 2 && settings.get().confirmDelete && !confirmed) {
       showDeleteConfirm(targets);
       return;
     }
