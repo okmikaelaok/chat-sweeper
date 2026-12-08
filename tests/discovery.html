@@ -51,7 +51,7 @@
     entry("third", "Third chat");
   </script>
   <script src="storage.js"></script>
-  <script src="fire-change.js"></script>
+  <script src="user-actions.js"></script>
   <script src="../extension/sites.js"></script>
   <script>
     const forLocation = ChatSites.forLocation;
@@ -65,8 +65,12 @@
   <script>
     (async () => {
       let checks = 0;
-      const assert = (ok, message) => {
-        if (!ok) throw new Error(message);
+      const assert = async (check, message) => {
+        await settle();
+        for (let tries = 0; !check(); tries++) {
+          if (tries === 100) throw new Error(message);
+          await new Promise((resolve) => setTimeout(resolve, 20));
+        }
         checks++;
       };
       const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -85,10 +89,10 @@
           [...$("list").querySelectorAll(".chat-label")].map(
             (label) => label.firstChild.textContent,
           );
-        $("launch").click();
+        await click($("launch"));
         await wait(() => $("count").textContent === "3");
-        assert(
-          titles()[0] === "Initial chat",
+        await assert(
+          () => titles()[0] === "Initial chat",
           "Initial sidebar order is preserved",
         );
         original.text.firstChild.data =
@@ -96,8 +100,8 @@
         await wait(() =>
           titles().includes("Title changed without replacing a node"),
         );
-        assert(
-          $("count").textContent === "3",
+        await assert(
+          () => $("count").textContent === "3",
           "Character-data title updates do not create duplicates",
         );
         let streamingActive = true;
@@ -123,30 +127,32 @@
             $("count").textContent === "4" &&
             titles().includes("Saved new chat"),
         );
-        assert(
-          streamingActive,
+        await assert(
+          () => streamingActive,
           "Attribute updates are detected while unrelated messages continue streaming",
         );
-        assert(
-          $("list").querySelector(".open-chat").href === chatUrl("saved-new"),
+        await assert(
+          () =>
+            $("list").querySelector(".open-chat").href === chatUrl("saved-new"),
           "A newly assigned chat ID is visible on the first page",
         );
         clearInterval(streaming);
         entry("just-added", "A newly inserted chat", { first: true });
         await wait(() => $("count").textContent === "5");
-        assert(
-          titles()[0] === "A newly inserted chat",
+        await assert(
+          () => titles()[0] === "A newly inserted chat",
           "A newly inserted recent row is detected without closing the panel",
         );
-        $("launch").click();
+        await click($("launch"));
         const hidden = entry("while-hidden", "Chat created with panel closed", {
           first: true,
         });
         window.dispatchEvent(new Event("focus"));
         await pause(300);
-        $("launch").click();
-        assert(
-          $("count").textContent === "6" &&
+        await click($("launch"));
+        await assert(
+          () =>
+            $("count").textContent === "6" &&
             titles()[0] === "Chat created with panel closed",
           "Reopening refreshes current sidebar entries",
         );
@@ -187,32 +193,32 @@
         sidebar.addEventListener("scroll", handleScanScroll);
         // Virtual-time Chrome may coalesce native scroll events; sample the fixture's scroll position too.
         scrollMonitor = setInterval(handleScanScroll, 25);
-        $("scan").click();
-        assert(
-          $("status").textContent.includes("Checking for new chats"),
+        await click($("scan"));
+        await assert(
+          () => $("status").textContent.includes("Checking for new chats"),
           "Load more reports its new-chat phase first",
         );
         await wait(() => olderRequested && !$("scan").disabled);
         scanMode = false;
         clearInterval(scrollMonitor);
-        assert(
-          phases.join() === "new,older",
+        await assert(
+          () => phases.join() === "new,older",
           "The top is visited before older history",
         );
-        assert(
-          olderPosition >= 600,
+        await assert(
+          () => olderPosition >= 600,
           "Older-history scanning resumes from the previous position after checking recent chats",
         );
-        assert(
-          priorityWorked,
+        await assert(
+          () => priorityWorked,
           "Delayed recent rows are indexed and rendered before scrolling toward older history",
         );
-        assert(
-          Number($("count").textContent) === before + 2,
+        await assert(
+          () => Number($("count").textContent) === before + 2,
           "Recent and older entries are both retained",
         );
-        assert(
-          $("status").textContent === "Scan stopped.",
+        await assert(
+          () => $("status").textContent === "Scan stopped.",
           "Stop remains available during the scan",
         );
         sidebar.style.height = "auto";
@@ -220,33 +226,33 @@
         entry("short-list", "New chat in a non-scrollable list", {
           first: true,
         });
-        $("scan").click();
+        await click($("scan"));
         await wait(() => !$("scan").disabled);
-        assert(
-          titles()[0] === "New chat in a non-scrollable list",
+        await assert(
+          () => titles()[0] === "New chat in a non-scrollable list",
           "Load more checks new rows even without a scrollable list",
         );
-        assert(
-          $("status").textContent === "Found 1 new chat.",
+        await assert(
+          () => $("status").textContent === "Found 1 new chat.",
           "Non-scrollable lists finish the new-chat check without an error",
         );
-        assert(
-          $("list").querySelectorAll(".chat").length <= 50,
+        await assert(
+          () => $("list").querySelectorAll(".chat").length <= 50,
           "Live updates retain the 50-row rendering limit",
         );
-        assert(
-          !$("status").textContent.includes("expand"),
+        await assert(
+          () => !$("status").textContent.includes("expand"),
           "A visible short sidebar does not ask the user to expand it",
         );
-        $("scan").click();
+        await click($("scan"));
         await wait(() => !$("scan").disabled);
-        assert(
-          $("status").textContent === "No new chats found.",
+        await assert(
+          () => $("status").textContent === "No new chats found.",
           "Repeated checks clearly report that no additional chats were found",
         );
-        fireChange($("sort"), "az");
-        assert(
-          $("status").textContent === "",
+        await fireChange($("sort"), "az");
+        await assert(
+          () => $("status").textContent === "",
           "Sorting clears the previous scan notice",
         );
         const chatRow = (id) =>
@@ -257,8 +263,9 @@
         };
         navigate("second");
         await wait(() => chatRow("second")?.classList.contains("current"));
-        assert(
-          $("list").querySelectorAll(".chat.current").length === 1 &&
+        await assert(
+          () =>
+            $("list").querySelectorAll(".chat.current").length === 1 &&
             chatRow("second")
               .querySelector(".open-chat")
               .getAttribute("aria-current") === "page" &&
@@ -272,8 +279,9 @@
             chatRow("third").querySelector(".open-chat"),
           ),
           openOutline = getComputedStyle(chatRow("second")).outlineColor;
-        assert(
-          currentEye.borderTopColor === openOutline &&
+        await assert(
+          () =>
+            currentEye.borderTopColor === openOutline &&
             currentEye.backgroundColor === openOutline &&
             currentEye.color !== openOutline &&
             otherEye.borderTopColor !== openOutline,
@@ -285,16 +293,17 @@
           routedTo = event.target.closest("[data-testid]")?.dataset.testid;
         };
         rows.addEventListener("click", route);
-        chatRow("third").querySelector(".open-chat").click();
+        await click(chatRow("third").querySelector(".open-chat"));
         rows.removeEventListener("click", route);
-        assert(
-          routedTo === "history-item-third" && !$("panel").hidden,
+        await assert(
+          () => routedTo === "history-item-third" && !$("panel").hidden,
           "Opening a chat uses the site's own link and keeps the panel open",
         );
         navigate("third");
         await wait(() => chatRow("third")?.classList.contains("current"));
-        assert(
-          !chatRow("second").classList.contains("current") &&
+        await assert(
+          () =>
+            !chatRow("second").classList.contains("current") &&
             !chatRow("second")
               .querySelector(".open-chat")
               .hasAttribute("aria-current"),
@@ -313,10 +322,10 @@
         wrapped.append(innerLink);
         rows.append(wrapped);
         await wait(() => chatRow("fourth"));
-        chatRow("fourth").querySelector(".open-chat").click();
+        await click(chatRow("fourth").querySelector(".open-chat"));
         await pause(300);
-        assert(
-          chatRow("fourth").classList.contains("current"),
+        await assert(
+          () => chatRow("fourth").classList.contains("current"),
           "Opening a chat clicks the sidebar's real link, even inside a wrapper row, without reloading",
         );
         const siteRoute = (event) => {
@@ -326,13 +335,13 @@
           navigate(testId.replace("history-item-", ""));
         };
         rows.addEventListener("click", siteRoute);
-        chatRow("third").querySelector(".open-chat").click();
+        await click(chatRow("third").querySelector(".open-chat"));
         await pause(300);
-        chatRow("fourth").querySelector(".open-chat").click();
+        await click(chatRow("fourth").querySelector(".open-chat"));
         rows.removeEventListener("click", siteRoute);
         await pause(300);
-        assert(
-          chatRow("fourth").classList.contains("current"),
+        await assert(
+          () => chatRow("fourth").classList.contains("current"),
           "Opening chats quickly one after another never reloads an earlier chat",
         );
         document.querySelector('[data-testid="history-item-second"]').remove();
@@ -344,10 +353,10 @@
             once: true,
           },
         );
-        fallbackOpen.click();
+        await click(fallbackOpen);
         window.dispatchEvent(new PageTransitionEvent("pagehide"));
-        assert(
-          sessionStorage.getItem("chatsweeper:reopen-panel") === "1",
+        await assert(
+          () => sessionStorage.getItem("chatsweeper:reopen-panel") === "1",
           "Opening a chat by full page load remembers to reopen the panel",
         );
         sessionStorage.removeItem("chatsweeper:reopen-panel");
@@ -356,8 +365,9 @@
         await wait(
           () => $("status").textContent === "Open sidebar to update list.",
         );
-        assert(
-          $("status").title.includes("Expand") &&
+        await assert(
+          () =>
+            $("status").title.includes("Expand") &&
             $("list").querySelectorAll(".chat").length > 0,
           "A closed sidebar is reported in Status while known chats stay listed",
         );
@@ -366,8 +376,8 @@
         await wait(
           () => $("status").textContent !== "Open sidebar to update list.",
         );
-        assert(
-          $("status").textContent === "Protected chats excluded.",
+        await assert(
+          () => $("status").textContent === "Protected chats excluded.",
           "Reopening the sidebar clears the sidebar notice",
         );
         const reload = async () => {
@@ -382,8 +392,9 @@
         };
         let fresh = await reload();
         await pause(200);
-        assert(
-          fresh.getElementById("panel").hidden &&
+        await assert(
+          () =>
+            fresh.getElementById("panel").hidden &&
             fresh.getElementById("open-on-load")?.getAttribute("role") ===
               "switch" &&
             !fresh.getElementById("open-on-load").checked,
@@ -392,15 +403,16 @@
         await chrome.storage.local.set({
           "chatsweeper:settings": { openOnLoad: true },
         });
-        assert(
-          fresh.getElementById("panel").hidden &&
+        await assert(
+          () =>
+            fresh.getElementById("panel").hidden &&
             fresh.getElementById("open-on-load").checked,
           "Switching Open panel on load on does not open an already loaded page",
         );
         fresh = await reload();
         await wait(() => !fresh.getElementById("panel").hidden);
-        assert(
-          fresh.getElementById("open-on-load").checked,
+        await assert(
+          () => fresh.getElementById("open-on-load").checked,
           "With Open panel on load switched on, the panel opens when the page loads",
         );
         document.getElementById("result").textContent =

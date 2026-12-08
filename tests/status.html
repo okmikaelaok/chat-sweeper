@@ -13,6 +13,7 @@
     globalThis.chrome = { runtime: { onMessage: { addListener() {} } } };
   </script>
   <script src="storage.js"></script>
+  <script src="user-actions.js"></script>
   <script src="../extension/sites.js"></script>
   <script>
     const forLocation = ChatSites.forLocation;
@@ -32,8 +33,12 @@
   <script>
     (async () => {
       let checks = 0;
-      const assert = (ok, message) => {
-        if (!ok) throw new Error(message);
+      const assert = async (check, message) => {
+        await settle();
+        for (let tries = 0; !check(); tries++) {
+          if (tries === 100) throw new Error(message);
+          await new Promise((resolve) => setTimeout(resolve, 20));
+        }
         checks++;
       };
       const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -47,18 +52,20 @@
       try {
         const root = document.getElementById("chatsweeper-root").shadowRoot,
           $ = (id) => root.getElementById(id);
-        $("launch").click();
+        await click($("launch"));
         await wait(
           () => $("status").textContent === "Protected chats excluded.",
         );
         const fieldHeight = $("filter").getBoundingClientRect().height;
-        assert(
-          $("status-label").getBoundingClientRect().height === fieldHeight,
+        await assert(
+          () =>
+            $("status-label").getBoundingClientRect().height === fieldHeight,
           "Status label matches dropdown height",
         );
-        assert(
-          root.querySelector(".status-heading").getBoundingClientRect()
-            .height >= fieldHeight,
+        await assert(
+          () =>
+            root.querySelector(".status-heading").getBoundingClientRect()
+              .height >= fieldHeight,
           "Status row is at least as tall as dropdowns",
         );
         const cases = [
@@ -135,16 +142,21 @@
         ];
         for (const [detail, summary] of cases) {
           reportStatus(detail);
+          await assert(
+            () => $("status").textContent === summary,
+            "Concise message: " + detail,
+          );
           const visible = $("status").textContent;
-          assert(visible === summary, "Concise message: " + detail);
-          assert(
-            visible.split(/\s+/).length <= 5 &&
+          await assert(
+            () =>
+              visible.split(/\s+/).length <= 5 &&
               Array.from(visible).length <= 32 &&
               !/…|\.{3}/.test(visible),
             "Status respects word and character limits",
           );
-          assert(
-            $("status").title === detail &&
+          await assert(
+            () =>
+              $("status").title === detail &&
               $("status").getAttribute("aria-label") === detail,
             "Full details remain available",
           );
@@ -152,24 +164,27 @@
         $("panel").style.width = "280px";
         reportStatus("Could not identify Gemini’s Delete confirmation.");
         const style = getComputedStyle($("status"));
-        assert(
-          style.whiteSpace === "normal" &&
+        await assert(
+          () =>
+            style.whiteSpace === "normal" &&
             style.overflow === "visible" &&
             style.textOverflow !== "ellipsis",
           "Status wraps without clipping or an ellipsis",
         );
-        assert(
-          $("status").scrollWidth <= $("status").clientWidth + 1,
+        await assert(
+          () => $("status").scrollWidth <= $("status").clientWidth + 1,
           "Long concise messages fit narrow panels",
         );
         reportStatus("");
-        assert(
-          $("status").hidden ||
+        await assert(
+          () =>
+            $("status").hidden ||
             getComputedStyle($("status")).display === "none",
           "Empty status does not reserve text space",
         );
-        assert(
-          !$("status").hasAttribute("aria-label") && $("status").title === "",
+        await assert(
+          () =>
+            !$("status").hasAttribute("aria-label") && $("status").title === "",
           "Empty status clears old details",
         );
         document.getElementById("result").textContent =

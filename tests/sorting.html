@@ -25,7 +25,7 @@
     globalThis.chrome = { runtime: { onMessage: { addListener() {} } } };
   </script>
   <script src="storage.js"></script>
-  <script src="fire-change.js"></script>
+  <script src="user-actions.js"></script>
   <script src="../extension/protection.js"></script>
   <script src="../extension/sites.js"></script>
   <script>
@@ -40,8 +40,12 @@
   <script>
     (async () => {
       let checks = 0;
-      const assert = (ok, message) => {
-        if (!ok) throw new Error(message);
+      const assert = async (check, message) => {
+        await settle();
+        for (let tries = 0; !check(); tries++) {
+          if (tries === 100) throw new Error(message);
+          await new Promise((resolve) => setTimeout(resolve, 20));
+        }
         checks++;
       };
       const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -60,77 +64,86 @@
             .map((node) => node.textContent)
             .join("|");
         const change = (id, value) => fireChange($(id), value);
-        $("launch").click();
+        await click($("launch"));
         await wait(() => $("count").textContent === "3");
-        assert(
-          [...$("sort").options].map((option) => option.value).join() ===
+        await assert(
+          () =>
+            [...$("sort").options].map((option) => option.value).join() ===
             "sidebar,az,za",
           "Only discovery and title sorting are offered",
         );
-        assert(
-          typeof globalThis.ChatDates === "undefined",
+        await assert(
+          () => typeof globalThis.ChatDates === "undefined",
           "Date module is not loaded",
         );
-        assert(
-          !root.querySelector(".chat-date") &&
+        await assert(
+          () =>
+            !root.querySelector(".chat-date") &&
             !$("list").textContent.includes("Date unknown"),
           "Rows contain no date metadata or placeholders",
         );
-        assert(
-          [...$("list").querySelectorAll(".chat-meta")].every(
-            (node) => node.hidden,
-          ),
+        await assert(
+          () =>
+            [...$("list").querySelectorAll(".chat-meta")].every(
+              (node) => node.hidden,
+            ),
           "Ordinary rows do not reserve an empty metadata line",
         );
-        assert(
-          titles() === "Zucchini growing|Astronomy basics|Museum visits",
+        await assert(
+          () => titles() === "Zucchini growing|Astronomy basics|Museum visits",
           "Discovery order ignores timestamp metadata",
         );
-        change("sort", "az");
-        assert(
-          titles() === "Astronomy basics|Museum visits|Zucchini growing",
+        await change("sort", "az");
+        await assert(
+          () => titles() === "Astronomy basics|Museum visits|Zucchini growing",
           "Title sorting works A to Z",
         );
-        change("sort", "za");
-        assert(
-          titles() === "Zucchini growing|Museum visits|Astronomy basics",
+        await change("sort", "za");
+        await assert(
+          () => titles() === "Zucchini growing|Museum visits|Astronomy basics",
           "Title sorting works Z to A",
         );
-        change("sort", "sidebar");
-        assert(
-          titles() === "Zucchini growing|Astronomy basics|Museum visits",
+        await change("sort", "sidebar");
+        await assert(
+          () => titles() === "Zucchini growing|Astronomy basics|Museum visits",
           "Discovery order can be restored",
         );
-        assert(
-          !$("scan").disabled && $("status").textContent === "",
+        await assert(
+          () => !$("scan").disabled && $("status").textContent === "",
           "Sorting does not scan or display date notices",
         );
-        change("search", "Astronomy");
-        assert(titles() === "Astronomy basics", "Search works without dates");
-        change("search", "");
-        $("list").querySelector(".lock").click();
+        await change("search", "Astronomy");
+        await assert(
+          () => titles() === "Astronomy basics",
+          "Search works without dates",
+        );
+        await change("search", "");
+        await click($("list").querySelector(".lock"));
         await wait(() => $("list").getAttribute("aria-busy") === "false");
         const protectedRow = $("list").querySelector(".chat");
-        assert(
-          protectedRow.querySelector(".chat-state").textContent ===
-            "Protected" && !protectedRow.querySelector(".chat-meta").hidden,
+        await assert(
+          () =>
+            protectedRow.querySelector(".chat-state").textContent ===
+              "Protected" && !protectedRow.querySelector(".chat-meta").hidden,
           "Protection state remains visible without date metadata",
         );
-        change("filter", "protected");
-        assert(
-          $("list").textContent.includes(
-            "Saved protection · not loaded in this sidebar",
-          ),
+        await change("filter", "protected");
+        await assert(
+          () =>
+            $("list").textContent.includes(
+              "Saved protection · not loaded in this sidebar",
+            ),
           "Undiscovered protected IDs retain their explanatory note",
         );
-        assert(
-          $("count").textContent === "3",
+        await assert(
+          () => $("count").textContent === "3",
           "Undiscovered protected IDs do not inflate the discovery count",
         );
-        change("filter", "all");
-        change("search", "No matching topic");
-        assert(
-          $("list").textContent.includes("No chats match") &&
+        await change("filter", "all");
+        await change("search", "No matching topic");
+        await assert(
+          () =>
+            $("list").textContent.includes("No chats match") &&
             $("status").textContent === "",
           "Empty results do not introduce date notices",
         );

@@ -26,34 +26,7 @@ function mount(
       </>,
     ),
   );
-  const now =
-    <Args extends unknown[]>(update: (...args: Args) => void) =>
-    (...args: Args) =>
-      flushSync(() => update(...args));
-  const panel = {
-    get: panelStore.get,
-    setActions: panelStore.setActions,
-    setStatusSource: panelStore.setStatusSource,
-    setStatus: now(panelStore.setStatus),
-    setCounts: now(panelStore.setCounts),
-    setDeleteControls: now(panelStore.setDeleteControls),
-    setRunning: now(panelStore.setRunning),
-    setConfirmCount: now(panelStore.setConfirmCount),
-    nudgeDelete: now(panelStore.nudgeDelete),
-    setView: now(panelStore.setView),
-    setViewLocked: now(panelStore.setViewLocked),
-    setList: now(panelStore.setList),
-    nudgeRow: now(panelStore.nudgeRow),
-    setPageSize: now(panelStore.setPageSize),
-    setPager: now(panelStore.setPager),
-    setSelectAll: now(panelStore.setSelectAll),
-    setScan: now(panelStore.setScan),
-    setDeletedNote: now(panelStore.setDeletedNote),
-    setPanelOpen: now(panelStore.setPanelOpen),
-    openDialog: now(panelStore.openDialog),
-    closeDialog: now(panelStore.closeDialog),
-  };
-  return { settings, panel };
+  return { settings, panel: panelStore };
 }
 
 Object.assign(globalThis, { ChatSweeperUI: { styles, mount, shortTitle } });

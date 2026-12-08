@@ -89,6 +89,7 @@ export type PanelState = {
   viewLocked: boolean;
   list: ChatListModel | null;
   rowNudge: { id: string; count: number } | null;
+  rowReveal: { id: string; count: number } | null;
   pageSize: number;
   pager: Pager;
   selectAll: SelectAll;
@@ -151,6 +152,7 @@ export function createPanelStore() {
     viewLocked: false,
     list: null,
     rowNudge: null,
+    rowReveal: null,
     pageSize: 50,
     pager: { label: "No chats", previousDisabled: false, nextDisabled: false },
     selectAll: { checked: false, indeterminate: false, disabled: false },
@@ -252,6 +254,12 @@ export function createPanelStore() {
       replace({
         ...state,
         rowNudge: { id, count: (state.rowNudge?.count ?? 0) + 1 },
+      });
+    },
+    revealRow(id: string) {
+      replace({
+        ...state,
+        rowReveal: { id, count: (state.rowReveal?.count ?? 0) + 1 },
       });
     },
     nudgeDelete() {

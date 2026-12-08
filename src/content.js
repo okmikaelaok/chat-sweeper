@@ -13,17 +13,6 @@
   const $ = (id) => root.getElementById(id);
   const panelHidden = () => !panel.get().panelOpen;
   const dialogOpen = () => panel.get().dialog !== null;
-  const scrollbarObserver = new ResizeObserver((entries) => {
-    for (const { target } of entries) {
-      if (!target.getClientRects().length) continue;
-      const width = `${target.offsetWidth - target.clientWidth}px`;
-      if (target.style.getPropertyValue("--scrollbar-width") !== width) {
-        target.style.setProperty("--scrollbar-width", width);
-      }
-    }
-  });
-  for (const section of [root.querySelector(".controls"), $("list")])
-    scrollbarObserver.observe(section);
   const chats = new Map();
   const deletedChats = new Map();
   const selected = new Set();
@@ -639,22 +628,7 @@
     const index = deletionRun.rows.findIndex((chat) => chat.id === id);
     currentPage = Math.floor(index / pageSize);
     render();
-    const row = $("list").querySelector(
-      `.chat[data-chat-id="${CSS.escape(id)}"]`,
-    );
-    if (!row) return;
-    const list = $("list"),
-      rowBounds = row.getBoundingClientRect(),
-      listBounds = list.getBoundingClientRect();
-    if (
-      rowBounds.top < listBounds.top ||
-      rowBounds.bottom > listBounds.bottom
-    ) {
-      list.scrollTop +=
-        rowBounds.top -
-        listBounds.top -
-        Math.max(0, (list.clientHeight - rowBounds.height) / 2);
-    }
+    panel.revealRow(id);
   }
   const deleteChats = async (confirmed = false) => {
     if (busy || savingProtection.size || dialogOpen()) return;

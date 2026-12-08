@@ -6,8 +6,10 @@ import {
   type PanelStore,
 } from "@/lib/panel-store";
 import { restartAnimation } from "@/lib/restart-animation";
+import { scrollIntoList } from "@/lib/scroll-into-list";
 import { shortTitle } from "@/lib/short-title";
 import { useNudge } from "@/lib/use-nudge";
+import { useScrollbarWidth } from "@/lib/use-scrollbar-width";
 
 function stateText(row: ChatRowModel) {
   switch (row.state) {
@@ -176,8 +178,17 @@ const ChatRow = memo(
 
 export function ChatList({ store }: { store: PanelStore }) {
   const list = usePanelState(store, (state) => state.list);
+  const reveal = usePanelState(store, (state) => state.rowReveal);
+  const listRef = useRef<HTMLDivElement>(null);
+  useScrollbarWidth(listRef);
+  useNudge(reveal?.count ?? 0, () => {
+    const row = listRef.current?.querySelector<HTMLElement>(
+      `[data-chat-id="${CSS.escape(reveal?.id ?? "")}"]`,
+    );
+    if (listRef.current && row) scrollIntoList(listRef.current, row);
+  });
   return (
-    <div id="list" aria-busy={list?.busy}>
+    <div ref={listRef} id="list" aria-busy={list?.busy}>
       {list?.rows.length
         ? list.rows.map((row) => (
             <ChatRow key={row.id} row={row} store={store} />

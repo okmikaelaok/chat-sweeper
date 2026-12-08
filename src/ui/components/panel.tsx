@@ -21,6 +21,7 @@ import {
   type DialogName,
   type PanelStore,
 } from "@/lib/panel-store";
+import { useScrollbarWidth } from "@/lib/use-scrollbar-width";
 import type { SettingsStore } from "@/lib/settings-store";
 
 type PanelProps = {
@@ -37,6 +38,8 @@ export function Panel({ site, settings, panelStore }: PanelProps) {
   const settingsRef = useRef<HTMLButtonElement>(null);
   const aboutRef = useRef<HTMLButtonElement>(null);
   const deleteRef = useRef<HTMLButtonElement>(null);
+  const controlsRef = useRef<HTMLDivElement>(null);
+  useScrollbarWidth(controlsRef);
   const { actions } = panelStore;
   const placement = (
     name: DialogName,
@@ -119,7 +122,7 @@ export function Panel({ site, settings, panelStore }: PanelProps) {
           </div>
         </header>
         <section className="control-panel" aria-label="Controls">
-          <div className="controls">
+          <div ref={controlsRef} className="controls">
             <ViewControls store={panelStore} />
             <div className="scan-row">
               <ScanButton store={panelStore} />

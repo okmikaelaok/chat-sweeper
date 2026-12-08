@@ -1,0 +1,16 @@
+import { useLayoutEffect, type RefObject } from "react";
+
+export function useScrollbarWidth(ref: RefObject<HTMLElement | null>) {
+  useLayoutEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+    const observer = new ResizeObserver(() => {
+      if (!element.getClientRects().length) return;
+      const width = `${element.offsetWidth - element.clientWidth}px`;
+      if (element.style.getPropertyValue("--scrollbar-width") !== width)
+        element.style.setProperty("--scrollbar-width", width);
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [ref]);
+}

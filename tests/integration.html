@@ -138,7 +138,7 @@
       `<a href="${url("main-link")}">A chat link in a message</a>`;
   </script>
   <script src="storage.js"></script>
-  <script src="fire-change.js"></script>
+  <script src="user-actions.js"></script>
   <script src="../extension/protection.js"></script>
   <script src="../extension/sites.js"></script>
   <script>
@@ -153,7 +153,15 @@
   <script>
     (async () => {
       let checks = 0;
-      const assert = (ok, message) => {
+      const assert = async (check, message) => {
+        await settle();
+        for (let tries = 0; !check(); tries++) {
+          if (tries === 100) throw new Error(message);
+          await new Promise((resolve) => setTimeout(resolve, 20));
+        }
+        checks++;
+      };
+      const assertNow = (ok, message) => {
         if (!ok) throw new Error(message);
         checks++;
       };
@@ -168,65 +176,79 @@
       try {
         const gpt = original(new URL("https://chatgpt.com"));
         const gemini = original(new URL("https://gemini.google.com"));
-        assert(
-          !original(new URL("https://example.com")),
+        await assert(
+          () => !original(new URL("https://example.com")),
           "Unsupported site rejected",
         );
-        assert(!original(new URL("http://chatgpt.com")), "HTTP rejected");
-        assert(
-          gpt.id({ href: "https://chatgpt.com/c/abc-123" }) === "abc-123",
+        await assert(
+          () => !original(new URL("http://chatgpt.com")),
+          "HTTP rejected",
+        );
+        await assert(
+          () => gpt.id({ href: "https://chatgpt.com/c/abc-123" }) === "abc-123",
           "ChatGPT chat ID",
         );
-        assert(
-          gpt.id({ href: "https://chatgpt.com/g/g-project/c/abc" }) === "abc",
+        await assert(
+          () =>
+            gpt.id({ href: "https://chatgpt.com/g/g-project/c/abc" }) === "abc",
           "Project chat ID",
         );
-        assert(
-          !gpt.id({ href: "https://chatgpt.com/share/abc" }),
+        await assert(
+          () => !gpt.id({ href: "https://chatgpt.com/share/abc" }),
           "Shared links excluded",
         );
-        assert(
-          !gpt.id({ href: "https://example.com/c/abc" }),
+        await assert(
+          () => !gpt.id({ href: "https://example.com/c/abc" }),
           "Cross-origin links excluded",
         );
-        assert(
-          original(new URL("https://chat.openai.com")).id({
-            href: "https://chat.openai.com/c/abc",
-          }) === "abc",
+        await assert(
+          () =>
+            original(new URL("https://chat.openai.com")).id({
+              href: "https://chat.openai.com/c/abc",
+            }) === "abc",
           "Legacy ChatGPT hostname",
         );
-        assert(
-          gemini.id({ href: "https://gemini.google.com/u/1/app/abc" }) ===
+        await assert(
+          () =>
+            gemini.id({ href: "https://gemini.google.com/u/1/app/abc" }) ===
             "abc",
           "Gemini account path",
         );
-        assert(adapter.links().length === 3, "Only sidebar chats discovered");
-        assert(
-          adapter.menu(first.a) === first.menu,
+        await assert(
+          () => adapter.links().length === 3,
+          "Only sidebar chats discovered",
+        );
+        await assert(
+          () => adapter.menu(first.a) === first.menu,
           "Menu belongs to the selected row",
         );
         if (provider === "gemini") {
-          assert(
-            adapter.id(first.a) === "first" &&
+          await assert(
+            () =>
+              adapter.id(first.a) === "first" &&
               adapter.id(second.a) === "second" &&
               adapter.id(unknown.a) === "unknown",
             "Non-link Gemini IDs are read from jslog, data attributes and DOM IDs",
           );
-          assert(
-            adapter.url(first.a) === "https://gemini.google.com/app/first",
+          await assert(
+            () =>
+              adapter.url(first.a) === "https://gemini.google.com/app/first",
             "Non-link rows have usable chat URLs",
           );
           const account = original(
             new URL("https://gemini.google.com/u/2/app"),
           );
-          assert(
-            account.urlForId("abc") === "https://gemini.google.com/u/2/app/abc",
+          await assert(
+            () =>
+              account.urlForId("abc") ===
+              "https://gemini.google.com/u/2/app/abc",
             "Gemini account-specific URLs are preserved",
           );
-          assert(
-            adapter.id({
-              href: "https://gemini.google.com/conversation/legacy",
-            }) === "legacy",
+          await assert(
+            () =>
+              adapter.id({
+                href: "https://gemini.google.com/conversation/legacy",
+              }) === "legacy",
             "Alternative chat paths are supported",
           );
           const noId = document.createElement("div");
@@ -234,22 +256,26 @@
           noId.innerHTML =
             '<span class="conversation-title">A title without an ID</span>';
           document.getElementById("fixture").append(noId);
-          assert(
-            adapter.id(noId) === null && !adapter.links().includes(noId),
+          await assert(
+            () => adapter.id(noId) === null && !adapter.links().includes(noId),
             "Titles never become unsafe synthetic IDs",
           );
-          assert(
-            adapter.emptyMessage().includes("identifiers could not be read"),
+          await assert(
+            () =>
+              adapter.emptyMessage().includes("identifiers could not be read"),
             "Unsupported rows produce an explicit diagnostic",
           );
           noId.setAttribute("jslog", 'metadata:["c_one","c_two"]');
-          assert(adapter.id(noId) === null, "Conflicting metadata is rejected");
+          await assert(
+            () => adapter.id(noId) === null,
+            "Conflicting metadata is rejected",
+          );
           noId.remove();
           const duplicate = document.createElement("a");
           duplicate.href = url("first");
           first.a.append(duplicate);
-          assert(
-            adapter.links().length === 3,
+          await assert(
+            () => adapter.links().length === 3,
             "Link and non-link representations are deduplicated",
           );
           duplicate.remove();
@@ -259,27 +285,37 @@
         ambiguous.className = "conversation";
         ambiguous.innerHTML = `<a href="${url("ambiguous-a")}">A</a><a href="${url("ambiguous-b")}">B</a><button aria-haspopup="menu">Options</button>`;
         document.getElementById("fixture").append(ambiguous);
-        assert(
-          adapter.menu(ambiguous.querySelector("a")) === null,
+        await assert(
+          () => adapter.menu(ambiguous.querySelector("a")) === null,
           "Ambiguous row cannot be deleted",
         );
         ambiguous.remove();
         const ui = document.getElementById("chatsweeper-root").shadowRoot;
         const $ = (id) => ui.getElementById(id);
-        $("launch").click();
+        await click($("launch"));
         await wait(
           () => $("status").textContent === "Protected chats excluded.",
         );
-        assert(
-          $("panel").getAttribute("aria-label") ===
+        await assert(
+          () =>
+            $("panel").getAttribute("aria-label") ===
             "ChatSweeper for " + adapter.name,
           "Provider name rendered",
         );
-        assert($("count").textContent === "3", "Count is per provider sidebar");
+        await assert(
+          () => $("count").textContent === "3",
+          "Count is per provider sidebar",
+        );
         contentMessageHandler({ type: "toggle-manager" });
-        assert($("panel").hidden, "Toolbar message closes the panel");
+        await assert(
+          () => $("panel").hidden,
+          "Toolbar message closes the panel",
+        );
         contentMessageHandler({ type: "toggle-manager" });
-        assert(!$("panel").hidden, "Toolbar message opens the panel");
+        await assert(
+          () => !$("panel").hidden,
+          "Toolbar message opens the panel",
+        );
 
         const list = $("list"),
           panel = $("panel");
@@ -304,12 +340,12 @@
           });
         };
         await wait(aligned);
-        assert(
-          list.scrollHeight <= list.clientHeight,
+        await assert(
+          () => list.scrollHeight <= list.clientHeight,
           "Sparse chat list does not need a scrollbar",
         );
-        assert(
-          aligned(),
+        await assert(
+          () => aligned(),
           "Chat rows align with search, status and footer controls",
         );
         const sparseBounds = originalRows[0].getBoundingClientRect();
@@ -319,18 +355,19 @@
         list.append(...extraRows);
         await pause(100);
         await wait(aligned);
-        assert(
-          list.scrollHeight > list.clientHeight,
+        await assert(
+          () => list.scrollHeight > list.clientHeight,
           "Additional chat rows make the list scroll",
         );
         const scrollingBounds = originalRows[0].getBoundingClientRect();
-        assert(
-          Math.abs(sparseBounds.left - scrollingBounds.left) < 1 &&
+        await assert(
+          () =>
+            Math.abs(sparseBounds.left - scrollingBounds.left) < 1 &&
             Math.abs(sparseBounds.width - scrollingBounds.width) < 1,
           "Scrollbar appearance preserves chat alignment and width",
         );
-        assert(
-          list.scrollWidth <= list.clientWidth + 1,
+        await assert(
+          () => list.scrollWidth <= list.clientWidth + 1,
           "Scrolling chat list has no horizontal overflow",
         );
         panel.style.width = "300px";
@@ -359,8 +396,8 @@
               ),
           );
         });
-        assert(
-          aligned() && list.scrollWidth <= list.clientWidth + 1,
+        await assert(
+          () => aligned() && list.scrollWidth <= list.clientWidth + 1,
           "Chat and control widths remain aligned after resizing the panel",
         );
         extraRows.forEach((row) => row.remove());
@@ -372,37 +409,39 @@
           [...$("list").querySelectorAll(".chat-label")].map(
             (label) => label.firstChild.textContent,
           );
-        const deleteSelected = () => {
-          $("delete").click();
-          if ($("delete-dialog")?.open) $("delete-confirm").click();
+        const deleteSelected = async () => {
+          await click($("delete"));
+          if ($("delete-dialog")?.open) await click($("delete-confirm"));
         };
         const change = (id, value) => fireChange($(id), value);
-        change("search", "First");
+        await change("search", "First");
         const clickRow = $("list").querySelector(".chat"),
           clickTitle = clickRow.querySelector(".chat-label"),
           clickOpen = clickRow.querySelector("a.open-chat"),
           clickBefore = Number($("selection").textContent),
           panelScroll = $("panel").scrollTop;
-        assert(
-          clickTitle &&
+        await assert(
+          () =>
+            clickTitle &&
             !clickTitle.closest("a") &&
             clickOpen?.href &&
             clickOpen.getAttribute("aria-label") === "Open " + clickTitle.title,
           "Only the eye button opens the chat",
         );
-        clickTitle.click();
+        await click(clickTitle);
         const clickSelected =
           clickRow.querySelector("input").checked &&
           Number($("selection").textContent) === clickBefore + 1;
-        clickTitle.click();
-        assert(
-          clickSelected &&
+        await click(clickTitle);
+        await assert(
+          () =>
+            clickSelected &&
             !clickRow.querySelector("input").checked &&
             Number($("selection").textContent) === clickBefore,
           "Clicking a chat title selects and unselects the chat",
         );
         $("panel").scrollTop = panelScroll;
-        $("list").querySelector(".lock").click();
+        await click($("list").querySelector(".lock"));
         await wait(() => $("list").getAttribute("aria-busy") === "false");
         const protectedCheck = $("list").querySelector("input"),
           protectedTitle = $("list").querySelector(".chat-label"),
@@ -411,8 +450,9 @@
           protectedTip = protectedCheck
             .closest(".chat")
             .querySelector(".protect-tip");
-        assert(
-          !protectedCheck.disabled &&
+        await assert(
+          () =>
+            !protectedCheck.disabled &&
             protectedCheck.getAttribute("aria-disabled") === "true" &&
             protectedCheck.tabIndex >= 0 &&
             Number(getComputedStyle(protectedCheck).opacity) === 1 &&
@@ -422,36 +462,42 @@
             protectedTip.textContent === "Protected. Unprotect to select.",
           "Protected checkboxes stay reachable by keyboard and explain themselves",
         );
-        protectedTitle.click();
+        await click(protectedTitle);
         $("panel").scrollTop = protectedScroll;
-        assert(
-          !protectedCheck.checked &&
+        await assert(
+          () =>
+            !protectedCheck.checked &&
             $("selection").textContent === protectedSelection &&
             $("status").textContent === "Unprotect chat to select it." &&
             $("status").title.includes("Click its shield"),
           "Protect prevents selecting the chat and explains how to select it",
         );
-        assert(
-          protectedCheck.classList.contains("shake") && !protectedTip.hidden,
+        await assert(
+          () =>
+            protectedCheck.classList.contains("shake") && !protectedTip.hidden,
           "Clicking a protected checkbox shakes it and shows a tooltip beside it",
         );
         protectedCheck.dispatchEvent(
           new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
         );
         await wait(() => protectedTip.hidden);
-        assert(protectedTip.hidden, "Escape closes the protected tooltip");
-        change("filter", "protected");
-        assert(
-          listTitles().join() === "First chat" && !$("savedProtection"),
+        await assert(
+          () => protectedTip.hidden,
+          "Escape closes the protected tooltip",
+        );
+        await change("filter", "protected");
+        await assert(
+          () => listTitles().join() === "First chat" && !$("savedProtection"),
           "Protected chats use the same single list",
         );
-        $("list").querySelector(".lock").click();
+        await click($("list").querySelector(".lock"));
         await wait(() => $("list").getAttribute("aria-busy") === "false");
-        change("filter", "all");
-        change("search", "");
-        $("about").click();
-        assert(
-          $("about-dialog").open &&
+        await change("filter", "all");
+        await change("search", "");
+        await click($("about"));
+        await assert(
+          () =>
+            $("about-dialog").open &&
             $("about-dialog").textContent.includes("Mikaela Marie Punzalan") &&
             $("about-dialog").textContent.includes("GPLv3"),
           "About dialog exposes author and license",
@@ -459,65 +505,72 @@
         const aboutSections = [
           ...$("about-dialog").querySelectorAll(".about-explanation"),
         ];
-        assert(
-          aboutSections[1]?.querySelector("h3")?.textContent ===
-            "Find deleted chats" &&
+        await assert(
+          () =>
+            aboutSections[1]?.querySelector("h3")?.textContent ===
+              "Find deleted chats" &&
             aboutSections[1].textContent.includes("Show → Deleted") &&
             aboutSections[1].textContent.includes("reload"),
           "About explains where deleted chats appear in the panel",
         );
-        assert(
-          getComputedStyle($("about-dialog"), "::backdrop").backdropFilter ===
+        await assert(
+          () =>
+            getComputedStyle($("about-dialog"), "::backdrop").backdropFilter ===
             "none",
           "About backdrop has no blur",
         );
         const aboutBounds = $("about-dialog").getBoundingClientRect(),
           aboutTrigger = $("about").getBoundingClientRect(),
           panelBounds = $("panel").getBoundingClientRect();
-        assert(
-          aboutBounds.top >= aboutTrigger.bottom + 7 &&
+        await assert(
+          () =>
+            aboutBounds.top >= aboutTrigger.bottom + 7 &&
             aboutBounds.top <= aboutTrigger.bottom + 9,
           "About is anchored immediately below its button",
         );
-        assert(
-          aboutBounds.left >= panelBounds.left &&
+        await assert(
+          () =>
+            aboutBounds.left >= panelBounds.left &&
             aboutBounds.right <= panelBounds.right,
           "About overlays the ChatSweeper panel horizontally",
         );
-        assert(
-          aboutBounds.bottom <= innerHeight && aboutBounds.left >= 0,
+        await assert(
+          () => aboutBounds.bottom <= innerHeight && aboutBounds.left >= 0,
           "About stays within the viewport",
         );
         window.dispatchEvent(new Event("resize"));
-        assert(
-          Math.abs(
-            $("about-dialog").getBoundingClientRect().top -
-              aboutTrigger.bottom -
-              8,
-          ) < 1,
+        await assert(
+          () =>
+            Math.abs(
+              $("about-dialog").getBoundingClientRect().top -
+                aboutTrigger.bottom -
+                8,
+            ) < 1,
           "About stays anchored after resize",
         );
 
-        assert(
-          $("about-dialog").querySelector(".about-source").href ===
+        await assert(
+          () =>
+            $("about-dialog").querySelector(".about-source").href ===
             "https://github.com/okmikaelaok/chat-sweeper",
           "About links to the exact source repository",
         );
-        assert(
-          !$("panel").textContent.includes("Mikaela Marie Punzalan"),
+        await assert(
+          () => !$("panel").textContent.includes("Mikaela Marie Punzalan"),
           "Author name is omitted from the panel footer",
         );
-        $("about-close").click();
+        await click($("about-close"));
         await pause(0);
-        assert(
-          !$("about-dialog").open,
+        await assert(
+          () => !$("about-dialog").open,
           "About closes without changing selection",
         );
         const settingsKey = "chatsweeper:settings",
           confirmToggle = $("confirm-delete");
-        $("settings").click();
-        assert(
-          $("settings-dialog").open &&
+        await click($("settings"));
+        await assert(
+          () =>
+            $("settings-dialog").open &&
             $("settings").getAttribute("aria-label") === "Settings" &&
             confirmToggle?.type === "checkbox" &&
             confirmToggle.getAttribute("role") === "switch" &&
@@ -525,55 +578,57 @@
             ui.activeElement === $("settings-close"),
           "Settings opens a dialog with delete confirmation switched on by default",
         );
-        confirmToggle.click();
+        await click(confirmToggle);
         await wait(
           () => storageFixture.data[settingsKey]?.confirmDelete === false,
         );
         await chrome.storage.local.set({
           [settingsKey]: { confirmDelete: true },
         });
-        assert(
-          confirmToggle.checked,
+        await assert(
+          () => confirmToggle.checked,
           "Settings changed in another tab update the switch",
         );
-        $("settings-close").click();
+        await click($("settings-close"));
         await pause(0);
-        assert(!$("settings-dialog").open, "Settings closes");
-        change("sort", "az");
-        assert(
-          listTitles().join("|") === "First chat|Other chat|Second chat",
+        await assert(() => !$("settings-dialog").open, "Settings closes");
+        await change("sort", "az");
+        await assert(
+          () => listTitles().join("|") === "First chat|Other chat|Second chat",
           "Titles sort A to Z",
         );
-        change("sort", "za");
-        assert(
-          listTitles().join("|") === "Second chat|Other chat|First chat",
+        await change("sort", "za");
+        await assert(
+          () => listTitles().join("|") === "Second chat|Other chat|First chat",
           "Titles sort Z to A",
         );
-        change("sort", "sidebar");
-        assert(
-          listTitles().join("|") === "First chat|Second chat|Other chat",
+        await change("sort", "sidebar");
+        await assert(
+          () => listTitles().join("|") === "First chat|Second chat|Other chat",
           "Discovery order can be restored",
         );
-        assert(
-          !$("from") && !$("dateDetails") && !ui.querySelector(".chat-date"),
+        await assert(
+          () =>
+            !$("from") && !$("dateDetails") && !ui.querySelector(".chat-date"),
           "Date controls and row metadata are removed",
         );
-        change("search", "First");
-        $("list").querySelector("input").click();
-        $("list").querySelector(".lock").click();
+        await change("search", "First");
+        await click($("list").querySelector("input"));
+        await click($("list").querySelector(".lock"));
         await wait(() => $("list").getAttribute("aria-busy") === "false");
-        assert(
-          $("list").querySelector("input").getAttribute("aria-disabled") ===
-            "true" && !$("list").querySelector("input").checked,
+        await assert(
+          () =>
+            $("list").querySelector("input").getAttribute("aria-disabled") ===
+              "true" && !$("list").querySelector("input").checked,
           "Protected chat cannot be selected",
         );
-        assert(
-          $("selection").textContent === "0",
+        await assert(
+          () => $("selection").textContent === "0",
           "Protecting a selected chat deselects it",
         );
-        $("all").click();
-        assert(
-          $("selection").textContent === "0",
+        await click($("all"));
+        await assert(
+          () => $("selection").textContent === "0",
           "Select filtered skips protected chats",
         );
         const persisted = ChatProtection.create(
@@ -581,8 +636,8 @@
           () => {},
         );
         await persisted.refresh();
-        assert(
-          persisted.has("first"),
+        await assert(
+          () => persisted.has("first"),
           "Protection survives a new store instance",
         );
         const otherSite = ChatProtection.create(
@@ -590,14 +645,15 @@
           () => {},
         );
         await otherSite.refresh();
-        assert(
-          !otherSite.has("first"),
+        await assert(
+          () => !otherSite.has("first"),
           "Protection is separate for each provider",
         );
-        $("list").querySelector(".lock").click();
+        await click($("list").querySelector(".lock"));
         await wait(() => $("list").getAttribute("aria-busy") === "false");
-        assert(
-          !$("list").querySelector("input").disabled &&
+        await assert(
+          () =>
+            !$("list").querySelector("input").disabled &&
             $("list").querySelector("input").getAttribute("aria-disabled") !==
               "true",
           "Unprotect restores selection",
@@ -607,20 +663,22 @@
             (row) => row.dataset.chatId === id,
           );
         const finished = () => $("stop").disabled && !$("search").disabled;
-        change("search", "");
-        $("all").click();
-        change("search", "First");
-        assert(
-          $("selection").textContent === "3" &&
+        await change("search", "");
+        await click($("all"));
+        await change("search", "First");
+        await assert(
+          () =>
+            $("selection").textContent === "3" &&
             $("delete-label").textContent === "Delete selected chats",
           "The selected count includes chats outside the current view",
         );
-        assert(
-          !$("confirm") && !$("previewList"),
+        await assert(
+          () => !$("confirm") && !$("previewList"),
           "Deletion has no extension preview overlay",
         );
-        assert(
-          findRow("first").querySelector(".chat-id").textContent ===
+        await assert(
+          () =>
+            findRow("first").querySelector(".chat-id").textContent ===
             "ID: first",
           "Chat IDs are visible in the regular list",
         );
@@ -628,26 +686,27 @@
           ["chat-manager:protected:" + adapter.name.toLowerCase() + ":unknown"]:
             true,
         });
-        assert(
-          $("selection").textContent === "2" && confirmations === 0,
+        await assert(
+          () => $("selection").textContent === "2" && confirmations === 0,
           "Cross-tab protection updates the eligible count without deleting",
         );
         await chrome.storage.local.remove(
           "chat-manager:protected:" + adapter.name.toLowerCase() + ":unknown",
         );
-        change("search", "");
-        fireCheck($("all"), false);
-        change("search", "First");
-        $("list").querySelector("input").click();
-        $("delete").click();
-        $("stop").click();
+        await change("search", "");
+        await fireCheck($("all"), false);
+        await change("search", "First");
+        await click($("list").querySelector("input"));
+        await click($("delete"));
+        await click($("stop"));
         await wait(finished);
-        assert(
-          confirmations === 0 && menusOpened.length === 0,
+        await assert(
+          () => confirmations === 0 && menusOpened.length === 0,
           "Immediate Stop cancels before site menus open",
         );
-        assert(
-          findRow("first").querySelector("input").checked &&
+        await assert(
+          () =>
+            findRow("first").querySelector("input").checked &&
             !$("selection-control").hidden,
           "Stopping restores the normal list and preserves pending selection",
         );
@@ -656,14 +715,17 @@
             ["chat-manager:protected:" + adapter.name.toLowerCase() + ":first"]:
               true,
           });
-        $("delete").click();
+        await click($("delete"));
         await wait(finished);
-        assert(
-          deleted.length === 0 && $("status").textContent.includes("protected"),
+        await assert(
+          () =>
+            deleted.length === 0 &&
+            $("status").textContent.includes("protected"),
           "Protection added while native confirmation opens prevents final delete",
         );
-        assert(
-          findRow("first").querySelector(".chat-state").textContent ===
+        await assert(
+          () =>
+            findRow("first").querySelector(".chat-state").textContent ===
             "Protected",
           "Protection changes remain visible after restoring the list",
         );
@@ -675,24 +737,26 @@
         await chrome.storage.local.remove(
           "chat-manager:protected:" + adapter.name.toLowerCase() + ":first",
         );
-        $("list").querySelector("input").click();
+        await click($("list").querySelector("input"));
         menusOpened = [];
-        $("delete").click();
+        await click($("delete"));
         await wait(finished);
-        assert(
-          deleted.join() === "first" && menusOpened.join() === "first",
+        await assert(
+          () => deleted.join() === "first" && menusOpened.join() === "first",
           "Only selected chat deleted through its own menu",
         );
-        assert(
-          !findRow("first") &&
+        await assert(
+          () =>
+            !findRow("first") &&
             $("status").textContent === "1 deleted. Show → Deleted." &&
             $("status").title.includes("Show → Deleted"),
           "Verified deletion removes the deleted row and points to the Deleted view",
         );
-        change("filter", "deleted");
+        await change("filter", "deleted");
         const deletedRow = findRow("first");
-        assert(
-          deletedRow?.dataset.state === "deleted" &&
+        await assert(
+          () =>
+            deletedRow?.dataset.state === "deleted" &&
             deletedRow.querySelector(".chat-state").textContent === "Deleted" &&
             deletedRow.querySelector("input").hidden &&
             deletedRow.querySelector(".open-chat").hidden &&
@@ -701,138 +765,153 @@
             $("deleted-note").textContent.includes("only kept in this tab"),
           "Show → Deleted lists deleted chats without controls and explains where they are",
         );
-        $("clear-deleted").click();
-        assert(
-          !findRow("first") &&
+        await click($("clear-deleted"));
+        await assert(
+          () =>
+            !findRow("first") &&
             $("deleted-note").hidden &&
             $("list").textContent.includes("No deleted chats"),
           "Clear list empties the Deleted view",
         );
-        change("filter", "all");
-        assert(
-          $("delete-label").textContent === "Delete selected chats" &&
+        await change("filter", "all");
+        await assert(
+          () =>
+            $("delete-label").textContent === "Delete selected chats" &&
             $("count").textContent === "2",
           "Completion restores the normal delete action and updates the count",
         );
-        assert(
-          !$("search").disabled && !$("selection-control").hidden,
+        await assert(
+          () => !$("search").disabled && !$("selection-control").hidden,
           "Completion restores controls and Select all automatically",
         );
-        change("search", "");
-        $("confirm-delete").click();
-        $("all").click();
-        assert(
-          Number($("selection").textContent) >= 2,
+        await change("search", "");
+        await click($("confirm-delete"));
+        await click($("all"));
+        await assert(
+          () => Number($("selection").textContent) >= 2,
           "Two or more chats are selected before deleting without confirmation",
         );
-        $("delete").click();
-        assert(
-          !$("delete-dialog").open && !$("stop").disabled,
+        await click($("delete"));
+        await assert(
+          () => !$("delete-dialog").open && !$("stop").disabled,
           "With confirmation switched off, deleting 2 or more chats starts straight away",
         );
         await wait(() => deleted.length === 2);
-        $("stop").click();
+        await click($("stop"));
         await wait(finished);
-        assert(
-          deleted.length === 2 && $("count").textContent === "1",
+        await assert(
+          () => deleted.length === 2 && $("count").textContent === "1",
           "Stop prevents next chat deletion",
         );
-        $("confirm-delete").click();
-        assert(
-          $("list").querySelector("input:checked"),
+        await click($("confirm-delete"));
+        await assert(
+          () => $("list").querySelector("input:checked"),
           "Stopped queue entries remain selected for retry",
         );
         const otherMenu = document.createElement("div");
         otherMenu.setAttribute("role", "menu");
         otherMenu.textContent = "Unrelated menu";
         document.body.append(otherMenu);
-        deleteSelected();
+        await deleteSelected();
         await wait(finished);
-        assert(
-          deleted.length === 2 &&
+        await assert(
+          () =>
+            deleted.length === 2 &&
             $("status").textContent.includes("Close the open"),
           "Existing menu blocks deletion",
         );
-        assert(
-          $("list").querySelector("input:checked") && !$("search").disabled,
+        await assert(
+          () =>
+            $("list").querySelector("input:checked") && !$("search").disabled,
           "Failed deletion restores controls and keeps the chat selected",
         );
         otherMenu.remove();
         // A labelled button in a multi-chat navigation container must not be chosen.
-        assert(
-          !adapter.links().some((a) => a.textContent.includes("message")),
+        await assert(
+          () => !adapter.links().some((a) => a.textContent.includes("message")),
           "Message links remain excluded",
         );
-        assert(
-          !$("projects") && !$("projectConfirm"),
+        await assert(
+          () => !$("projects") && !$("projectConfirm"),
           "Nonworking project controls are omitted",
         );
         for (let i = 0; i < 104; i++)
           fixture("page-" + i, "Paged chat " + String(i).padStart(3, "0"));
-        $("launch").click();
-        $("launch").click();
-        change("sort", "sidebar");
-        fireCheck($("all"), false);
-        assert(
-          $("count").textContent === "105" &&
+        await click($("launch"));
+        await click($("launch"));
+        await change("sort", "sidebar");
+        await fireCheck($("all"), false);
+        await assert(
+          () =>
+            $("count").textContent === "105" &&
             $("list").querySelectorAll(".chat").length === 50,
           "Only 50 chats render even when 105 are discovered",
         );
-        assert(
-          $("page-info").textContent.includes("Page 1 of 3") &&
+        await assert(
+          () =>
+            $("page-info").textContent.includes("Page 1 of 3") &&
             $("previous-page").disabled,
           "First-page range and controls are correct",
         );
-        $("all").click();
-        assert(
-          $("selection").textContent === "50",
+        await click($("all"));
+        await assert(
+          () => $("selection").textContent === "50",
           "Select this page never selects the undisplayed rows",
         );
-        $("next-page").click();
-        assert(
-          $("list").querySelectorAll(".chat").length === 50 &&
+        await click($("next-page"));
+        await assert(
+          () =>
+            $("list").querySelectorAll(".chat").length === 50 &&
             $("page-info").textContent.includes("Page 2 of 3"),
           "Second page renders its own 50 chats",
         );
-        assert(!$("all").checked, "Page selection state is independent");
-        assert(
-          $("selection").textContent === "50" &&
+        await assert(
+          () => !$("all").checked,
+          "Page selection state is independent",
+        );
+        await assert(
+          () =>
+            $("selection").textContent === "50" &&
             $("status").textContent.includes("50 off-page"),
           "Status reports selections on other pages",
         );
-        $("next-page").click();
-        assert(
-          $("list").querySelectorAll(".chat").length === 5 &&
+        await click($("next-page"));
+        await assert(
+          () =>
+            $("list").querySelectorAll(".chat").length === 5 &&
             $("next-page").disabled,
           "Final partial page has only the remaining chats",
         );
-        change("filter", "selected");
-        $("all").click();
-        assert(
-          $("selection").textContent === "0",
+        await change("filter", "selected");
+        await click($("all"));
+        await assert(
+          () => $("selection").textContent === "0",
           "Selected filter can clear a complete page selection",
         );
-        change("filter", "all");
+        await change("filter", "all");
         const pageSizes = [...ui.querySelectorAll('input[name="page-size"]')];
-        assert(
-          pageSizes.map((input) => input.value).join() === "25,50,100" &&
+        await assert(
+          () =>
+            pageSizes.map((input) => input.value).join() === "25,50,100" &&
             $("page-size-50").checked &&
             $("page-size-50").closest("fieldset")?.querySelector("legend")
               ?.textContent === "Chats per page",
           "Settings offer 25, 50 or 100 chats per page, with 50 by default",
         );
-        $("next-page").click();
-        $("next-page").click();
-        $("page-size-25").click();
+        await click($("next-page"));
+        await click($("next-page"));
+        await click($("page-size-25"));
         await wait(() => storageFixture.data[settingsKey]?.pageSize === 25);
-        assert(
-          $("list").querySelectorAll(".chat").length === 5 &&
+        await assert(
+          () =>
+            $("list").querySelectorAll(".chat").length === 5 &&
             $("page-info").textContent === "Page 5 of 5",
           "Changing chats per page keeps the same chats in view",
         );
-        $("previous-page").click();
-        assert(
-          $("list").querySelectorAll(".chat").length === 25 &&
+        await click($("previous-page"));
+        await assert(
+          () =>
+            $("list").querySelectorAll(".chat").length === 25 &&
             $("previous-page").getAttribute("aria-label") ===
               "Previous 25 chats" &&
             $("next-page").getAttribute("aria-label") === "Next 25 chats" &&
@@ -841,17 +920,19 @@
             $("all").title.includes("up to 25"),
           "25 chats per page renders 25 rows and updates page labels",
         );
-        $("page-size-100").click();
-        assert(
-          $("list").querySelectorAll(".chat").length === 100 &&
+        await click($("page-size-100"));
+        await assert(
+          () =>
+            $("list").querySelectorAll(".chat").length === 100 &&
             $("page-info").textContent === "Page 1 of 2",
           "100 chats per page renders 100 rows",
         );
         await chrome.storage.local.set({
           [settingsKey]: { confirmDelete: true, pageSize: 37 },
         });
-        assert(
-          $("page-size-50").checked &&
+        await assert(
+          () =>
+            $("page-size-50").checked &&
             $("list").querySelectorAll(".chat").length === 50,
           "An invalid stored page size falls back to 50",
         );
@@ -866,99 +947,110 @@
           beforeScroll = $("list").scrollTop;
         const beforeStatus = $("status").textContent,
           beforeHeight = $("list").getBoundingClientRect().height;
-        savedLock.click();
+        await click(savedLock);
         await pause(40);
-        assert(
-          $("list").querySelector(".chat") === savedRow &&
+        await assert(
+          () =>
+            $("list").querySelector(".chat") === savedRow &&
             savedRow.nextElementSibling === savedSibling,
           "Protection saving reuses chat rows",
         );
-        assert(
-          ui.activeElement === savedLock,
+        await assert(
+          () => ui.activeElement === savedLock,
           "Protection saving preserves button focus",
         );
-        assert(
-          !$("search").disabled &&
+        await assert(
+          () =>
+            !$("search").disabled &&
             !$("scan").disabled &&
             !$("next-page").disabled,
           "Protection saving keeps the panel controls usable",
         );
-        assert(
-          savedLock.getAttribute("aria-busy") === "true" &&
+        await assert(
+          () =>
+            savedLock.getAttribute("aria-busy") === "true" &&
             savedLock.getAttribute("aria-disabled") === "true",
           "Pending protection is exposed on its shield button",
         );
-        assert(
-          savedRow.querySelector("input").disabled,
+        await assert(
+          () => savedRow.querySelector("input").disabled,
           "Pending protection cannot be selected",
         );
-        $("all").click();
-        assert(
-          !savedRow.querySelector("input").checked &&
+        await click($("all"));
+        await assert(
+          () =>
+            !savedRow.querySelector("input").checked &&
             $("selection").textContent === "49",
           "Select all excludes protection being saved",
         );
-        $("delete").click();
-        $("scan").click();
-        assert(
-          $("delete-label").textContent === "Delete selected chats" &&
+        await click($("delete"));
+        await click($("scan"));
+        await assert(
+          () =>
+            $("delete-label").textContent === "Delete selected chats" &&
             $("stop").disabled,
           "Deletion and scanning wait for protection saves",
         );
         await wait(() => $("list").getAttribute("aria-busy") === "false");
-        assert(
-          $("list").querySelector(".chat") === savedRow &&
+        await assert(
+          () =>
+            $("list").querySelector(".chat") === savedRow &&
             ui.activeElement === savedLock,
           "Saved protection retains row identity and focus",
         );
         const protectedBounds = savedTitle.getBoundingClientRect();
-        assert(
-          protectedBounds.x === beforeBounds.x &&
+        await assert(
+          () =>
+            protectedBounds.x === beforeBounds.x &&
             protectedBounds.width === beforeBounds.width,
           "Protected highlight does not shift or resize the title",
         );
-        assert(
-          $("list").scrollTop === beforeScroll &&
+        await assert(
+          () =>
+            $("list").scrollTop === beforeScroll &&
             $("list").getBoundingClientRect().height === beforeHeight,
           "Protection preserves list scroll and height",
         );
-        assert(
-          $("status").textContent.includes("Deletion is permanent") &&
+        await assert(
+          () =>
+            $("status").textContent.includes("Deletion is permanent") &&
             savedRow.classList.contains("protected"),
           "Saved protection preserves the selection warning without adding a status box",
         );
-        savedLock.click();
+        await click(savedLock);
         await wait(() => $("list").getAttribute("aria-busy") === "false");
-        assert(
-          savedRow === $("list").querySelector(".chat") &&
+        await assert(
+          () =>
+            savedRow === $("list").querySelector(".chat") &&
             !savedRow.classList.contains("protected") &&
             savedTitle.getBoundingClientRect().x === beforeBounds.x,
           "Unprotect preserves the same row and spacing",
         );
         storageFixture.writeDelayMs = 0;
-        fireCheck($("all"), false);
+        await fireCheck($("all"), false);
         const missingKey =
           "chat-manager:protected:" +
           adapter.name.toLowerCase() +
           ":not-discovered";
         await chrome.storage.local.set({ [missingKey]: true });
-        change("filter", "protected");
-        assert(
-          $("list").querySelectorAll(".chat").length === 1 &&
+        await change("filter", "protected");
+        await assert(
+          () =>
+            $("list").querySelectorAll(".chat").length === 1 &&
             $("list").textContent.includes("not-discovered"),
           "Saved but undiscovered protection is available through Show",
         );
-        assert(
-          $("count").textContent === "105",
+        await assert(
+          () => $("count").textContent === "105",
           "Saved IDs do not inflate the discovered count",
         );
-        $("list").querySelector(".lock").click();
+        await click($("list").querySelector(".lock"));
         await wait(() => $("list").getAttribute("aria-busy") === "false");
-        assert(
-          $("list").querySelectorAll(".chat").length === 0,
+        await assert(
+          () => $("list").querySelectorAll(".chat").length === 0,
           "Saved protection can be removed from the same list",
         );
-        change("filter", "all");
+        await change("filter", "all");
         const longLink = adapter
           .links()
           .find((link) => adapter.id(link) === "page-103");
@@ -967,45 +1059,48 @@
           ? longLink.querySelector(".conversation-title")
           : longLink
         ).textContent = longTitle;
-        change("sort", "sidebar");
-        change("search", "needle-only-in-full-title");
+        await change("sort", "sidebar");
+        await change("search", "needle-only-in-full-title");
         const longRow = $("list").querySelector(".chat"),
           longText = longRow.querySelector(".chat-title").textContent;
-        assert(
-          longText.endsWith("...") && Array.from(longText).length <= 80,
+        await assert(
+          () => longText.endsWith("...") && Array.from(longText).length <= 80,
           "Long display titles are limited to 80 characters including the ellipsis",
         );
-        assert(
-          longRow.querySelector(".chat-label").title === longTitle &&
+        await assert(
+          () =>
+            longRow.querySelector(".chat-label").title === longTitle &&
             longRow.querySelector("input").getAttribute("aria-label") ===
               "Select " + longTitle &&
             longRow.querySelector(".open-chat").getAttribute("aria-label") ===
               "Open " + longTitle,
           "The full title remains available on hover and to assistive technology",
         );
-        assert(
-          longRow.querySelector(".chat-id").textContent === "ID: page-103",
+        await assert(
+          () =>
+            longRow.querySelector(".chat-id").textContent === "ID: page-103",
           "Title truncation preserves the full chat ID",
         );
-        assert(
-          getComputedStyle(longRow.querySelector(".chat-title")).whiteSpace ===
-            "nowrap",
+        await assert(
+          () =>
+            getComputedStyle(longRow.querySelector(".chat-title"))
+              .whiteSpace === "nowrap",
           "Long titles do not create tall list rows",
         );
-        change("search", "");
+        await change("search", "");
         const firstTarget = $("list").querySelector(".chat").dataset.chatId;
         const protectedId =
           $("list").querySelectorAll(".chat")[1].dataset.chatId;
-        findRow(protectedId).querySelector(".lock").click();
+        await click(findRow(protectedId).querySelector(".lock"));
         await wait(() => $("list").getAttribute("aria-busy") === "false");
-        findRow(firstTarget).querySelector("input").click();
-        $("next-page").click();
+        await click(findRow(firstTarget).querySelector("input"));
+        await click($("next-page"));
         const secondTarget =
           $("list").querySelectorAll(".chat")[8].dataset.chatId;
-        findRow(secondTarget).querySelector("input").click();
-        change("search", "Paged chat 090");
-        assert(
-          $("selection").textContent === "2",
+        await click(findRow(secondTarget).querySelector("input"));
+        await change("search", "Paged chat 090");
+        await assert(
+          () => $("selection").textContent === "2",
           "Both hidden targets remain selected before starting the queue",
         );
         const followed = [],
@@ -1022,26 +1117,27 @@
               bounds.bottom <= viewport.bottom + 1,
             page: $("page-info").textContent,
           });
-          assert(
+          assertNow(
             active.dataset.state === "deleting",
             "The site confirmation belongs to the visibly active row",
           );
-          assert(
+          assertNow(
             $("list").querySelectorAll(".chat").length <= 50,
             "Deletion keeps the 50-row rendering cap",
           );
           if (active.dataset.chatId === firstTarget)
-            assert(
+            assertNow(
               findRow(protectedId).querySelector(".chat-state").textContent ===
                 "Protected · skipped",
               "Protected neighbours are visibly labelled skipped",
             );
         };
         const deletedBeforeDialog = deleted.length;
-        $("delete").click();
+        await click($("delete"));
         const deleteDialog = $("delete-dialog");
-        assert(
-          deleteDialog?.open &&
+        await assert(
+          () =>
+            deleteDialog?.open &&
             $("delete-title").textContent === "Delete 2 chats?" &&
             $("delete-confirm").textContent.trim() === "Delete 2" &&
             !$("delete-preview") &&
@@ -1052,77 +1148,86 @@
             deleted.length === deletedBeforeDialog,
           "Deleting 2 or more chats asks for confirmation first, in the text colour without a title list, with Cancel focused",
         );
-        $("delete-cancel").click();
-        assert(
-          !deleteDialog.open &&
+        await click($("delete-cancel"));
+        await assert(
+          () =>
+            !deleteDialog.open &&
             $("stop").disabled &&
             deleted.length === deletedBeforeDialog &&
             $("selection").textContent === "2",
           "Cancel closes the confirmation without deleting anything",
         );
-        $("delete").click();
-        $("delete-confirm").click();
-        assert(
-          !deleteDialog.open && !$("stop").disabled,
+        await click($("delete"));
+        await click($("delete-confirm"));
+        await assert(
+          () => !deleteDialog.open && !$("stop").disabled,
           "Confirming starts the deletion queue with Stop available",
         );
         await wait(finished);
         onChatDialog = null;
-        assert(
-          deleted.length === beforeBatch + 2 &&
+        await assert(
+          () =>
+            deleted.length === beforeBatch + 2 &&
             menusOpened.join() === [firstTarget, secondTarget].join(),
           "Only the two selected IDs are deleted; protected and unselected chats are untouched",
         );
-        assert(
-          followed.map((item) => item.id).join() ===
-            [firstTarget, secondTarget].join() &&
+        await assert(
+          () =>
+            followed.map((item) => item.id).join() ===
+              [firstTarget, secondTarget].join() &&
             followed.every((item) => item.visible),
           "The list scrolls each active row fully into view",
         );
-        assert(
-          followed[0].page.includes("Page 1 of 3") &&
+        await assert(
+          () =>
+            followed[0].page.includes("Page 1 of 3") &&
             followed[1].page.includes("Page 2 of 3"),
           "The list automatically follows the queue across pages",
         );
-        assert(
-          $("selection").textContent === "0" &&
+        await assert(
+          () =>
+            $("selection").textContent === "0" &&
             $("selection-metric-label").textContent === "Selected" &&
             $("status").textContent === "2 deleted. Show → Deleted.",
           "Completion restores the selection count and reports success",
         );
-        assert(
-          $("search").value === "Paged chat 090" &&
+        await assert(
+          () =>
+            $("search").value === "Paged chat 090" &&
             $("list").querySelectorAll(".chat").length === 1 &&
             !$("search").disabled,
           "Completion restores the original search and normal controls automatically",
         );
-        change("search", "");
-        assert(
-          !findRow(firstTarget) &&
+        await change("search", "");
+        await assert(
+          () =>
+            !findRow(firstTarget) &&
             !findRow(secondTarget) &&
             findRow(protectedId).dataset.state === "protected",
           "Deleted rows are removed and protected neighbours remain",
         );
         const sidebarFixture = document.getElementById("fixture");
-        change("filter", "all");
-        change("search", "");
+        await change("filter", "all");
+        await change("search", "");
         const sidebarCheck = [...$("list").querySelectorAll(".chat")]
           .find((row) => !row.classList.contains("protected"))
           .querySelector("input");
-        sidebarCheck.click();
+        await click(sidebarCheck);
         const selectedWithSidebar = $("selection").textContent;
         sidebarFixture.hidden = true;
-        $("delete").click();
-        assert(
-          $("status").textContent === "Open sidebar to delete." &&
+        await click($("delete"));
+        await assert(
+          () =>
+            $("status").textContent === "Open sidebar to delete." &&
             $("status").title.includes("Expand") &&
             $("stop").disabled &&
             $("selection").textContent === selectedWithSidebar,
           "Deleting with the sidebar closed does not start and explains why",
         );
         const deleteTip = $("delete-tip");
-        assert(
-          $("delete").classList.contains("shake") &&
+        await assert(
+          () =>
+            $("delete").classList.contains("shake") &&
             deleteTip &&
             !deleteTip.hidden &&
             deleteTip.getAttribute("aria-hidden") === "true" &&
@@ -1134,15 +1239,18 @@
           new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
         );
         await wait(() => deleteTip.hidden);
-        assert(deleteTip.hidden, "Escape closes the Delete tooltip");
+        await assert(
+          () => deleteTip.hidden,
+          "Escape closes the Delete tooltip",
+        );
         window.dispatchEvent(new Event("focus"));
         await pause(400);
-        assert(
-          $("status").textContent === "Open sidebar to delete.",
+        await assert(
+          () => $("status").textContent === "Open sidebar to delete.",
           "A sidebar check after clicking Delete keeps the Delete explanation",
         );
         sidebarFixture.hidden = false;
-        $("delete").click();
+        await click($("delete"));
         sidebarFixture.hidden = true;
         await wait(
           () =>
@@ -1151,19 +1259,20 @@
               $("status").textContent,
             ),
         );
-        assert(
-          $("status").textContent === "Sidebar closed. Deletion stopped." &&
+        await assert(
+          () =>
+            $("status").textContent === "Sidebar closed. Deletion stopped." &&
             $("status").title.includes("Expand"),
           "Closing the sidebar during deletion explains why it stopped",
         );
         sidebarFixture.hidden = false;
-        sidebarCheck.click();
-        change("filter", "all");
-        findRow(protectedId).querySelector(".lock").click();
+        await click(sidebarCheck);
+        await change("filter", "all");
+        await click(findRow(protectedId).querySelector(".lock"));
         await wait(() => $("list").getAttribute("aria-busy") === "false");
         const protectedBeforeStart =
           $("list").querySelector(".chat").dataset.chatId;
-        findRow(protectedBeforeStart).querySelector("input").click();
+        await click(findRow(protectedBeforeStart).querySelector("input"));
         const beforeProtectedRun = deleted.length,
           beforeProtectedMenus = menusOpened.length;
         const protectedKey =
@@ -1172,22 +1281,24 @@
           ":" +
           protectedBeforeStart;
         storageFixture.data[protectedKey] = true;
-        deleteSelected();
+        await deleteSelected();
         await wait(finished);
-        assert(
-          deleted.length === beforeProtectedRun &&
+        await assert(
+          () =>
+            deleted.length === beforeProtectedRun &&
             menusOpened.length === beforeProtectedMenus,
           "Protection reloaded at queue start skips the chat before any site menu opens",
         );
-        assert(
-          findRow(protectedBeforeStart).dataset.state === "protected" &&
+        await assert(
+          () =>
+            findRow(protectedBeforeStart).dataset.state === "protected" &&
             $("protected-count").textContent === "1" &&
             findRow(protectedBeforeStart).querySelector(".chat-state")
               .textContent === "Protected",
           "A freshly protected target stays protected in the restored list",
         );
         await chrome.storage.local.remove(protectedKey);
-        $("list").querySelector("input").click();
+        await click($("list").querySelector("input"));
         const testStore = ChatProtection.create("storage-test", () => {});
         await testStore.refresh();
         storageFixture.failWrites = true;
@@ -1197,8 +1308,8 @@
         } catch {
           failedWrite = true;
         }
-        assert(
-          failedWrite && !testStore.ready,
+        await assert(
+          () => failedWrite && !testStore.ready,
           "Failed protection writes fail closed",
         );
         storageFixture.failWrites = false;
@@ -1209,42 +1320,43 @@
         } catch {
           failedRead = true;
         }
-        assert(
-          failedRead && !testStore.ready,
+        await assert(
+          () => failedRead && !testStore.ready,
           "Failed protection reads fail closed",
         );
         storageFixture.failReads = false;
         const deletedBeforeFailure = deleted.length;
         storageFixture.failReads = true;
-        $("delete").click();
+        await click($("delete"));
         await wait(finished);
-        $("delete").click();
-        assert(
-          $("delete").disabled && deleted.length === deletedBeforeFailure,
+        await click($("delete"));
+        await assert(
+          () => $("delete").disabled && deleted.length === deletedBeforeFailure,
           "Manager refuses deletion when persisted protection cannot be read",
         );
         storageFixture.failReads = false;
         await toolbarHandler({ id: 1, url: "https://chatgpt.com/c/chat" });
-        assert(
-          toolbarCalls.at(-1).join() === "message,1,toggle-manager",
+        await assert(
+          () => toolbarCalls.at(-1).join() === "message,1,toggle-manager",
           "Toolbar recognises ChatGPT",
         );
         await toolbarHandler({
           id: 2,
           url: "https://gemini.google.com/app/chat",
         });
-        assert(
-          toolbarCalls.at(-1).join() === "message,2,toggle-manager",
+        await assert(
+          () => toolbarCalls.at(-1).join() === "message,2,toggle-manager",
           "Toolbar recognises Gemini",
         );
         await toolbarHandler({ id: 3, url: "https://chat.openai.com/c/chat" });
-        assert(
-          toolbarCalls.at(-1).join() === "message,3,toggle-manager",
+        await assert(
+          () => toolbarCalls.at(-1).join() === "message,3,toggle-manager",
           "Toolbar recognises legacy ChatGPT",
         );
         await toolbarHandler({ id: 4, url: "https://example.com/" });
-        assert(
-          toolbarCalls.at(-1).join() ===
+        await assert(
+          () =>
+            toolbarCalls.at(-1).join() ===
             "create,chrome-extension://fixture/start.html",
           "Toolbar offers a provider choice on other sites",
         );
@@ -1252,13 +1364,13 @@
           id: 5,
           url: "https://chatgpt.com.evil.example/c/chat",
         });
-        assert(
-          toolbarCalls.at(-1)[0] === "create",
+        await assert(
+          () => toolbarCalls.at(-1)[0] === "create",
           "Toolbar rejects lookalike hosts",
         );
         await toolbarHandler({ id: 404, url: "https://chatgpt.com/" });
-        assert(
-          toolbarCalls.at(-1).join() === "reload,404",
+        await assert(
+          () => toolbarCalls.at(-1).join() === "reload,404",
           "Existing tabs without content script are refreshed",
         );
         document.getElementById("result").textContent =

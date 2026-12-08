@@ -59,25 +59,26 @@
     ChatSites.forLocation = () => getSite(new URL("https://chatgpt.com/"));
   </script>
   <script src="../extension/protection.js"></script>
+  <script src="user-actions.js"></script>
   <script src="../extension/ui.js"></script>
   <script src="../extension/theme.js"></script>
   <script src="../extension/content.js"></script>
   <script>
-    setTimeout(() => {
+    setTimeout(async () => {
       const root = document.getElementById("chatsweeper-root").shadowRoot;
       const style = document.createElement("style");
       style.textContent =
         "#panel{left:50%;right:auto;transform:translateX(-50%);top:20px;bottom:20px}#launch{display:none}";
       root.append(style);
-      root.getElementById("launch").click();
-      root.querySelector(".chat input:not(:disabled)").click();
+      await click(root.getElementById("launch"));
+      await click(root.querySelector(".chat input:not(:disabled)"));
       const focusId = new URLSearchParams(location.search).get("focus");
       if (focusId) root.getElementById(focusId)?.focus({ preventScroll: true });
       if (new URLSearchParams(location.search).has("completed"))
         root.getElementById("status").textContent =
           "7 chats deleted. Finished.";
       if (new URLSearchParams(location.search).has("about"))
-        root.getElementById("about").click();
+        await click(root.getElementById("about"));
     }, 100);
   </script>
 </body>
