@@ -4,9 +4,9 @@ Copyright © 2026 Mikaela Marie Punzalan. ChatSweeper's original code is license
 
 | Material | Attribution | License |
 | --- | --- | --- |
-| [shadcn/ui](https://github.com/shadcn-ui/ui) Button, Card, Badge and Input source | Copyright (c) 2023 shadcn | MIT — [full text](licenses/shadcn-ui-MIT.txt) |
+| [shadcn/ui](https://github.com/shadcn-ui/ui) Button, Card and Input source | Copyright (c) 2023 shadcn | MIT — [full text](licenses/shadcn-ui-MIT.txt) |
 | [Lucide](https://lucide.dev) interface icons | Lucide contributors; derived Feather artwork where noted upstream | ISC and upstream notices — [full text](licenses/lucide-ISC.txt) |
-| React, Radix Slot, Tailwind CSS, class-variance-authority, clsx, tailwind-merge and esbuild | Respective authors/contributors | MIT — [bundled dependency notices](licenses/dependencies.txt) |
+| React, Tailwind CSS, class-variance-authority, clsx, tailwind-merge and esbuild | Respective authors/contributors | MIT — [bundled dependency notices](licenses/dependencies.txt) |
 | resvg-js and platform SVG rasterisation tooling (build only) | Yisibl and resvg contributors | See [dependency notices](licenses/dependencies.txt) and the pinned package's license |
 | Storybook, Vite and the Tailwind CSS Vite plugin (development only; not included in the extension) | Respective authors/contributors | MIT — [dependency notices](licenses/dependencies.txt) |
 

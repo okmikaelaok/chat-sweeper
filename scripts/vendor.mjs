@@ -13,7 +13,7 @@ for (const [file, url] of Object.entries(resources)) {
   if (!response.ok) throw new Error(`${url}: ${response.status}`);
   await writeFile(file, await response.text());
 }
-for (const component of ["button", "card", "badge", "input"]) {
+for (const component of ["button", "card", "input"]) {
   const response = await fetch(
     `https://ui.shadcn.com/r/styles/new-york/${component}.json`,
   );

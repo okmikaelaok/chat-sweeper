@@ -254,10 +254,6 @@ dialog::backdrop {
   box-shadow: none;
 }
 
-.site-card-content {
-  padding: 24px;
-}
-
 .site-card-icon {
   display: grid;
   place-items: center;
@@ -266,24 +262,6 @@ dialog::backdrop {
   width: 38px;
   height: 38px;
   border-radius: 11px;
-}
-
-.site-card-content h2 {
-  font-size: 19px;
-  font-weight: 650;
-  letter-spacing: -0.4px;
-  margin-top: 16px;
-}
-
-.site-card-content p {
-  color: var(--muted-foreground);
-  font-size: 12px;
-  margin: 7px 0 20px;
-}
-
-.site-card-content a {
-  font-size: 12px;
-  width: 100%;
 }
 
 .feature-strip {
@@ -304,22 +282,6 @@ dialog::backdrop {
 .feature-strip svg {
   width: 13px;
   height: 13px;
-}
-
-.welcome-footer {
-  display: flex;
-  gap: 18px;
-  justify-content: center;
-  align-items: center;
-  border-top: 1px solid var(--border);
-  padding-top: 24px;
-  color: var(--muted-foreground);
-  font-size: 10px;
-}
-
-.welcome-footer svg {
-  width: 10px;
-  height: 10px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1665,10 +1627,6 @@ dialog a {
   .feature-strip {
     flex-wrap: wrap;
     gap: 14px;
-  }
-
-  .welcome-footer {
-    flex-wrap: wrap;
   }
 
   #panel {
