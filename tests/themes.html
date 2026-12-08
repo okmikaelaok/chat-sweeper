@@ -118,7 +118,7 @@
         const host = document.createElement("div");
         document.body.append(host);
         const root = host.attachShadow({ mode: "open" });
-        root.innerHTML = `<style>${ChatSweeperUI.styles}</style>${ChatSweeperUI.shells.ChatGPT}`;
+        ChatSweeperUI.mount(root, "ChatGPT");
         const darkSelect = root.getElementById("theme");
         ChatSweeperTheme.mount(host, darkSelect);
         await tick();

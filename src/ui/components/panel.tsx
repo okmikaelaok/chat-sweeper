@@ -1,34 +1,28 @@
-import React from "react";
-import { renderToStaticMarkup } from "react-dom/server";
-import { readFileSync } from "node:fs";
 import {
-  Search,
-  X,
-  ShieldCheck,
-  ShieldOff,
-  Trash2,
-  RefreshCw,
-  Square,
-  Monitor,
-  Sun,
-  Moon,
-  ExternalLink,
-  Eye,
-  MessageSquare,
+  ArrowDownAZ,
+  ArrowDownZA,
   ChevronLeft,
   ChevronRight,
   Info,
   Layers,
   ListChecks,
-  ArrowDownAZ,
-  ArrowDownZA,
-  SquareCheck,
+  RefreshCw,
+  Search,
   Settings,
+  ShieldCheck,
+  ShieldOff,
+  Square,
+  SquareCheck,
+  Trash2,
+  X,
 } from "lucide-react";
-import { Button } from "../src/ui/components/ui/button";
-import { Card } from "../src/ui/components/ui/card";
-import { Input } from "../src/ui/components/ui/input";
-import { Select } from "../src/ui/components/ui/select";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
+import { AboutDialog } from "@/components/about-dialog";
+import { BrandIcon } from "@/components/brand-icon";
+import { ThemeControl } from "@/components/theme-control";
 
 const filterOptions = [
   { value: "all", label: "All chats", icon: Layers },
@@ -37,33 +31,13 @@ const filterOptions = [
   { value: "unprotected", label: "Unprotected", icon: ShieldOff },
   { value: "deleted", label: "Deleted", icon: Trash2 },
 ];
+
 const sortOptions = [
   { value: "sidebar", label: "Discovery order", icon: ListChecks },
   { value: "az", label: "Title A–Z", icon: ArrowDownAZ },
   { value: "za", label: "Title Z–A", icon: ArrowDownZA },
 ];
-export const Theme = () => (
-  <label className="theme-control">
-    <Monitor />
-    <span className="sr-only">Colour theme</span>
-    <Select
-      id="theme"
-      aria-label="Colour theme"
-      defaultValue="system"
-      options={[
-        { value: "system", label: "System", icon: Monitor },
-        { value: "light", label: "Light", icon: Sun },
-        { value: "dark", label: "Dark", icon: Moon },
-      ]}
-    />
-  </label>
-);
-const brandIcon =
-  "data:image/png;base64," +
-  readFileSync("extension/assets/icon-128.png").toString("base64");
-export const BrandIcon = () => (
-  <img src={brandIcon} alt="" className="brand-icon" width="32" height="32" />
-);
+
 function DeleteDialog({ site }: { site: string }) {
   return (
     <dialog
@@ -87,6 +61,7 @@ function DeleteDialog({ site }: { site: string }) {
     </dialog>
   );
 }
+
 function SettingsDialog({ site }: { site: string }) {
   return (
     <dialog id="settings-dialog" aria-labelledby="settings-title">
@@ -150,72 +125,8 @@ function SettingsDialog({ site }: { site: string }) {
     </dialog>
   );
 }
-export function AboutDialog() {
-  return (
-    <dialog id="about-dialog" aria-labelledby="about-title">
-      <div className="about-heading">
-        <div className="brand-mark">
-          <BrandIcon />
-        </div>
-        <h2 id="about-title">About ChatSweeper</h2>
-        <Button
-          id="about-close"
-          variant="outline"
-          size="icon"
-          aria-label="Close About"
-        >
-          <X />
-        </Button>
-      </div>
-      <p className="about-tagline">Select. Manage. Keep or Sweep.</p>
-      <p>
-        Created by <strong>Mikaela Marie Punzalan</strong>
-        <br />© 2026 Mikaela Marie Punzalan
-      </p>
-      <p>
-        Free and open source under the{" "}
-        <a
-          href="https://www.gnu.org/licenses/gpl-3.0.html"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          GNU General Public License v3 (GPLv3)
-        </a>
-        .
-      </p>
-      <a
-        className="about-source"
-        href="https://github.com/okmikaelaok/chat-sweeper"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        View source on GitHub
-        <ExternalLink />
-      </a>
-      <div className="about-explanation">
-        <h3>Keep chats with Protect</h3>
-        <p>
-          <strong>Protect</strong> saves your choice locally across reloads and
-          prevents ChatSweeper from deleting the chat. Find protected chats with
-          Show → Protected.
-        </p>
-        <p>
-          Protecting a selected chat deselects it. Protection applies only to
-          ChatSweeper; it does not prevent manual deletion on Gemini or ChatGPT.
-        </p>
-      </div>
-      <div className="about-explanation">
-        <h3>Find deleted chats</h3>
-        <p>
-          After deleting, choose <strong>Show → Deleted</strong> to see the
-          chats ChatSweeper deleted in this tab. The list is kept until you
-          reload the page; <strong>Clear list</strong> empties it sooner.
-        </p>
-      </div>
-    </dialog>
-  );
-}
-function Shell({ site }: { site: string }) {
+
+export function Panel({ site }: { site: string }) {
   return (
     <>
       <Button id="launch" className="launcher">
@@ -251,7 +162,7 @@ function Shell({ site }: { site: string }) {
               {site}
             </div>
             <div className="header-tools">
-              <Theme />
+              <ThemeControl />
               <Button
                 id="settings"
                 variant="outline"
@@ -400,15 +311,3 @@ function Shell({ site }: { site: string }) {
     </>
   );
 }
-export const shells = Object.fromEntries(
-  ["Gemini", "ChatGPT"].map((site) => [
-    site,
-    renderToStaticMarkup(<Shell site={site} />),
-  ]),
-);
-export const icons = Object.fromEntries(
-  Object.entries({ shield: ShieldCheck, eye: Eye }).map(([name, Icon]) => [
-    name,
-    renderToStaticMarkup(<Icon aria-hidden="true" />),
-  ]),
-);

@@ -7,7 +7,7 @@
   document.documentElement.append(host);
   const root = host.attachShadow({ mode: "open" });
   const ui = ChatSweeperUI;
-  root.innerHTML = `<style>${ui.styles}</style>${ui.shells[site.name]}`;
+  ui.mount(root, site.name);
   const $ = (id) => root.getElementById(id);
   const scrollbarObserver = new ResizeObserver((entries) => {
     for (const { target } of entries) {

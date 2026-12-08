@@ -126,15 +126,15 @@ const fallbackHtml = await readFile("extension/start.html", "utf8");
 const fallbackStyles = await readFile("extension/assets/start.css", "utf8");
 const panelStyles = await readFile("extension/assets/styles.css", "utf8");
 const uiSource = await readFile("extension/ui.js", "utf8");
-const panelUI = JSON.parse(
-  uiSource.slice("globalThis.ChatSweeperUI = ".length).trim().replace(/;$/, ""),
-);
 if (
   !fallbackHtml.includes('href="assets/start.css"') ||
   fallbackHtml.includes('href="assets/styles.css"')
 )
   throw new Error("Fallback must load its own stylesheet");
-if (panelUI.styles !== panelStyles)
+if (
+  !uiSource.includes("--list-message-foreground") ||
+  /\.welcome-hero\b|\.carousel-slide\b/.test(uiSource)
+)
   throw new Error("Panel must embed only its own stylesheet");
 if (
   /\.welcome-hero\b|\.carousel-slide\b/.test(panelStyles) ||

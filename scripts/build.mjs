@@ -46,26 +46,6 @@ for (const size of [16, 32, 48, 128])
     `extension/assets/icon-${size}.png`,
     new Resvg(svg, { fitTo: { mode: "width", value: size } }).render().asPng(),
   );
-await build({
-  entryPoints: ["scripts/render.tsx"],
-  outfile: ".tools/render.mjs",
-  bundle: true,
-  platform: "node",
-  format: "esm",
-  packages: "external",
-  jsx: "automatic",
-});
-const { shells, icons } = await import("../.tools/render.mjs?" + Date.now());
-await build({
-  entryPoints: ["scripts/start.tsx"],
-  outfile: ".tools/start.mjs",
-  bundle: true,
-  platform: "node",
-  format: "esm",
-  packages: "external",
-  jsx: "automatic",
-});
-const { startMarkup } = await import("../.tools/start.mjs?" + Date.now());
 const cli = path.resolve("node_modules/@tailwindcss/cli/dist/index.mjs");
 const css = spawnSync(
   process.execPath,
@@ -93,13 +73,29 @@ const startCss = spawnSync(
   { stdio: "inherit" },
 );
 if (startCss.status !== 0) process.exit(startCss.status || 1);
-const styles = await readFile("extension/assets/styles.css", "utf8");
-await writeFile(
-  "extension/ui.js",
-  "globalThis.ChatSweeperUI = " +
-    JSON.stringify({ shells, styles, icons }) +
-    ";\n",
-);
+await build({
+  entryPoints: ["src/ui/main.tsx"],
+  outfile: "extension/ui.js",
+  bundle: true,
+  platform: "browser",
+  format: "iife",
+  target: "chrome120",
+  minify: true,
+  jsx: "automatic",
+  define: { "process.env.NODE_ENV": '"production"' },
+  loader: { ".css": "text", ".png": "dataurl" },
+});
+await build({
+  entryPoints: ["scripts/start.tsx"],
+  outfile: ".tools/start.mjs",
+  bundle: true,
+  platform: "node",
+  format: "esm",
+  packages: "external",
+  jsx: "automatic",
+  loader: { ".png": "dataurl" },
+});
+const { startMarkup } = await import("../.tools/start.mjs?" + Date.now());
 await rm("extension/dates.js", { force: true });
 for (const file of [
   "background.js",

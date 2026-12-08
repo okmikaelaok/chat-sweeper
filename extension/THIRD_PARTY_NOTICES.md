@@ -9,6 +9,6 @@ Copyright © 2026 Mikaela Marie Punzalan. ChatSweeper's original code is license
 | React, Radix Slot, Tailwind CSS, class-variance-authority, clsx, tailwind-merge and esbuild | Respective authors/contributors | MIT — [bundled dependency notices](licenses/dependencies.txt) |
 | resvg-js and platform SVG rasterisation tooling (build only) | Yisibl and resvg contributors | See [dependency notices](licenses/dependencies.txt) and the pinned package's license |
 
-shadcn/ui components are retained as editable TypeScript source in `src/ui/components/ui/`. They are rendered at build time, with Tailwind CSS compiled locally. The extension does not ship a React runtime or download remote scripts, icons, fonts or styles. Lucide SVGs and generated CSS/markup are included in the extension bundle.
+shadcn/ui components are retained as editable TypeScript source in `src/ui/components/ui/`. The panel is rendered in the browser by React, bundled into the extension with Tailwind CSS compiled locally. The extension does not download remote scripts, icons, fonts or styles. React, Lucide SVGs and the generated CSS are included in the extension bundle.
 
 Gemini, ChatGPT, Google Chrome and other product names belong to their respective owners. ChatSweeper is an independent project, not affiliated with or endorsed by Google or OpenAI.

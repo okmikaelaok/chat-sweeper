@@ -16,7 +16,9 @@ import {
   Download,
 } from "lucide-react";
 import { Button } from "../src/ui/components/ui/button";
-import { AboutDialog, BrandIcon, Theme } from "./render";
+import { AboutDialog } from "../src/ui/components/about-dialog";
+import { BrandIcon } from "../src/ui/components/brand-icon";
+import { ThemeControl } from "../src/ui/components/theme-control";
 
 const { version } = JSON.parse(readFileSync("package.json", "utf8")) as {
   version: string;
@@ -155,7 +157,7 @@ function Start() {
           <li>Chats remain in ChatGPT and Gemini</li>
         </ul>
         <div className="welcome-tools">
-          <Theme />
+          <ThemeControl />
           <Button id="about" variant="outline">
             <Info />
             About
