@@ -73,9 +73,7 @@ const startCss = spawnSync(
   { stdio: "inherit" },
 );
 if (startCss.status !== 0) process.exit(startCss.status || 1);
-await build({
-  entryPoints: ["src/ui/main.tsx"],
-  outfile: "extension/ui.js",
+const browserBundle = {
   bundle: true,
   platform: "browser",
   format: "iife",
@@ -84,6 +82,16 @@ await build({
   jsx: "automatic",
   define: { "process.env.NODE_ENV": '"production"' },
   loader: { ".css": "text", ".png": "dataurl" },
+};
+await build({
+  ...browserBundle,
+  entryPoints: ["src/ui/main.tsx"],
+  outfile: "extension/ui.js",
+});
+await build({
+  ...browserBundle,
+  entryPoints: ["src/ui/previews/preview.tsx"],
+  outfile: ".tools/preview.js",
 });
 await build({
   entryPoints: ["scripts/start.tsx"],

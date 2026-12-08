@@ -134,7 +134,7 @@ function sameFields<T extends object>(a: T, b: T) {
   return (Object.keys(a) as (keyof T)[]).every((key) => a[key] === b[key]);
 }
 
-export function createPanelStore() {
+export function createPanelStore(initialState: Partial<PanelState> = {}) {
   let state: PanelState = {
     panelOpen: false,
     dialog: null,
@@ -158,6 +158,7 @@ export function createPanelStore() {
     selectAll: { checked: false, indeterminate: false, disabled: false },
     scan: { disabled: false, busy: false },
     deletedNote: false,
+    ...initialState,
   };
   const listeners = new Set<() => void>();
   const actions: PanelActions = {
