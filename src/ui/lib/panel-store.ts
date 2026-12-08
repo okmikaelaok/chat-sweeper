@@ -1,3 +1,5 @@
+import { useSyncExternalStore } from "react";
+
 export type StatusSource = string | null;
 
 export type Status = {
@@ -13,9 +15,27 @@ export type Counts = {
   deletion: { done: number; total: number } | null;
 };
 
+export type DeleteControls = {
+  disabled: boolean;
+  busy: boolean;
+  deleting: boolean;
+};
+
 export type PanelState = {
   status: Status;
   counts: Counts;
+  deleteControls: DeleteControls;
+  running: boolean;
+  confirmCount: number | null;
+  deleteNudge: number;
+};
+
+export type PanelActions = {
+  delete: () => void;
+  confirmDelete: () => void;
+  cancelDelete: () => void;
+  stop: () => void;
+  canShowDeleteTip: () => boolean;
 };
 
 export type PanelStore = ReturnType<typeof createPanelStore>;
@@ -30,12 +50,33 @@ function sameCounts(a: Counts, b: Counts) {
   );
 }
 
+function sameDeleteControls(a: DeleteControls, b: DeleteControls) {
+  return (
+    a.disabled === b.disabled && a.busy === b.busy && a.deleting === b.deleting
+  );
+}
+
 export function createPanelStore() {
   let state: PanelState = {
     status: { message: "", source: "protection", detail: null },
     counts: { discovered: 0, protected: 0, selected: 0, deletion: null },
+    deleteControls: {
+      disabled: true,
+      busy: true,
+      deleting: false,
+    },
+    running: false,
+    confirmCount: null,
+    deleteNudge: 0,
   };
   const listeners = new Set<() => void>();
+  const actions: PanelActions = {
+    delete: () => {},
+    confirmDelete: () => {},
+    cancelDelete: () => {},
+    stop: () => {},
+    canShowDeleteTip: () => false,
+  };
 
   function replace(next: PanelState) {
     state = next;
@@ -43,12 +84,16 @@ export function createPanelStore() {
   }
 
   return {
+    actions,
     get: () => state,
     subscribe(listener: () => void) {
       listeners.add(listener);
       return () => {
         listeners.delete(listener);
       };
+    },
+    setActions(handlers: Partial<PanelActions>) {
+      Object.assign(actions, handlers);
     },
     setStatus(
       message: string,
@@ -66,5 +111,25 @@ export function createPanelStore() {
     setCounts(counts: Counts) {
       if (!sameCounts(state.counts, counts)) replace({ ...state, counts });
     },
+    setDeleteControls(deleteControls: DeleteControls) {
+      if (!sameDeleteControls(state.deleteControls, deleteControls))
+        replace({ ...state, deleteControls });
+    },
+    setRunning(running: boolean) {
+      if (state.running !== running) replace({ ...state, running });
+    },
+    setConfirmCount(confirmCount: number) {
+      replace({ ...state, confirmCount });
+    },
+    nudgeDelete() {
+      replace({ ...state, deleteNudge: state.deleteNudge + 1 });
+    },
   };
+}
+
+export function usePanelState<T>(
+  store: PanelStore,
+  select: (state: PanelState) => T,
+) {
+  return useSyncExternalStore(store.subscribe, () => select(store.get()));
 }

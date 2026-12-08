@@ -243,11 +243,12 @@
         ? { done: deletionRun.done, total: deletionRun.total }
         : null,
     });
-    $("delete").disabled = locked || !protection.ready || !eligible.length;
-    setText(
-      "delete-label",
-      deletionRun ? "Deleting chats…" : "Delete selected chats",
-    );
+    const deleteDisabled = locked || !protection.ready || !eligible.length;
+    panel.setDeleteControls({
+      disabled: deleteDisabled,
+      busy: deleteDisabled || savingProtection.size > 0,
+      deleting: !!deletionRun,
+    });
     if (panel.get().status.source === "selection") {
       status(
         eligible.length
@@ -260,11 +261,10 @@
     }
     for (const id of ["search", "filter", "sort", "all", "scan"])
       $(id).disabled = locked;
-    for (const id of ["delete", "scan"])
-      $(id).setAttribute(
-        "aria-disabled",
-        String($(id).disabled || savingProtection.size > 0),
-      );
+    $("scan").setAttribute(
+      "aria-disabled",
+      String($("scan").disabled || savingProtection.size > 0),
+    );
     $("all").disabled = locked || !protection.ready || !selectable.length;
     if (panel.get().status.source === "protection") {
       status(
@@ -274,7 +274,7 @@
         "protection",
       );
     }
-    $("stop").disabled = !busy;
+    panel.setRunning(busy);
     renderChatRows(visibleRows, locked);
   }
   function shake(element) {
@@ -598,12 +598,6 @@
   };
   $("settings-close").onclick = () => $("settings-dialog").close();
   $("settings-dialog").addEventListener("close", render);
-  attachTip(
-    $("delete"),
-    $("delete-tip"),
-    $("delete").parentElement,
-    () => !deletionRun && !links().some(visible),
-  );
   $("clear-deleted").onclick = () => {
     deletedChats.clear();
     currentPage = 0;
@@ -618,16 +612,10 @@
     $("panel"),
   );
   function showDeleteConfirm(targets) {
-    const count = targets.size;
-    setText("delete-title", `Delete ${count} chats?`);
-    setText("delete-confirm", `Delete ${count}`);
+    panel.setConfirmCount(targets.size);
     openDeleteConfirm();
     render();
   }
-  $("stop").onclick = () => {
-    stopped = true;
-    status("Stopping…");
-  };
   function scroller() {
     for (const link of links())
       for (
@@ -896,8 +884,7 @@
     }
     if (!links().some(visible)) {
       sidebarShown = false;
-      shake($("delete"));
-      $("delete-tip").hidden = false;
+      panel.nudgeDelete();
       status(
         "Sidebar closed; ChatSweeper deletes chats through " +
           site.name +
@@ -972,12 +959,19 @@
       resumeSidebarRefresh();
     }
   };
-  $("delete").onclick = () => deleteChats();
-  $("delete-confirm").onclick = () => {
-    $("delete-dialog").close();
-    deleteChats(true);
-  };
-  $("delete-cancel").onclick = () => $("delete-dialog").close();
+  panel.setActions({
+    delete: () => deleteChats(),
+    confirmDelete: () => {
+      $("delete-dialog").close();
+      deleteChats(true);
+    },
+    cancelDelete: () => $("delete-dialog").close(),
+    stop: () => {
+      stopped = true;
+      status("Stopping…");
+    },
+    canShowDeleteTip: () => !deletionRun && !links().some(visible),
+  });
   function scheduleSidebarRefresh() {
     needsSidebarRefresh = true;
     if (scheduled !== null) return;

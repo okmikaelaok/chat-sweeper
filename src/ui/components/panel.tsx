@@ -11,7 +11,6 @@ import {
   Settings,
   ShieldCheck,
   ShieldOff,
-  Square,
   SquareCheck,
   Trash2,
   X,
@@ -21,6 +20,11 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { AboutDialog } from "@/components/about-dialog";
 import { BrandIcon } from "@/components/brand-icon";
+import {
+  DeleteDialog,
+  DeleteFooter,
+  StopButton,
+} from "@/components/deletion-controls";
 import { SettingsDialog } from "@/components/settings-dialog";
 import { StatusPanel } from "@/components/status-panel";
 import { ThemeControl } from "@/components/theme-control";
@@ -40,30 +44,6 @@ const sortOptions = [
   { value: "az", label: "Title A–Z", icon: ArrowDownAZ },
   { value: "za", label: "Title Z–A", icon: ArrowDownZA },
 ];
-
-function DeleteDialog({ site }: { site: string }) {
-  return (
-    <dialog
-      id="delete-dialog"
-      className="confirm-dialog"
-      aria-labelledby="delete-title"
-      aria-describedby="delete-description"
-    >
-      <h2 id="delete-title">Delete chats?</h2>
-      <p id="delete-description">
-        They will be permanently deleted from {site}. This can’t be undone.
-      </p>
-      <div className="dialog-actions">
-        <Button id="delete-cancel" variant="outline">
-          Cancel
-        </Button>
-        <Button id="delete-confirm" variant="destructive">
-          Delete
-        </Button>
-      </div>
-    </dialog>
-  );
-}
 
 type PanelProps = {
   site: string;
@@ -149,10 +129,7 @@ export function Panel({ site, settings, panelStore }: PanelProps) {
                 <RefreshCw />
                 Load more chats
               </Button>
-              <Button id="stop" variant="outline" disabled>
-                <Square fill="currentColor" />
-                Stop
-              </Button>
+              <StopButton store={panelStore} />
             </div>
           </div>
           <StatusPanel store={panelStore} />
@@ -204,24 +181,11 @@ export function Panel({ site, settings, panelStore }: PanelProps) {
           </div>
           <div id="list" />
         </section>
-        <footer>
-          <span
-            id="delete-tip"
-            className="tip delete-tip"
-            aria-hidden="true"
-            hidden
-          >
-            Open {site}’s sidebar to delete chats.
-          </span>
-          <Button id="delete" variant="destructive" disabled>
-            <Trash2 />
-            <span id="delete-label">Delete selected chats</span>
-          </Button>
-        </footer>
+        <DeleteFooter site={site} store={panelStore} />
       </section>
       <SettingsDialog site={site} store={settings} />
       <AboutDialog />
-      <DeleteDialog site={site} />
+      <DeleteDialog site={site} store={panelStore} />
     </>
   );
 }

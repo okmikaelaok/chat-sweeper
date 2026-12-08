@@ -1138,6 +1138,7 @@
         $("delete").dispatchEvent(
           new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
         );
+        await wait(() => deleteTip.hidden);
         assert(deleteTip.hidden, "Escape closes the Delete tooltip");
         window.dispatchEvent(new Event("focus"));
         await pause(400);

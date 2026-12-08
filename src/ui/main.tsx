@@ -4,11 +4,7 @@ import { createRoot } from "react-dom/client";
 import { Eye, ShieldCheck } from "lucide-react";
 import styles from "../../extension/assets/styles.css";
 import { Panel } from "@/components/panel";
-import {
-  createPanelStore,
-  type Counts,
-  type PanelStore,
-} from "@/lib/panel-store";
+import { createPanelStore } from "@/lib/panel-store";
 import { createSettingsStore } from "@/lib/settings-store";
 
 function toMarkup(node: ReactNode) {
@@ -40,13 +36,20 @@ function mount(
       </>,
     ),
   );
+  const now =
+    <Args extends unknown[]>(update: (...args: Args) => void) =>
+    (...args: Args) =>
+      flushSync(() => update(...args));
   const panel = {
     get: panelStore.get,
+    setActions: panelStore.setActions,
     setStatusSource: panelStore.setStatusSource,
-    setStatus: (...args: Parameters<PanelStore["setStatus"]>) =>
-      flushSync(() => panelStore.setStatus(...args)),
-    setCounts: (counts: Counts) =>
-      flushSync(() => panelStore.setCounts(counts)),
+    setStatus: now(panelStore.setStatus),
+    setCounts: now(panelStore.setCounts),
+    setDeleteControls: now(panelStore.setDeleteControls),
+    setRunning: now(panelStore.setRunning),
+    setConfirmCount: now(panelStore.setConfirmCount),
+    nudgeDelete: now(panelStore.nudgeDelete),
   };
   return { settings, panel };
 }
