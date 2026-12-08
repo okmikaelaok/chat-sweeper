@@ -17,13 +17,14 @@ import {
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { AboutDialog } from "@/components/about-dialog";
 import { BrandIcon } from "@/components/brand-icon";
 import { SettingsDialog } from "@/components/settings-dialog";
+import { StatusPanel } from "@/components/status-panel";
 import { ThemeControl } from "@/components/theme-control";
+import type { PanelStore } from "@/lib/panel-store";
 import type { SettingsStore } from "@/lib/settings-store";
 
 const filterOptions = [
@@ -67,9 +68,10 @@ function DeleteDialog({ site }: { site: string }) {
 type PanelProps = {
   site: string;
   settings: SettingsStore;
+  panelStore: PanelStore;
 };
 
-export function Panel({ site, settings }: PanelProps) {
+export function Panel({ site, settings, panelStore }: PanelProps) {
   return (
     <>
       <Button id="launch" className="launcher">
@@ -153,38 +155,7 @@ export function Panel({ site, settings }: PanelProps) {
               </Button>
             </div>
           </div>
-          <div
-            id="system-status"
-            className="status-panel"
-            role="group"
-            aria-labelledby="status-label"
-          >
-            <div
-              className="status-readout"
-              role="status"
-              aria-live="polite"
-              aria-atomic="false"
-            >
-              <div className="status-heading">
-                <strong id="status-label">Status</strong>
-                <p id="status" />
-              </div>
-              <dl className="status-counts">
-                <Card aria-atomic="true">
-                  <dt>Discovered</dt>
-                  <dd id="count">0</dd>
-                </Card>
-                <Card aria-atomic="true">
-                  <dt id="selection-metric-label">Selected</dt>
-                  <dd id="selection">0</dd>
-                </Card>
-                <Card aria-atomic="true">
-                  <dt>Protected</dt>
-                  <dd id="protected-count">0</dd>
-                </Card>
-              </dl>
-            </div>
-          </div>
+          <StatusPanel store={panelStore} />
           <div id="selection-bar" className="list-toolbar">
             <div id="selection-control">
               <label>

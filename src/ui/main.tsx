@@ -4,6 +4,11 @@ import { createRoot } from "react-dom/client";
 import { Eye, ShieldCheck } from "lucide-react";
 import styles from "../../extension/assets/styles.css";
 import { Panel } from "@/components/panel";
+import {
+  createPanelStore,
+  type Counts,
+  type PanelStore,
+} from "@/lib/panel-store";
 import { createSettingsStore } from "@/lib/settings-store";
 
 function toMarkup(node: ReactNode) {
@@ -25,16 +30,25 @@ function mount(
   { onError }: MountOptions = { onError: () => {} },
 ) {
   const settings = createSettingsStore(onError);
+  const panelStore = createPanelStore();
   const root = createRoot(container);
   flushSync(() =>
     root.render(
       <>
         <style>{styles}</style>
-        <Panel site={site} settings={settings} />
+        <Panel site={site} settings={settings} panelStore={panelStore} />
       </>,
     ),
   );
-  return { settings };
+  const panel = {
+    get: panelStore.get,
+    setStatusSource: panelStore.setStatusSource,
+    setStatus: (...args: Parameters<PanelStore["setStatus"]>) =>
+      flushSync(() => panelStore.setStatus(...args)),
+    setCounts: (counts: Counts) =>
+      flushSync(() => panelStore.setCounts(counts)),
+  };
+  return { settings, panel };
 }
 
 const icons = {

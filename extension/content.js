@@ -7,7 +7,7 @@
   document.documentElement.append(host);
   const root = host.attachShadow({ mode: "open" });
   const ui = ChatSweeperUI;
-  const { settings } = ui.mount(root, site.name, {
+  const { settings, panel } = ui.mount(root, site.name, {
     onError: (message) => status(message),
   });
   const $ = (id) => root.getElementById(id);
@@ -46,64 +46,8 @@
       text = String(value);
     if (node.textContent !== text) node.textContent = text;
   };
-  let statusSource = "protection";
-  function briefStatus(message, source) {
-    const text = String(message || "")
-      .replace(/\s+/g, " ")
-      .trim()
-      .replace(/…$/, "");
-    const fits = (value) =>
-      value.split(/\s+/).filter(Boolean).length <= 5 &&
-      Array.from(value).length <= 32;
-    if (fits(text)) return text;
-    const offPage = text.match(/^Deletion is permanent · (\d+) off-page\.$/);
-    if (offPage) {
-      const summary = `Permanent; ${offPage[1]} off-page.`;
-      return fits(summary) ? summary : "Off-page selections. Review.";
-    }
-    const deletedCount = text.match(/^Deleted (\d+) chats?\./);
-    if (deletedCount) return `${deletedCount[1]} deleted. Show → Deleted.`;
-    const summaries = [
-      [/^Protection changed/i, "Protection changed. Review."],
-      [/^Loading protection/i, "Loading protection."],
-      [/^Scan limit reached/i, "Scan limit reached. Load more."],
-      [/identifiers could not be read/i, "Chat IDs unavailable."],
-      [/^No chats detected/i, "No chats found. Check sidebar."],
-      [/^Sidebar hidden/i, "Open sidebar to update list."],
-      [/^Sidebar closed during deletion/i, "Sidebar closed. Deletion stopped."],
-      [/^Sidebar closed;/i, "Open sidebar to delete."],
-      [
-        /is protected, so it can't be selected/i,
-        "Unprotect chat to select it.",
-      ],
-      [/is protected.*Deletion stopped/i, "Chat protected. Stopped."],
-      [/^Close the open/i, "Close the open popup."],
-      [/^Stopped before|^Deletion stopped/i, "Deletion stopped."],
-      [/^Cannot locate/i, "Chat not found. Stopped."],
-      [/expected control did not appear/i, "Site control missing. Stopped."],
-      [/^Could not identify this chat/i, "Chat menu unavailable."],
-      [/^Unrecognised confirmation/i, "Confirmation not recognised."],
-      [
-        /^Could not identify.*Delete confirmation/i,
-        "Delete confirmation unavailable.",
-      ],
-      [/^Theme changed/i, "Theme preference not saved."],
-      [/^Theme preference/i, "Theme preference unavailable."],
-    ];
-    return (
-      summaries.find(([pattern]) => pattern.test(text))?.[1] ||
-      (source === "deletion"
-        ? "Deletion failed. Check details."
-        : "Action stopped. Check details.")
-    );
-  }
-  const status = (message, source = null, detail = message) => {
-    setText("status", briefStatus(message, source));
-    $("status").title = detail;
-    if (detail) $("status").setAttribute("aria-label", detail);
-    else $("status").removeAttribute("aria-label");
-    statusSource = source;
-  };
+  const status = (message, source = null, detail = message) =>
+    panel.setStatus(message, source, detail);
   const protectionError = (error) =>
     status(
       error.message,
@@ -191,7 +135,8 @@
           : site.emptyMessage(),
         "sidebar",
       );
-    else if (statusSource === "sidebar") statusSource = "protection";
+    else if (panel.get().status.source === "sidebar")
+      panel.setStatusSource("protection");
   }
   function filtered() {
     if (deletionRun) return deletionRun.rows;
@@ -267,9 +212,6 @@
       $("settings-dialog").open ||
       $("delete-dialog").open;
     const locked = navigatingLocked || !!deletionRun;
-    setText("count", [...chats.values()].filter((c) => !c.unresolved).length);
-    setText("protected-count", protection.count);
-    setText("selection-metric-label", deletionRun ? "Deleted" : "Selected");
     setText(
       "page-info",
       rows.length
@@ -293,18 +235,20 @@
     );
     const shown = new Set(visibleRows.map((c) => c.id));
     const hidden = eligible.filter((id) => !shown.has(id)).length;
-    setText(
-      "selection",
-      deletionRun
-        ? deletionRun.done + "/" + deletionRun.total
-        : eligible.length,
-    );
+    panel.setCounts({
+      discovered: [...chats.values()].filter((c) => !c.unresolved).length,
+      protected: protection.count,
+      selected: eligible.length,
+      deletion: deletionRun
+        ? { done: deletionRun.done, total: deletionRun.total }
+        : null,
+    });
     $("delete").disabled = locked || !protection.ready || !eligible.length;
     setText(
       "delete-label",
       deletionRun ? "Deleting chats…" : "Delete selected chats",
     );
-    if (statusSource === "selection") {
+    if (panel.get().status.source === "selection") {
       status(
         eligible.length
           ? "Deletion is permanent" +
@@ -322,7 +266,7 @@
         String($(id).disabled || savingProtection.size > 0),
       );
     $("all").disabled = locked || !protection.ready || !selectable.length;
-    if (statusSource === "protection") {
+    if (panel.get().status.source === "protection") {
       status(
         protection.ready
           ? "Protected chats excluded."
