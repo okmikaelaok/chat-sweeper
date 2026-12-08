@@ -8,8 +8,8 @@ import { followAnchor } from "@/lib/position-dialog";
 
 export type DialogPlacement = {
   open: boolean;
-  anchor: RefObject<HTMLElement | null>;
-  bounds: RefObject<HTMLElement | null>;
+  anchor?: RefObject<HTMLElement | null>;
+  bounds?: RefObject<HTMLElement | null>;
   onClose: () => void;
 };
 

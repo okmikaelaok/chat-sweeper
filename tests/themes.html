@@ -4,11 +4,6 @@
 
 <body>
   <pre id="result">RUNNING</pre>
-  <select id="theme">
-    <option>system</option>
-    <option>light</option>
-    <option>dark</option>
-  </select>
   <script>
     globalThis.chrome = {};
     const media = {
@@ -22,7 +17,6 @@
   </script>
   <script src="storage.js"></script>
   <script src="user-actions.js"></script>
-  <script src="../extension/theme.js"></script>
   <script src="../extension/ui.js"></script>
   <script>
     (async () => {
@@ -298,32 +292,6 @@
             root.getElementById("search").getAttribute("aria-label") ===
             "Search chat titles",
           "Search label retained",
-        );
-        const fallback = document.createElement("div"),
-          fallbackSelect = select.cloneNode(true);
-        document.body.append(fallback, fallbackSelect);
-        ChatSweeperTheme.mount(fallback, fallbackSelect, undefined, {
-          key: "chatsweeper:start-theme",
-        });
-        await tick();
-        fallbackSelect.value = "dark";
-        fallbackSelect.dispatchEvent(new Event("change"));
-        await tick();
-        await assert(
-          () =>
-            storageFixture.data["chatsweeper:start-theme"] === "dark" &&
-            host.dataset.theme === "light",
-          "Fallback theme changes do not change the panel",
-        );
-        await fireChange(select, "dark");
-        await tick();
-        fallbackSelect.value = "light";
-        fallbackSelect.dispatchEvent(new Event("change"));
-        await tick();
-        await assert(
-          () =>
-            host.dataset.theme === "dark" && fallback.dataset.theme === "light",
-          "Panel and fallback retain independent themes",
         );
         document.getElementById("result").textContent =
           `PASS: ${checks} theme and branding checks`;

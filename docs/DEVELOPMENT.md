@@ -12,23 +12,23 @@ npm run package
 
 `npm test` needs a local Chrome/Chromium installation. Set `CHROME_BIN` to its executable if automatic discovery fails. Browser fixtures run headlessly in isolated profiles under `.tools/`; they never sign in to accounts or delete real chats. The package command also needs Python 3 (`py` on Windows or `python3` elsewhere; override with `PYTHON_BIN`). It writes `dist/chatsweeper-extension-vX.Y.Z.zip` and `dist/chatsweeper-source-vX.Y.Z.zip`, using the version in `package.json`. The second archive includes corresponding editable source and build instructions for GPLv3 distribution. Publish both together if distributing a generated release.
 
-The TypeScript compiler and React, React DOM and Node type definitions are pinned development dependencies. `npm run typecheck` checks the UI components and build-time renderer using `tsconfig.json` without emitting files. Run it before rebuilding.
+The TypeScript compiler and React, React DOM and Node type definitions are pinned development dependencies. `npm run typecheck` checks the React source in `src/ui/` using `tsconfig.json` without emitting files. Run it before rebuilding.
 
 ## Structure
 
 | Path | Purpose |
 | --- | --- |
 | `src/` | Site adapters, queue and protection logic; shared theme controller |
-| `src/ui/` | React templates, shadcn/ui source, Tailwind styles and palette tokens |
+| `src/ui/` | React components, stores, preview states, the welcome page, shadcn/ui source, Tailwind styles and palette tokens |
 | `extension/` | Loadable build, manifest and locally bundled assets; committed for easy installation |
 | `tests/` | Behaviour, sorting, theme and UI fixtures with simulated extension storage |
 | `scripts/` | Build, local tests, packaging, attribution and preview generation |
 | `docs/` | Usage details, development notes and gallery images |
 | `licenses/` | Upstream license texts and generated dependency notices |
 
-Current screenshots are in `docs/images/v0.2.1/`; older screenshots are archived in `docs/images/v0.1.2/` and `docs/images/v0.1.0/`. The build synchronizes the current images into `extension/assets/previews/`. The welcome-page hero uses `panel-hero.png`, and the 13-image carousel shows the rest; each slide gets its screenshot's `aspect-ratio` (from the width and height in `scripts/start.tsx`), so wide browser shots and tall panel shots keep their proportions; `npm test` checks this. Expand shows the screenshot almost window-sized.
+Current screenshots are in `docs/images/v0.2.1/`; older screenshots are archived in `docs/images/v0.1.2/` and `docs/images/v0.1.0/`. The build synchronizes the current images into `extension/assets/previews/`. The welcome-page hero uses `panel-hero.png`, and the 13-image carousel shows the rest; each slide gets its screenshot's `aspect-ratio` (from the width and height in `src/ui/start/gallery.ts`), so wide browser shots and tall panel shots keep their proportions; `npm test` checks this. Expand shows the screenshot almost window-sized.
 
-The panel components live in `src/ui/components/`. `src/ui/main.tsx` is bundled by esbuild, with React and the compiled Tailwind CSS, into `extension/ui.js`; its `mount()` renders the panel into a shadow root **in the browser**. `src/content.js` is the controller: it keeps the chat, protection and deletion logic, reports what the panel should show to the panel store (`src/ui/lib/panel-store.ts`) and registers the handlers that React components call as store actions. React renders from the store when it schedules an update, so browser tests use the async helpers in `tests/user-actions.js` (`await click(...)`, `await fireChange(...)`) and an `assert` that retries until React has rendered. `scripts/start.tsx` renders the fallback page to static markup at build time. Lucide supplies inline SVG icons. Rebuild `extension/` after changing source; reload the extension and refresh supported tabs.
+The panel components live in `src/ui/components/`. `src/ui/main.tsx` is bundled by esbuild, with React and the compiled Tailwind CSS, into `extension/ui.js`; its `mount()` renders the panel into a shadow root **in the browser**. `src/content.js` is the controller: it keeps the chat, protection and deletion logic, reports what the panel should show to the panel store (`src/ui/lib/panel-store.ts`) and registers the handlers that React components call as store actions. React renders from the store when it schedules an update, so browser tests use the async helpers in `tests/user-actions.js` (`await click(...)`, `await fireChange(...)`) and an `assert` that retries until React has rendered. The fallback (welcome) page is React too: `src/ui/start/main.tsx` is bundled into `extension/start.js` and renders `StartPage` into the `extension/start.html` shell in the browser, with its own theme store (`chatsweeper:start-theme`). Lucide supplies inline SVG icons. Rebuild `extension/` after changing source; reload the extension and refresh supported tabs.
 
 The panel can also render from data alone. `src/ui/previews/panel-states.ts` defines named states (`selected`, `about`, `completed`) as typed `PanelState` values, and `src/ui/previews/preview.tsx` renders one into `tests/preview.html` without `content.js`: open `tests/preview.html?state=completed&theme=dark` after `npm run build` (the preview bundle is built to `.tools/preview.js`). `?focus=<id>` focuses an element. A state is the same input a Storybook story would pass: `<Panel panelStore={createPanelStore(panelStates.completed)} />`.
 
@@ -52,7 +52,7 @@ Only 50 chat rows are rendered per page. Selection applies to the visible page w
 
 The adapter supports both chat anchors and non-link Gemini chat rows. Identifiers come from same-origin chat URLs, explicit chat ID attributes, c_-prefixed row IDs or unambiguous c_ metadata tokens. Title-only and conflicting identities are rejected. Sidebar scoping, row-level menu checks, deduplication and disappearance verification also apply to non-link entries.
 
-The panel's dialogs render through `AnchoredDialog` (`src/ui/components/anchored-dialog.tsx`), which opens the native dialog from the panel store and positions it next to its trigger within the panel bounds using `src/ui/lib/position-dialog.ts`. It clamps the dialog to the viewport, scrolls its contents when needed, and repositions on resize/scroll. The native dialog retains its focus handling and Escape behaviour. Dialogs open above their trigger if insufficient space is available below. The fallback page still uses the older `src/dialogs.js` helper with the same positioning. Dialog backdrops are dimmed without blur.
+The panel's dialogs render through `AnchoredDialog` (`src/ui/components/anchored-dialog.tsx`), which opens the native dialog from the panel store and positions it next to its trigger within the panel bounds using `src/ui/lib/position-dialog.ts`. It clamps the dialog to the viewport, scrolls its contents when needed, and repositions on resize/scroll. The native dialog retains its focus handling and Escape behaviour. Dialogs open above their trigger if insufficient space is available below. The fallback page uses the same About dialog; its screenshot viewer is an `AnchoredDialog` without an anchor, so it stays centered. Dialog backdrops are dimmed without blur.
 
 ## New-chat updates
 

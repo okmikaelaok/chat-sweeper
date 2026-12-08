@@ -1,0 +1,161 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>ChatSweeper welcome page tests</title>
+<link rel="stylesheet" href="../extension/assets/start.css" />
+
+<body>
+  <pre id="result">RUNNING</pre>
+  <div id="root"></div>
+  <script>
+    globalThis.chrome = {};
+  </script>
+  <script src="storage.js"></script>
+  <script src="user-actions.js"></script>
+  <script>
+    storageFixture.data["chatsweeper:theme"] = "light";
+  </script>
+  <script src="../extension/start.js"></script>
+  <script>
+    (async () => {
+      let checks = 0;
+      const assert = async (check, message) => {
+        await settle();
+        for (let tries = 0; !check(); tries++) {
+          if (tries === 100) throw new Error(message);
+          await new Promise((resolve) => setTimeout(resolve, 20));
+        }
+        checks++;
+      };
+      const $ = (id) => document.getElementById(id);
+      const slides = () => [...document.querySelectorAll(".carousel-slide")];
+      const caption = () => $("carousel-caption").textContent;
+      const position = (index) => slides()[index].dataset.position;
+      try {
+        await settle();
+        await assert(
+          () =>
+            slides().length === 13 &&
+            slides().every((slide) => {
+              const image = slide.querySelector("img");
+              return (
+                slide.style.aspectRatio ===
+                `${image.getAttribute("width")} / ${image.getAttribute("height")}`
+              );
+            }),
+          "Carousel slides keep each screenshot's proportions",
+        );
+        await assert(
+          () =>
+            caption() === "ChatGPT · 2 of 13" &&
+            position(0) === "previous" &&
+            position(1) === "current" &&
+            position(2) === "next" &&
+            position(3) === "hidden" &&
+            slides()[3].hidden &&
+            slides()[1].getAttribute("aria-current") === "true" &&
+            slides()[1].getAttribute("aria-label") ===
+              "Expand ChatGPT screenshot" &&
+            slides()[2].getAttribute("aria-label") ===
+              "Show Deleted view screenshot",
+          "The carousel starts on the second screenshot with its neighbours",
+        );
+        await click($("carousel-next"));
+        await assert(
+          () =>
+            caption() === "Deleted view · 3 of 13" && position(2) === "current",
+          "Next shows the following screenshot",
+        );
+        await click($("carousel-previous"));
+        await click($("carousel-previous"));
+        await click($("carousel-previous"));
+        await assert(
+          () =>
+            caption() === "Sort by · 13 of 13" &&
+            position(12) === "current" &&
+            position(0) === "next",
+          "Previous wraps around to the last screenshot",
+        );
+        $("screenshot-carousel").dispatchEvent(
+          new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }),
+        );
+        await assert(
+          () => caption() === "Gemini · 1 of 13",
+          "Arrow keys browse the carousel",
+        );
+        await click(slides()[1]);
+        await assert(
+          () =>
+            caption() === "ChatGPT · 2 of 13" && !$("screenshot-dialog").open,
+          "Clicking a neighbouring slide selects it",
+        );
+        await click(slides()[1]);
+        await assert(
+          () =>
+            $("screenshot-dialog").open &&
+            $("screenshot-title").textContent === "ChatGPT" &&
+            $("screenshot-image").getAttribute("src") ===
+              "assets/previews/full-chatgpt-chatsweeper.png" &&
+            document.activeElement === $("screenshot-close"),
+          "Clicking the current slide expands it with Close focused",
+        );
+        await click($("screenshot-close"));
+        await assert(
+          () => !$("screenshot-dialog").open,
+          "Close shrinks the screenshot",
+        );
+        await click($("carousel-expand"));
+        await assert(
+          () => $("screenshot-dialog").open,
+          "Expand opens the current screenshot",
+        );
+        $("screenshot-dialog").dispatchEvent(
+          new MouseEvent("click", { bubbles: true, clientX: 1, clientY: 1 }),
+        );
+        await assert(
+          () => !$("screenshot-dialog").open,
+          "Clicking the backdrop closes the screenshot",
+        );
+        await click($("about"));
+        const aboutTrigger = $("about").getBoundingClientRect();
+        await assert(
+          () =>
+            $("about-dialog").open &&
+            $("about-dialog").textContent.includes("GPLv3") &&
+            Math.abs(
+              $("about-dialog").getBoundingClientRect().top -
+                aboutTrigger.bottom -
+                8,
+            ) < 1,
+          "About opens anchored below its button",
+        );
+        await click($("about-close"));
+        await assert(() => !$("about-dialog").open, "About closes");
+        await assert(
+          () =>
+            /^v\d+\.\d+\.\d+$/.test(
+              document.querySelector(".welcome-version").textContent,
+            ),
+          "The version comes from the build",
+        );
+        await fireChange($("theme"), "dark");
+        await assert(
+          () =>
+            document.documentElement.dataset.theme === "dark" &&
+            storageFixture.data["chatsweeper:start-theme"] === "dark" &&
+            storageFixture.data["chatsweeper:theme"] === "light",
+          "Fallback theme changes do not change the panel",
+        );
+        await chrome.storage.local.set({ "chatsweeper:theme": "light" });
+        await assert(
+          () =>
+            document.documentElement.dataset.theme === "dark" &&
+            $("theme").value === "dark",
+          "Panel theme changes do not change the fallback",
+        );
+        $("result").textContent = `PASS: ${checks} welcome page checks`;
+      } catch (error) {
+        $("result").textContent = "FAIL: " + error.stack;
+      }
+    })();
+  </script>
+</body>

@@ -6,7 +6,7 @@ import {
 } from "@/components/anchored-dialog";
 import { BrandIcon } from "@/components/brand-icon";
 
-export function AboutDialog({ placement }: { placement?: DialogPlacement }) {
+export function AboutDialog({ placement }: { placement: DialogPlacement }) {
   return (
     <AnchoredDialog
       id="about-dialog"
@@ -23,7 +23,7 @@ export function AboutDialog({ placement }: { placement?: DialogPlacement }) {
           variant="outline"
           size="icon"
           aria-label="Close About"
-          onClick={placement?.onClose}
+          onClick={placement.onClose}
         >
           <X />
         </Button>

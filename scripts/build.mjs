@@ -93,34 +93,29 @@ await build({
   entryPoints: ["src/ui/previews/preview.tsx"],
   outfile: ".tools/preview.js",
 });
+const { version } = JSON.parse(await readFile("package.json", "utf8"));
 await build({
-  entryPoints: ["scripts/start.tsx"],
-  outfile: ".tools/start.mjs",
-  bundle: true,
-  platform: "node",
-  format: "esm",
-  packages: "external",
-  jsx: "automatic",
-  loader: { ".png": "dataurl" },
+  ...browserBundle,
+  entryPoints: ["src/ui/start/main.tsx"],
+  outfile: "extension/start.js",
+  define: {
+    ...browserBundle.define,
+    APP_VERSION: JSON.stringify(version),
+  },
 });
-const { startMarkup } = await import("../.tools/start.mjs?" + Date.now());
-await rm("extension/dates.js", { force: true });
+for (const file of ["dates.js", "theme.js", "dialogs.js"])
+  await rm("extension/" + file, { force: true });
 for (const file of [
   "background.js",
   "content.js",
   "sites.js",
   "protection.js",
-  "theme.js",
-  "dialogs.js",
-  "start.js",
 ]) {
   await writeFile("extension/" + file, await readFile("src/" + file, "utf8"));
 }
 await writeFile(
   "extension/start.html",
-  '<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ChatSweeper</title><link rel="icon" type="image/png" sizes="32x32" href="assets/icon-32.png"><link rel="stylesheet" href="assets/start.css"></head><body>' +
-    startMarkup +
-    '<script src="theme.js"></script><script src="dialogs.js"></script><script src="start.js"></script></body></html>',
+  '<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ChatSweeper</title><link rel="icon" type="image/png" sizes="32x32" href="assets/icon-32.png"><link rel="stylesheet" href="assets/start.css"></head><body><div id="root"></div><script src="start.js"></script></body></html>',
 );
 for (const file of ["LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md"])
   await copyFile(file, "extension/" + file);

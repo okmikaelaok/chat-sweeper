@@ -1,6 +1,6 @@
 @import "tailwindcss" source(none);
 
-@source "../../scripts/start.tsx";
+@source "./start/**/*.tsx";
 
 @source "./components/**/*.tsx";
 
