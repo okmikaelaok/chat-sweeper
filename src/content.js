@@ -11,6 +11,8 @@
     onError: (message) => status(message),
   });
   const $ = (id) => root.getElementById(id);
+  const panelHidden = () => !panel.get().panelOpen;
+  const dialogOpen = () => panel.get().dialog !== null;
   const scrollbarObserver = new ResizeObserver((entries) => {
     for (const { target } of entries) {
       if (!target.getClientRects().length) continue;
@@ -58,7 +60,7 @@
   }
   settings.subscribe(applyPageSize);
   settings.ready.then(() => {
-    if (settings.get().openOnLoad && $("panel").hidden) toggle();
+    if (settings.get().openOnLoad && panelHidden()) toggle();
   });
   const protection = ChatProtection.create(
     site.name.toLowerCase(),
@@ -188,11 +190,7 @@
         panel.get().view.filter === "deleted" &&
         deletedChats.size > 0,
     );
-    const navigatingLocked =
-      busy ||
-      $("about-dialog").open ||
-      $("settings-dialog").open ||
-      $("delete-dialog").open;
+    const navigatingLocked = busy || dialogOpen();
     const locked = navigatingLocked || !!deletionRun;
     panel.setPager({
       label: rows.length
@@ -205,8 +203,6 @@
       nextDisabled:
         navigatingLocked || (currentPage + 1) * pageSize >= rows.length,
     });
-    $("about").disabled = busy;
-    $("settings").disabled = busy;
     const allChecked =
       selectable.length > 0 && selectable.every((c) => selected.has(c.id));
     panel.setSelectAll({
@@ -335,8 +331,8 @@
     (anchor || link).click();
   }
   function toggle() {
-    $("panel").hidden = !$("panel").hidden;
-    if (!$("panel").hidden) {
+    panel.setPanelOpen(panelHidden());
+    if (!panelHidden()) {
       if (!deletionRun) {
         needsSidebarRefresh = false;
         currentPage = 0;
@@ -345,14 +341,19 @@
       render();
     }
   }
-  $("launch").onclick = toggle;
-  $("close").onclick = () => {
-    $("panel").hidden = true;
-  };
   chrome.runtime.onMessage.addListener((message) => {
     if (message.type === "toggle-manager") toggle();
   });
   panel.setActions({
+    togglePanel: toggle,
+    openDialog: (name) => {
+      panel.openDialog(name);
+      render();
+    },
+    closeDialog: (name) => {
+      panel.closeDialog(name);
+      render();
+    },
     changeView: (change) => {
       panel.setView(change);
       currentPage = 0;
@@ -399,37 +400,9 @@
     },
     scan: loadMoreChats,
   });
-  const openAbout = ChatSweeperDialogs.anchor(
-    $("about-dialog"),
-    $("about"),
-    $("panel"),
-  );
-  $("about").onclick = () => {
-    openAbout();
-    render();
-  };
-  $("about-close").onclick = () => $("about-dialog").close();
-  const openSettings = ChatSweeperDialogs.anchor(
-    $("settings-dialog"),
-    $("settings"),
-    $("panel"),
-  );
-  $("settings").onclick = () => {
-    openSettings();
-    render();
-  };
-  $("settings-close").onclick = () => $("settings-dialog").close();
-  $("settings-dialog").addEventListener("close", render);
-  $("about-dialog").addEventListener("close", render);
-  $("delete-dialog").addEventListener("close", render);
-  const openDeleteConfirm = ChatSweeperDialogs.anchor(
-    $("delete-dialog"),
-    $("delete"),
-    $("panel"),
-  );
   function showDeleteConfirm(targets) {
     panel.setConfirmCount(targets.size);
-    openDeleteConfirm();
+    panel.openDialog("delete");
     render();
   }
   function scroller() {
@@ -684,14 +657,7 @@
     }
   }
   const deleteChats = async (confirmed = false) => {
-    if (
-      busy ||
-      savingProtection.size ||
-      $("about-dialog").open ||
-      $("settings-dialog").open ||
-      $("delete-dialog").open
-    )
-      return;
+    if (busy || savingProtection.size || dialogOpen()) return;
     if (!protection.ready) return;
     const targets = new Set(
       [...selected].filter((id) => chats.has(id) && !protection.has(id)),
@@ -780,10 +746,9 @@
   panel.setActions({
     delete: () => deleteChats(),
     confirmDelete: () => {
-      $("delete-dialog").close();
+      panel.closeDialog("delete");
       deleteChats(true);
     },
-    cancelDelete: () => $("delete-dialog").close(),
     stop: () => {
       stopped = true;
       status("Stopping…");
@@ -795,15 +760,14 @@
     if (scheduled !== null) return;
     scheduled = setTimeout(() => {
       scheduled = null;
-      if (!needsSidebarRefresh || busy || deletionRun || $("panel").hidden)
-        return;
+      if (!needsSidebarRefresh || busy || deletionRun || panelHidden()) return;
       needsSidebarRefresh = false;
       discover({ prioritizeTop: true });
       render();
     }, 250);
   }
   function resumeSidebarRefresh() {
-    if (needsSidebarRefresh && !busy && !deletionRun && !$("panel").hidden)
+    if (needsSidebarRefresh && !busy && !deletionRun && !panelHidden())
       scheduleSidebarRefresh();
   }
   new MutationObserver((records) => {
@@ -833,7 +797,7 @@
     scheduleSidebarRefresh,
   );
   window.addEventListener("pagehide", () => {
-    if ($("panel").hidden || Date.now() - openRequestedAt > 10000) return;
+    if (panelHidden() || Date.now() - openRequestedAt > 10000) return;
     try {
       sessionStorage.setItem(REOPEN_KEY, "1");
     } catch {}

@@ -35,7 +35,6 @@
         "protection.js",
         "ui.js",
         "theme.js",
-        "dialogs.js",
         "content.js"
       ],
       "run_at": "document_idle"

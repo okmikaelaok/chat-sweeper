@@ -1,10 +1,18 @@
 import { ExternalLink, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  AnchoredDialog,
+  type DialogPlacement,
+} from "@/components/anchored-dialog";
 import { BrandIcon } from "@/components/brand-icon";
 
-export function AboutDialog() {
+export function AboutDialog({ placement }: { placement?: DialogPlacement }) {
   return (
-    <dialog id="about-dialog" aria-labelledby="about-title">
+    <AnchoredDialog
+      id="about-dialog"
+      aria-labelledby="about-title"
+      placement={placement}
+    >
       <div className="about-heading">
         <div className="brand-mark">
           <BrandIcon />
@@ -15,6 +23,7 @@ export function AboutDialog() {
           variant="outline"
           size="icon"
           aria-label="Close About"
+          onClick={placement?.onClose}
         >
           <X />
         </Button>
@@ -64,6 +73,6 @@ export function AboutDialog() {
           reload the page; <strong>Clear list</strong> empties it sooner.
         </p>
       </div>
-    </dialog>
+    </AnchoredDialog>
   );
 }

@@ -74,7 +74,11 @@ export type ScanControls = {
   busy: boolean;
 };
 
+export type DialogName = "about" | "settings" | "delete";
+
 export type PanelState = {
+  panelOpen: boolean;
+  dialog: DialogName | null;
   status: Status;
   counts: Counts;
   deleteControls: DeleteControls;
@@ -95,7 +99,10 @@ export type PanelState = {
 export type PanelActions = {
   delete: () => void;
   confirmDelete: () => void;
-  cancelDelete: () => void;
+  togglePanel: () => void;
+  closePanel: () => void;
+  openDialog: (name: DialogName) => void;
+  closeDialog: (name: DialogName) => void;
   stop: () => void;
   canShowDeleteTip: () => boolean;
   changeView: (change: Partial<View>) => void;
@@ -128,6 +135,8 @@ function sameFields<T extends object>(a: T, b: T) {
 
 export function createPanelStore() {
   let state: PanelState = {
+    panelOpen: false,
+    dialog: null,
     status: { message: "", source: "protection", detail: null },
     counts: { discovered: 0, protected: 0, selected: 0, deletion: null },
     deleteControls: {
@@ -152,7 +161,10 @@ export function createPanelStore() {
   const actions: PanelActions = {
     delete: () => {},
     confirmDelete: () => {},
-    cancelDelete: () => {},
+    togglePanel: () => setPanelOpen(!state.panelOpen),
+    closePanel: () => setPanelOpen(false),
+    openDialog: (name) => openDialog(name),
+    closeDialog: (name) => closeDialog(name),
     stop: () => {},
     canShowDeleteTip: () => false,
     changeView: (change) => setView(change),
@@ -176,6 +188,18 @@ export function createPanelStore() {
     replace({ ...state, view: { ...state.view, ...change } });
   }
 
+  function setPanelOpen(panelOpen: boolean) {
+    if (state.panelOpen !== panelOpen) replace({ ...state, panelOpen });
+  }
+
+  function openDialog(dialog: DialogName) {
+    if (state.dialog !== dialog) replace({ ...state, dialog });
+  }
+
+  function closeDialog(dialog: DialogName) {
+    if (state.dialog === dialog) replace({ ...state, dialog: null });
+  }
+
   return {
     actions,
     get: () => state,
@@ -188,6 +212,9 @@ export function createPanelStore() {
     setActions(handlers: Partial<PanelActions>) {
       Object.assign(actions, handlers);
     },
+    setPanelOpen,
+    openDialog,
+    closeDialog,
     setStatus(
       message: string,
       source: StatusSource = null,

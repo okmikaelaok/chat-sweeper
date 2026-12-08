@@ -1,3 +1,4 @@
+import { useRef, type RefObject } from "react";
 import { Info, Settings, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AboutDialog } from "@/components/about-dialog";
@@ -15,7 +16,11 @@ import { SettingsDialog } from "@/components/settings-dialog";
 import { StatusPanel } from "@/components/status-panel";
 import { ThemeControl } from "@/components/theme-control";
 import { ViewControls } from "@/components/view-controls";
-import type { PanelStore } from "@/lib/panel-store";
+import {
+  usePanelState,
+  type DialogName,
+  type PanelStore,
+} from "@/lib/panel-store";
 import type { SettingsStore } from "@/lib/settings-store";
 
 type PanelProps = {
@@ -25,13 +30,40 @@ type PanelProps = {
 };
 
 export function Panel({ site, settings, panelStore }: PanelProps) {
+  const panelOpen = usePanelState(panelStore, (state) => state.panelOpen);
+  const dialog = usePanelState(panelStore, (state) => state.dialog);
+  const running = usePanelState(panelStore, (state) => state.running);
+  const panelRef = useRef<HTMLElement>(null);
+  const settingsRef = useRef<HTMLButtonElement>(null);
+  const aboutRef = useRef<HTMLButtonElement>(null);
+  const deleteRef = useRef<HTMLButtonElement>(null);
+  const { actions } = panelStore;
+  const placement = (
+    name: DialogName,
+    anchor: RefObject<HTMLElement | null>,
+  ) => ({
+    open: dialog === name,
+    anchor,
+    bounds: panelRef,
+    onClose: () => actions.closeDialog(name),
+  });
+
   return (
     <>
-      <Button id="launch" className="launcher">
+      <Button
+        id="launch"
+        className="launcher"
+        onClick={() => actions.togglePanel()}
+      >
         <BrandIcon />
         ChatSweeper
       </Button>
-      <section id="panel" hidden aria-label={`ChatSweeper for ${site}`}>
+      <section
+        ref={panelRef}
+        id="panel"
+        hidden={!panelOpen}
+        aria-label={`ChatSweeper for ${site}`}
+      >
         <header className="panel-header">
           <div className="brand-row">
             <div className="brand-mark">
@@ -46,6 +78,7 @@ export function Panel({ site, settings, panelStore }: PanelProps) {
               variant="outline"
               size="icon"
               aria-label="Close ChatSweeper"
+              onClick={() => actions.closePanel()}
             >
               <X />
             </Button>
@@ -62,14 +95,23 @@ export function Panel({ site, settings, panelStore }: PanelProps) {
             <div className="header-tools">
               <ThemeControl />
               <Button
+                ref={settingsRef}
                 id="settings"
                 variant="outline"
                 size="icon"
                 aria-label="Settings"
+                disabled={running}
+                onClick={() => actions.openDialog("settings")}
               >
                 <Settings />
               </Button>
-              <Button id="about" variant="outline">
+              <Button
+                ref={aboutRef}
+                id="about"
+                variant="outline"
+                disabled={running}
+                onClick={() => actions.openDialog("about")}
+              >
                 <Info />
                 About
               </Button>
@@ -91,11 +133,19 @@ export function Panel({ site, settings, panelStore }: PanelProps) {
           <DeletedNote site={site} store={panelStore} />
           <ChatList store={panelStore} />
         </section>
-        <DeleteFooter site={site} store={panelStore} />
+        <DeleteFooter site={site} store={panelStore} buttonRef={deleteRef} />
       </section>
-      <SettingsDialog site={site} store={settings} />
-      <AboutDialog />
-      <DeleteDialog site={site} store={panelStore} />
+      <SettingsDialog
+        site={site}
+        store={settings}
+        placement={placement("settings", settingsRef)}
+      />
+      <AboutDialog placement={placement("about", aboutRef)} />
+      <DeleteDialog
+        site={site}
+        store={panelStore}
+        placement={placement("delete", deleteRef)}
+      />
     </>
   );
 }

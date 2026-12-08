@@ -1,17 +1,30 @@
 import { useSyncExternalStore } from "react";
 import { X } from "lucide-react";
+import {
+  AnchoredDialog,
+  type DialogPlacement,
+} from "@/components/anchored-dialog";
 import { Button } from "@/components/ui/button";
 import { PAGE_SIZES, type SettingsStore } from "@/lib/settings-store";
 
 type SettingsDialogProps = {
   site: string;
   store: SettingsStore;
+  placement: DialogPlacement;
 };
 
-export function SettingsDialog({ site, store }: SettingsDialogProps) {
+export function SettingsDialog({
+  site,
+  store,
+  placement,
+}: SettingsDialogProps) {
   const settings = useSyncExternalStore(store.subscribe, store.get);
   return (
-    <dialog id="settings-dialog" aria-labelledby="settings-title">
+    <AnchoredDialog
+      id="settings-dialog"
+      aria-labelledby="settings-title"
+      placement={placement}
+    >
       <div className="about-heading">
         <h2 id="settings-title">Settings</h2>
         <Button
@@ -19,6 +32,7 @@ export function SettingsDialog({ site, store }: SettingsDialogProps) {
           variant="outline"
           size="icon"
           aria-label="Close Settings"
+          onClick={placement.onClose}
         >
           <X />
         </Button>
@@ -77,6 +91,6 @@ export function SettingsDialog({ site, store }: SettingsDialogProps) {
           ))}
         </div>
       </fieldset>
-    </dialog>
+    </AnchoredDialog>
   );
 }

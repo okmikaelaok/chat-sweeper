@@ -49,6 +49,9 @@ function mount(
     setSelectAll: now(panelStore.setSelectAll),
     setScan: now(panelStore.setScan),
     setDeletedNote: now(panelStore.setDeletedNote),
+    setPanelOpen: now(panelStore.setPanelOpen),
+    openDialog: now(panelStore.openDialog),
+    closeDialog: now(panelStore.closeDialog),
   };
   return { settings, panel };
 }

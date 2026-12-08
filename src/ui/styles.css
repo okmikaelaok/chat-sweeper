@@ -1,5 +1,4 @@
 @import "tailwindcss" source(none);
-@source "../../scripts/render.tsx";
 @source "./components/**/*.tsx";
 @custom-variant dark (&:where(.dark, .dark *));
 

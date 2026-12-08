@@ -1,5 +1,9 @@
-import { useRef, useState } from "react";
+import { useState, type RefObject } from "react";
 import { Square, Trash2 } from "lucide-react";
+import {
+  AnchoredDialog,
+  type DialogPlacement,
+} from "@/components/anchored-dialog";
 import { Button } from "@/components/ui/button";
 import { usePanelState, type PanelStore } from "@/lib/panel-store";
 import { restartAnimation } from "@/lib/restart-animation";
@@ -10,11 +14,14 @@ type DeletionProps = {
   store: PanelStore;
 };
 
-export function DeleteFooter({ site, store }: DeletionProps) {
+type DeleteFooterProps = DeletionProps & {
+  buttonRef: RefObject<HTMLButtonElement | null>;
+};
+
+export function DeleteFooter({ site, store, buttonRef }: DeleteFooterProps) {
   const controls = usePanelState(store, (state) => state.deleteControls);
   const nudge = usePanelState(store, (state) => state.deleteNudge);
   const [tipOpen, setTipOpen] = useState(false);
-  const buttonRef = useRef<HTMLButtonElement>(null);
 
   useNudge(nudge, () => {
     if (buttonRef.current) restartAnimation(buttonRef.current, "shake");
@@ -77,14 +84,17 @@ export function StopButton({ store }: { store: PanelStore }) {
   );
 }
 
-export function DeleteDialog({ site, store }: DeletionProps) {
+type DeleteDialogProps = DeletionProps & { placement: DialogPlacement };
+
+export function DeleteDialog({ site, store, placement }: DeleteDialogProps) {
   const count = usePanelState(store, (state) => state.confirmCount);
   return (
-    <dialog
+    <AnchoredDialog
       id="delete-dialog"
       className="confirm-dialog"
       aria-labelledby="delete-title"
       aria-describedby="delete-description"
+      placement={placement}
     >
       <h2 id="delete-title">
         {count ? `Delete ${count} chats?` : "Delete chats?"}
@@ -96,7 +106,7 @@ export function DeleteDialog({ site, store }: DeletionProps) {
         <Button
           id="delete-cancel"
           variant="outline"
-          onClick={() => store.actions.cancelDelete()}
+          onClick={placement.onClose}
         >
           Cancel
         </Button>
@@ -108,6 +118,6 @@ export function DeleteDialog({ site, store }: DeletionProps) {
           {count ? `Delete ${count}` : "Delete"}
         </Button>
       </div>
-    </dialog>
+    </AnchoredDialog>
   );
 }

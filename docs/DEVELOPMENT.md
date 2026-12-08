@@ -50,7 +50,7 @@ Only 50 chat rows are rendered per page. Selection applies to the visible page w
 
 The adapter supports both chat anchors and non-link Gemini chat rows. Identifiers come from same-origin chat URLs, explicit chat ID attributes, c_-prefixed row IDs or unambiguous c_ metadata tokens. Title-only and conflicting identities are rejected. Sidebar scoping, row-level menu checks, deduplication and disappearance verification also apply to non-link entries.
 
-The shared `src/dialogs.js` helper positions About next to its trigger within the panel bounds. It clamps the dialog to the viewport, scrolls its contents when needed, and repositions on resize/scroll. The native dialog retains its focus handling and Escape behaviour. Dialogs open above their trigger if insufficient space is available below. The chooser uses the same helper. Dialog backdrops are dimmed without blur.
+The panel's dialogs render through `AnchoredDialog` (`src/ui/components/anchored-dialog.tsx`), which opens the native dialog from the panel store and positions it next to its trigger within the panel bounds using `src/ui/lib/position-dialog.ts`. It clamps the dialog to the viewport, scrolls its contents when needed, and repositions on resize/scroll. The native dialog retains its focus handling and Escape behaviour. Dialogs open above their trigger if insufficient space is available below. The fallback page still uses the older `src/dialogs.js` helper with the same positioning. Dialog backdrops are dimmed without blur.
 
 ## New-chat updates
 
