@@ -1,20 +1,16 @@
-import {
-  ChevronLeft,
-  ChevronRight,
-  Info,
-  RefreshCw,
-  Settings,
-  X,
-} from "lucide-react";
+import { Info, Settings, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AboutDialog } from "@/components/about-dialog";
 import { BrandIcon } from "@/components/brand-icon";
 import { ChatList } from "@/components/chat-list";
+import { DeletedNote } from "@/components/deleted-note";
 import {
   DeleteDialog,
   DeleteFooter,
   StopButton,
 } from "@/components/deletion-controls";
+import { ScanButton } from "@/components/scan-button";
+import { SelectionBar } from "@/components/selection-bar";
 import { SettingsDialog } from "@/components/settings-dialog";
 import { StatusPanel } from "@/components/status-panel";
 import { ThemeControl } from "@/components/theme-control";
@@ -84,60 +80,15 @@ export function Panel({ site, settings, panelStore }: PanelProps) {
           <div className="controls">
             <ViewControls store={panelStore} />
             <div className="scan-row">
-              <Button id="scan" variant="outline">
-                <RefreshCw />
-                Load more chats
-              </Button>
+              <ScanButton store={panelStore} />
               <StopButton store={panelStore} />
             </div>
           </div>
           <StatusPanel store={panelStore} />
-          <div id="selection-bar" className="list-toolbar">
-            <div id="selection-control">
-              <label>
-                <input
-                  id="all"
-                  type="checkbox"
-                  aria-label="Select all unprotected chats on this page"
-                  title="Select all unprotected chats on this page (up to 50)"
-                />
-                <span>Select all</span>
-                <span className="selection-scope">on this page · max 50</span>
-              </label>
-            </div>
-            <nav className="pagination" aria-label="Chat pages">
-              <Button
-                id="previous-page"
-                variant="outline"
-                size="icon"
-                aria-label="Previous 50 chats"
-              >
-                <ChevronLeft />
-              </Button>
-              <span id="page-info" role="status" aria-live="polite">
-                No chats
-              </span>
-              <Button
-                id="next-page"
-                variant="outline"
-                size="icon"
-                aria-label="Next 50 chats"
-              >
-                <ChevronRight />
-              </Button>
-            </nav>
-          </div>
+          <SelectionBar store={panelStore} />
         </section>
         <section className="chat-list" aria-label="Chats">
-          <div id="deleted-note" className="deleted-note" hidden>
-            <p>
-              These chats are deleted from {site}. This list is only kept in
-              this tab and clears when you reload.
-            </p>
-            <Button id="clear-deleted" variant="outline" size="sm">
-              Clear list
-            </Button>
-          </div>
+          <DeletedNote site={site} store={panelStore} />
           <ChatList store={panelStore} />
         </section>
         <DeleteFooter site={site} store={panelStore} />

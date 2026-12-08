@@ -44,6 +44,11 @@ function mount(
     setViewLocked: now(panelStore.setViewLocked),
     setList: now(panelStore.setList),
     nudgeRow: now(panelStore.nudgeRow),
+    setPageSize: now(panelStore.setPageSize),
+    setPager: now(panelStore.setPager),
+    setSelectAll: now(panelStore.setSelectAll),
+    setScan: now(panelStore.setScan),
+    setDeletedNote: now(panelStore.setDeletedNote),
   };
   return { settings, panel };
 }

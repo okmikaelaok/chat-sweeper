@@ -38,11 +38,6 @@
   let sidebarShown = null;
   const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   const visible = (el) => !!el && el.getClientRects().length > 0;
-  const setText = (id, value) => {
-    const node = $(id),
-      text = String(value);
-    if (node.textContent !== text) node.textContent = text;
-  };
   const status = (message, source = null, detail = message) =>
     panel.setStatus(message, source, detail);
   const protectionError = (error) =>
@@ -58,12 +53,7 @@
     if (size === pageSize) return;
     currentPage = Math.floor((currentPage * pageSize) / size);
     pageSize = size;
-    $("previous-page").setAttribute("aria-label", `Previous ${pageSize} chats`);
-    $("next-page").setAttribute("aria-label", `Next ${pageSize} chats`);
-    $("all").title =
-      `Select all unprotected chats on this page (up to ${pageSize})`;
-    root.querySelector(".selection-scope").textContent =
-      `on this page · max ${pageSize}`;
+    panel.setPageSize(pageSize);
     render();
   }
   settings.subscribe(applyPageSize);
@@ -193,34 +183,37 @@
       (c) =>
         chats.has(c.id) && !protection.has(c.id) && !savingProtection.has(c.id),
     );
-    $("deleted-note").hidden =
-      !!deletionRun ||
-      panel.get().view.filter !== "deleted" ||
-      !deletedChats.size;
+    panel.setDeletedNote(
+      !deletionRun &&
+        panel.get().view.filter === "deleted" &&
+        deletedChats.size > 0,
+    );
     const navigatingLocked =
       busy ||
       $("about-dialog").open ||
       $("settings-dialog").open ||
       $("delete-dialog").open;
     const locked = navigatingLocked || !!deletionRun;
-    setText(
-      "page-info",
-      rows.length
+    panel.setPager({
+      label: rows.length
         ? "Page " +
-            (currentPage + 1) +
-            " of " +
-            Math.ceil(rows.length / pageSize)
+          (currentPage + 1) +
+          " of " +
+          Math.ceil(rows.length / pageSize)
         : "No chats",
-    );
-    $("previous-page").disabled = navigatingLocked || currentPage === 0;
-    $("next-page").disabled =
-      navigatingLocked || (currentPage + 1) * pageSize >= rows.length;
+      previousDisabled: navigatingLocked || currentPage === 0,
+      nextDisabled:
+        navigatingLocked || (currentPage + 1) * pageSize >= rows.length,
+    });
     $("about").disabled = busy;
     $("settings").disabled = busy;
-    $("all").checked =
+    const allChecked =
       selectable.length > 0 && selectable.every((c) => selected.has(c.id));
-    $("all").indeterminate =
-      selectable.some((c) => selected.has(c.id)) && !$("all").checked;
+    panel.setSelectAll({
+      checked: allChecked,
+      indeterminate: !allChecked && selectable.some((c) => selected.has(c.id)),
+      disabled: locked || !protection.ready || !selectable.length,
+    });
     const eligible = [...selected].filter(
       (id) => chats.has(id) && !protection.has(id) && !savingProtection.has(id),
     );
@@ -251,12 +244,10 @@
       );
     }
     panel.setViewLocked(locked);
-    for (const id of ["all", "scan"]) $(id).disabled = locked;
-    $("scan").setAttribute(
-      "aria-disabled",
-      String($("scan").disabled || savingProtection.size > 0),
-    );
-    $("all").disabled = locked || !protection.ready || !selectable.length;
+    panel.setScan({
+      disabled: locked,
+      busy: locked || savingProtection.size > 0,
+    });
     if (panel.get().status.source === "protection") {
       status(
         protection.ready
@@ -384,23 +375,30 @@
     },
     toggleProtection: (id) => setProtection(id, !protection.has(id)),
     openChat,
+    selectAll: (checked) => {
+      for (const c of pageRows())
+        checked && !protection.has(c.id) && !savingProtection.has(c.id)
+          ? selected.add(c.id)
+          : selected.delete(c.id);
+      status("", "selection");
+      render();
+    },
+    previousPage: () => {
+      if (currentPage > 0) currentPage--;
+      render();
+    },
+    nextPage: () => {
+      if ((currentPage + 1) * pageSize < filtered().length) currentPage++;
+      render();
+    },
+    clearDeleted: () => {
+      deletedChats.clear();
+      currentPage = 0;
+      status("Deleted list cleared.");
+      render();
+    },
+    scan: loadMoreChats,
   });
-  $("all").onchange = () => {
-    for (const c of pageRows())
-      $("all").checked && !protection.has(c.id) && !savingProtection.has(c.id)
-        ? selected.add(c.id)
-        : selected.delete(c.id);
-    status("", "selection");
-    render();
-  };
-  $("previous-page").onclick = () => {
-    if (currentPage > 0) currentPage--;
-    render();
-  };
-  $("next-page").onclick = () => {
-    if ((currentPage + 1) * pageSize < filtered().length) currentPage++;
-    render();
-  };
   const openAbout = ChatSweeperDialogs.anchor(
     $("about-dialog"),
     $("about"),
@@ -422,12 +420,6 @@
   };
   $("settings-close").onclick = () => $("settings-dialog").close();
   $("settings-dialog").addEventListener("close", render);
-  $("clear-deleted").onclick = () => {
-    deletedChats.clear();
-    currentPage = 0;
-    status("Deleted list cleared.");
-    render();
-  };
   $("about-dialog").addEventListener("close", render);
   $("delete-dialog").addEventListener("close", render);
   const openDeleteConfirm = ChatSweeperDialogs.anchor(
@@ -455,7 +447,7 @@
       }
     return null;
   }
-  $("scan").onclick = async () => {
+  async function loadMoreChats() {
     if (busy || deletionRun || savingProtection.size) return;
     const scanStatus = (message) => status(message, "scan");
     const knownIds = new Set(
@@ -539,7 +531,7 @@
       render();
       resumeSidebarRefresh();
     }
-  };
+  }
   async function waitFor(find, timeout = 5000) {
     const end = Date.now() + timeout;
     while (Date.now() < end) {

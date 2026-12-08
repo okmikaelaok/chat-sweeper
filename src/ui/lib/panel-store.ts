@@ -57,6 +57,23 @@ export type ChatListModel = {
   busy: boolean;
 };
 
+export type Pager = {
+  label: string;
+  previousDisabled: boolean;
+  nextDisabled: boolean;
+};
+
+export type SelectAll = {
+  checked: boolean;
+  indeterminate: boolean;
+  disabled: boolean;
+};
+
+export type ScanControls = {
+  disabled: boolean;
+  busy: boolean;
+};
+
 export type PanelState = {
   status: Status;
   counts: Counts;
@@ -68,6 +85,11 @@ export type PanelState = {
   viewLocked: boolean;
   list: ChatListModel | null;
   rowNudge: { id: string; count: number } | null;
+  pageSize: number;
+  pager: Pager;
+  selectAll: SelectAll;
+  scan: ScanControls;
+  deletedNote: boolean;
 };
 
 export type PanelActions = {
@@ -81,6 +103,11 @@ export type PanelActions = {
   protectedClick: (id: string) => void;
   toggleProtection: (id: string) => void;
   openChat: (event: MouseEvent, id: string) => void;
+  selectAll: (checked: boolean) => void;
+  previousPage: () => void;
+  nextPage: () => void;
+  clearDeleted: () => void;
+  scan: () => void;
 };
 
 export type PanelStore = ReturnType<typeof createPanelStore>;
@@ -95,10 +122,8 @@ function sameCounts(a: Counts, b: Counts) {
   );
 }
 
-function sameDeleteControls(a: DeleteControls, b: DeleteControls) {
-  return (
-    a.disabled === b.disabled && a.busy === b.busy && a.deleting === b.deleting
-  );
+function sameFields<T extends object>(a: T, b: T) {
+  return (Object.keys(a) as (keyof T)[]).every((key) => a[key] === b[key]);
 }
 
 export function createPanelStore() {
@@ -117,6 +142,11 @@ export function createPanelStore() {
     viewLocked: false,
     list: null,
     rowNudge: null,
+    pageSize: 50,
+    pager: { label: "No chats", previousDisabled: false, nextDisabled: false },
+    selectAll: { checked: false, indeterminate: false, disabled: false },
+    scan: { disabled: false, busy: false },
+    deletedNote: false,
   };
   const listeners = new Set<() => void>();
   const actions: PanelActions = {
@@ -130,6 +160,11 @@ export function createPanelStore() {
     protectedClick: () => {},
     toggleProtection: () => {},
     openChat: () => {},
+    selectAll: () => {},
+    previousPage: () => {},
+    nextPage: () => {},
+    clearDeleted: () => {},
+    scan: () => {},
   };
 
   function replace(next: PanelState) {
@@ -170,7 +205,7 @@ export function createPanelStore() {
       if (!sameCounts(state.counts, counts)) replace({ ...state, counts });
     },
     setDeleteControls(deleteControls: DeleteControls) {
-      if (!sameDeleteControls(state.deleteControls, deleteControls))
+      if (!sameFields(state.deleteControls, deleteControls))
         replace({ ...state, deleteControls });
     },
     setRunning(running: boolean) {
@@ -194,6 +229,22 @@ export function createPanelStore() {
     },
     nudgeDelete() {
       replace({ ...state, deleteNudge: state.deleteNudge + 1 });
+    },
+    setPageSize(pageSize: number) {
+      if (state.pageSize !== pageSize) replace({ ...state, pageSize });
+    },
+    setPager(pager: Pager) {
+      if (!sameFields(state.pager, pager)) replace({ ...state, pager });
+    },
+    setSelectAll(selectAll: SelectAll) {
+      if (!sameFields(state.selectAll, selectAll))
+        replace({ ...state, selectAll });
+    },
+    setScan(scan: ScanControls) {
+      if (!sameFields(state.scan, scan)) replace({ ...state, scan });
+    },
+    setDeletedNote(deletedNote: boolean) {
+      if (state.deletedNote !== deletedNote) replace({ ...state, deletedNote });
     },
   };
 }

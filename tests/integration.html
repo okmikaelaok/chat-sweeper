@@ -637,8 +637,7 @@
           "chat-manager:protected:" + adapter.name.toLowerCase() + ":unknown",
         );
         change("search", "");
-        $("all").checked = false;
-        $("all").dispatchEvent(new Event("change"));
+        fireCheck($("all"), false);
         change("search", "First");
         $("list").querySelector("input").click();
         $("delete").click();
@@ -774,8 +773,7 @@
         $("launch").click();
         $("launch").click();
         change("sort", "sidebar");
-        $("all").checked = false;
-        $("all").dispatchEvent(new Event("change"));
+        fireCheck($("all"), false);
         assert(
           $("count").textContent === "105" &&
             $("list").querySelectorAll(".chat").length === 50,
@@ -939,8 +937,7 @@
           "Unprotect preserves the same row and spacing",
         );
         storageFixture.writeDelayMs = 0;
-        $("all").checked = false;
-        $("all").dispatchEvent(new Event("change"));
+        fireCheck($("all"), false);
         const missingKey =
           "chat-manager:protected:" +
           adapter.name.toLowerCase() +
