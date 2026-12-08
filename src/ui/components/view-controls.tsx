@@ -19,7 +19,7 @@ import {
   type ViewSort,
 } from "@/lib/panel-store";
 
-const filterOptions: {
+export const filterOptions: {
   value: ViewFilter;
   label: string;
   icon: LucideIcon;
@@ -31,7 +31,11 @@ const filterOptions: {
   { value: "deleted", label: "Deleted", icon: Trash2 },
 ];
 
-const sortOptions: { value: ViewSort; label: string; icon: LucideIcon }[] = [
+export const sortOptions: {
+  value: ViewSort;
+  label: string;
+  icon: LucideIcon;
+}[] = [
   { value: "sidebar", label: "Discovery order", icon: ListChecks },
   { value: "az", label: "Title A–Z", icon: ArrowDownAZ },
   { value: "za", label: "Title Z–A", icon: ArrowDownZA },

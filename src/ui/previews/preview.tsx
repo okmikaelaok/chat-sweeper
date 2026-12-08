@@ -5,10 +5,11 @@ import { Panel } from "@/components/panel";
 import { createPanelStore } from "@/lib/panel-store";
 import { createSettingsStore } from "@/lib/settings-store";
 import { createThemeStore } from "@/lib/theme-store";
-import { panelStates, type PanelStateName } from "./panel-states";
-
-const previewLayout =
-  "#panel{left:50%;right:auto;transform:translateX(-50%);top:20px;bottom:20px}#launch{display:none}";
+import {
+  panelStates,
+  previewLayout,
+  type PanelStateName,
+} from "./panel-states";
 
 const params = new URLSearchParams(location.search);
 const name = params.get("state") ?? "selected";

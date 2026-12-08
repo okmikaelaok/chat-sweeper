@@ -114,7 +114,7 @@ npm test
 npm run package
 ```
 
-React, shadcn/ui components, Tailwind CSS and Lucide icons are bundled locally at build time; the panel and welcome page render with React in the browser. [Development details →](docs/DEVELOPMENT.md)
+React, shadcn/ui components, Tailwind CSS and Lucide icons are bundled locally at build time; the panel and welcome page render with React in the browser. `npm run storybook` shows the panel's preview states in Storybook. [Development details →](docs/DEVELOPMENT.md)
 
 ## License & Credits
 

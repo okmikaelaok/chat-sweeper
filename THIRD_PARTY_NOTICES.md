@@ -8,6 +8,7 @@ Copyright © 2026 Mikaela Marie Punzalan. ChatSweeper's original code is license
 | [Lucide](https://lucide.dev) interface icons | Lucide contributors; derived Feather artwork where noted upstream | ISC and upstream notices — [full text](licenses/lucide-ISC.txt) |
 | React, Radix Slot, Tailwind CSS, class-variance-authority, clsx, tailwind-merge and esbuild | Respective authors/contributors | MIT — [bundled dependency notices](licenses/dependencies.txt) |
 | resvg-js and platform SVG rasterisation tooling (build only) | Yisibl and resvg contributors | See [dependency notices](licenses/dependencies.txt) and the pinned package's license |
+| Storybook, Vite and the Tailwind CSS Vite plugin (development only; not included in the extension) | Respective authors/contributors | MIT — [dependency notices](licenses/dependencies.txt) |
 
 shadcn/ui components are retained as editable TypeScript source in `src/ui/components/ui/`. The panel and the welcome page are rendered in the browser by React, bundled into the extension with Tailwind CSS compiled locally. The extension does not download remote scripts, icons, fonts or styles. React, Lucide SVGs and the generated CSS are included in the extension bundle.
 

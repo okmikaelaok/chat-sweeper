@@ -11,6 +11,7 @@ dist/
 *-errors.txt
 date-test-*.txt
 coverage/
+storybook-static/
 
 # Local configuration and secrets (keep lockfiles and example config)
 .env

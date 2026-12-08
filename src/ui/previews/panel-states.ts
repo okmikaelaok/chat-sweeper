@@ -1,5 +1,8 @@
 import type { ChatRowModel, PanelState } from "@/lib/panel-store";
 
+export const previewLayout =
+  "#panel{left:50%;right:auto;transform:translateX(-50%);top:20px;bottom:20px}#launch{display:none}";
+
 const titles = [
   "Planning a weekend in Kyoto",
   "Ideas for the next chapter",
