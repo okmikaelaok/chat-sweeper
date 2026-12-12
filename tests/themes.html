@@ -38,8 +38,16 @@
         await settle();
         return { host, root, select: root.getElementById("theme") };
       };
-      const token = (element, name) =>
-        getComputedStyle(element).getPropertyValue(name).trim().toUpperCase();
+      const usedColor = (parent, value) => {
+        const probe = document.createElement("span");
+        probe.style.color = value;
+        parent.append(probe);
+        const color = getComputedStyle(probe).color;
+        probe.remove();
+        return color;
+      };
+      const token = (host, name) => usedColor(host.shadowRoot, `var(${name})`);
+      const color = (hex) => usedColor(document.body, hex);
       try {
         const { host, root, select } = await mountPanel();
         await tick();
@@ -48,7 +56,7 @@
           "System detects dark theme",
         );
         await assert(
-          () => token(host, "--background") === "#0B0B10",
+          () => token(host, "--background") === color("#0B0B10"),
           "Dark background matches the panel screenshots",
         );
         await fireChange(select, "light");
@@ -61,7 +69,7 @@
           "Preference saved locally",
         );
         await assert(
-          () => token(host, "--primary") === "#7C3AED",
+          () => token(host, "--primary") === color("#7C3AED"),
           "Light violet matches palette",
         );
         media.listeners.forEach((fn) => fn());
@@ -86,7 +94,7 @@
           "Theme synchronises across tabs",
         );
         await assert(
-          () => token(host, "--destructive") === "#FB7185",
+          () => token(host, "--destructive") === color("#FB7185"),
           "Dark danger matches palette",
         );
         const restored = await mountPanel();
@@ -110,7 +118,7 @@
           "Initial storage read cannot override a manual change",
         );
         await assert(
-          () => token(host, "--card") === "#18181F",
+          () => token(host, "--card") === color("#18181F"),
           "Shadow DOM receives the screenshot palette",
         );
         await assert(
@@ -192,13 +200,21 @@
             "rgb(255, 255, 255)",
           "Actual panel uses light card colour",
         );
-        const lightPrimary = getComputedStyle(host)
-          .getPropertyValue("--primary")
-          .trim();
-        const swatch = document.createElement("span");
-        swatch.style.color = lightPrimary;
-        document.body.append(swatch);
-        const primaryRgb = getComputedStyle(swatch).color;
+        const darkPage = document.createElement("meta");
+        darkPage.name = "color-scheme";
+        darkPage.content = "dark";
+        document.head.append(darkPage);
+        document.documentElement.style.colorScheme = "dark";
+        await assert(
+          () =>
+            getComputedStyle(root.getElementById("panel")).backgroundColor ===
+              "rgb(255, 255, 255)" &&
+            token(host, "--primary") === color("#7C3AED"),
+          "Light panel stays light on a page that declares itself dark",
+        );
+        darkPage.remove();
+        document.documentElement.style.colorScheme = "";
+        const primaryRgb = token(host, "--primary");
         const tile = (id) =>
           getComputedStyle(
             root.getElementById(id).closest(".status-counts > div"),
@@ -227,12 +243,7 @@
               primaryRgb,
           "Light Protected chats do not look like Selected",
         );
-        const tokenRgb = (token) => {
-          swatch.style.color = getComputedStyle(host)
-            .getPropertyValue(token)
-            .trim();
-          return getComputedStyle(swatch).color;
-        };
+        const tokenRgb = (name) => token(host, name);
         const protectedStyle = getComputedStyle(protectedRow);
         await assert(
           () =>

@@ -22,21 +22,9 @@
   --color-ring: var(--primary);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]),
-  :host(:not([data-theme])) {
-    --background: #0b0b10;
-    --card: #18181f;
-    --border: #30303b;
-    --primary: #a78bfa;
-    --accent: #302740;
-    --foreground: #f4f4f5;
-    --muted-foreground: #a1a1aa;
-    --destructive: #fb7185;
-    --primary-foreground: #0b0b10;
-    --destructive-foreground: #0b0b10;
-    color-scheme: dark;
-  }
+:root:not([data-theme]),
+:host(:not([data-theme])) {
+  color-scheme: light dark;
 }
 
 @layer base {
@@ -297,18 +285,18 @@ dialog::backdrop {
 /* Larger controls and stronger outlines on the original palette surfaces. */
 :root,
 :host {
-  --background: #fafafc;
-  --card: #ffffff;
-  --border: #e5e7eb;
-  --primary: #7c3aed;
-  --accent: #f3e8ff;
-  --foreground: #18181b;
-  --muted-foreground: #71717a;
-  --destructive: #dc2626;
-  --primary-foreground: #ffffff;
-  --destructive-foreground: #ffffff;
+  --background: light-dark(#fafafc, #0b0b10);
+  --card: light-dark(#ffffff, #18181f);
+  --border: light-dark(#e5e7eb, #30303b);
+  --primary: light-dark(#7c3aed, #a78bfa);
+  --accent: light-dark(#f3e8ff, #302740);
+  --foreground: light-dark(#18181b, #f4f4f5);
+  --muted-foreground: light-dark(#71717a, #a1a1aa);
+  --destructive: light-dark(#dc2626, #fb7185);
+  --primary-foreground: light-dark(#ffffff, #0b0b10);
+  --destructive-foreground: light-dark(#ffffff, #0b0b10);
   color-scheme: light;
-  --control-border: #8a8f9c;
+  --control-border: light-dark(#8a8f9c, #555363);
   --control-font-family:
     Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
     "Segoe UI", sans-serif;
@@ -319,68 +307,41 @@ dialog::backdrop {
   --page-control-size: 32px;
   --radius-card: 10px;
   --border-width-card: 1px;
-  --info: #2563eb;
-  --info-bg: #eff6ff;
-  --info-border: #60a5fa;
-  --success: #15803d;
-  --success-bg: #f0fdf4;
-  --success-border: #4ade80;
-  --warning: #c2410c;
-  --warning-bg: #fff7ed;
-  --warning-border: #fb923c;
-  --danger: #b91c1c;
-  --danger-bg: #fef2f2;
-  --danger-border: #f87171;
-  --list-message-foreground: var(--muted-foreground);
-  --status-label-bg: #ffe18f;
+  --info: light-dark(#2563eb, #60a5fa);
+  --info-bg: light-dark(#eff6ff, #1d3049);
+  --info-border: light-dark(#60a5fa, #36577a);
+  --success: light-dark(#15803d, #4ade80);
+  --success-bg: light-dark(#f0fdf4, #1c382c);
+  --success-border: light-dark(#4ade80, #35664a);
+  --warning: light-dark(#c2410c, #fb923c);
+  --warning-bg: light-dark(#fff7ed, #402a20);
+  --warning-border: light-dark(#fb923c, #855332);
+  --danger: light-dark(#b91c1c, #fb7185);
+  --danger-bg: light-dark(#fef2f2, #442530);
+  --danger-border: light-dark(#f87171, #8b4251);
+  --list-message-foreground: light-dark(
+    var(--muted-foreground),
+    var(--foreground)
+  );
+  --status-label-bg: light-dark(#ffe18f, #5a341c);
   --status-card-label-size: 13px;
   --status-card-number-size: 22px;
-  --discovered-card-bg: #d8eaff;
-  --discovered-card-number: #1d4cb0;
-  --selected-card-bg: #eee5ff;
-  --selected-card-number: #5a2caa;
-  --protected-card-bg: #d6ffdc;
-  --protected-card-number: #0f6e33;
+  --discovered-card-bg: light-dark(#d8eaff, var(--info-bg));
+  --discovered-card-number: light-dark(#1d4cb0, var(--info));
+  --selected-card-bg: light-dark(#eee5ff, var(--accent));
+  --selected-card-number: light-dark(#5a2caa, var(--primary));
+  --protected-card-bg: light-dark(#d6ffdc, var(--success-bg));
+  --protected-card-number: light-dark(#0f6e33, var(--success));
 }
 
 :root[data-theme="dark"],
 :host([data-theme="dark"]) {
-  --background: #0b0b10;
-  --card: #18181f;
-  --border: #30303b;
-  --primary: #a78bfa;
-  --accent: #302740;
-  --foreground: #f4f4f5;
-  --muted-foreground: #a1a1aa;
-  --destructive: #fb7185;
-  --primary-foreground: #0b0b10;
-  --destructive-foreground: #0b0b10;
   color-scheme: dark;
-  --control-border: #555363;
-  --info: #60a5fa;
-  --info-bg: #1d3049;
-  --info-border: #36577a;
-  --success: #4ade80;
-  --success-bg: #1c382c;
-  --success-border: #35664a;
-  --warning: #fb923c;
-  --warning-bg: #402a20;
-  --warning-border: #855332;
-  --danger: #fb7185;
-  --danger-bg: #442530;
-  --danger-border: #8b4251;
-  --list-message-foreground: var(--foreground);
-  --status-label-bg: #5a341c;
-  --discovered-card-bg: var(--info-bg);
-  --discovered-card-number: var(--info);
-  --selected-card-bg: var(--accent);
-  --selected-card-number: var(--primary);
-  --protected-card-bg: var(--success-bg);
-  --protected-card-number: var(--success);
 }
 
 :host {
   all: initial;
+  color-scheme: light;
   font: 13px/1.5 var(--control-font-family);
   color: var(--foreground);
   font-size: 15px;

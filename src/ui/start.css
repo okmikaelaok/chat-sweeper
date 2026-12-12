@@ -26,20 +26,8 @@
   --color-ring: var(--primary);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) {
-    --background: #0b0b10;
-    --card: #18181f;
-    --border: #30303b;
-    --primary: #a78bfa;
-    --accent: #302740;
-    --foreground: #f4f4f5;
-    --muted-foreground: #a1a1aa;
-    --destructive: #fb7185;
-    --primary-foreground: #0b0b10;
-    --destructive-foreground: #0b0b10;
-    color-scheme: dark;
-  }
+:root:not([data-theme]) {
+  color-scheme: light dark;
 }
 
 @layer base {
@@ -635,18 +623,18 @@ dialog.screenshot-dialog {
 }
 
 :root {
-  --background: #fafafc;
-  --card: #ffffff;
-  --border: #e5e7eb;
-  --primary: #7c3aed;
-  --accent: #f3e8ff;
-  --foreground: #18181b;
-  --muted-foreground: #71717a;
-  --destructive: #dc2626;
-  --primary-foreground: #ffffff;
-  --destructive-foreground: #ffffff;
+  --background: light-dark(#fafafc, #0b0b10);
+  --card: light-dark(#ffffff, #18181f);
+  --border: light-dark(#e5e7eb, #30303b);
+  --primary: light-dark(#7c3aed, #a78bfa);
+  --accent: light-dark(#f3e8ff, #302740);
+  --foreground: light-dark(#18181b, #f4f4f5);
+  --muted-foreground: light-dark(#71717a, #a1a1aa);
+  --destructive: light-dark(#dc2626, #fb7185);
+  --primary-foreground: light-dark(#ffffff, #0b0b10);
+  --destructive-foreground: light-dark(#ffffff, #0b0b10);
   color-scheme: light;
-  --control-border: #8a8f9c;
+  --control-border: light-dark(#8a8f9c, #555363);
   --control-font-family:
     Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
     "Segoe UI", sans-serif;
@@ -658,30 +646,7 @@ dialog.screenshot-dialog {
 }
 
 :root[data-theme="dark"] {
-  --background: #0b0b10;
-  --card: #18181f;
-  --border: #30303b;
-  --primary: #a78bfa;
-  --accent: #302740;
-  --foreground: #f4f4f5;
-  --muted-foreground: #a1a1aa;
-  --destructive: #fb7185;
-  --primary-foreground: #0b0b10;
-  --destructive-foreground: #0b0b10;
   color-scheme: dark;
-  --control-border: #555363;
-  --info: #60a5fa;
-  --info-bg: #1d3049;
-  --info-border: #36577a;
-  --success: #4ade80;
-  --success-bg: #1c382c;
-  --success-border: #35664a;
-  --warning: #fb923c;
-  --warning-bg: #402a20;
-  --warning-border: #855332;
-  --danger: #fb7185;
-  --danger-bg: #442530;
-  --danger-border: #8b4251;
 }
 
 .brand-mark {
