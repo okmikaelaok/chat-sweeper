@@ -23,6 +23,7 @@ for (const [name, file, query] of [
   ["sorting", "sorting.html", ""],
   ["status", "status.html", ""],
   ["chatgpt", "integration.html", "?site=chatgpt"],
+  ["chatgpt-keyboard", "integration.html", "?site=chatgpt&menu=keyboard"],
   ["gemini", "integration.html", "?site=gemini"],
   ["themes", "themes.html", ""],
   ["new-chatgpt", "discovery.html", "?site=chatgpt"],

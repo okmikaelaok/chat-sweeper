@@ -492,16 +492,24 @@
       resumeSidebarRefresh();
     }
   }
-  async function waitFor(find, timeout = 5000) {
+  function missingControl() {
+    return new Error(
+      `${site.name}’s expected control did not appear. Deletion stopped; check the page before retrying.`,
+    );
+  }
+  async function poll(find, timeout) {
     const end = Date.now() + timeout;
     while (Date.now() < end) {
       const result = find();
       if (result) return result;
       await sleep(100);
     }
-    throw new Error(
-      `${site.name}’s expected control did not appear. Deletion stopped; check the page before retrying.`,
-    );
+    return null;
+  }
+  async function waitFor(find, timeout = 5000) {
+    const result = await poll(find, timeout);
+    if (result) return result;
+    throw missingControl();
   }
   const label = site.label;
   const menuSelector = '[role="menu"], .mat-mdc-menu-panel';
@@ -523,6 +531,58 @@
         `Close the open ${site.name} dialog or menu before deleting.`,
       );
   }
+  const menuPresses = [
+    (button) => button.click(),
+    (button) => {
+      const mouse = { bubbles: true, cancelable: true, composed: true };
+      const pointer = { ...mouse, pointerType: "mouse", isPrimary: true };
+      button.dispatchEvent(
+        new PointerEvent("pointerdown", { ...pointer, buttons: 1 }),
+      );
+      button.dispatchEvent(
+        new MouseEvent("mousedown", { ...mouse, buttons: 1 }),
+      );
+      button.dispatchEvent(new PointerEvent("pointerup", pointer));
+      button.dispatchEvent(new MouseEvent("mouseup", mouse));
+      button.click();
+    },
+    (button) => {
+      button.focus();
+      button.dispatchEvent(
+        new KeyboardEvent("keydown", {
+          key: "Enter",
+          code: "Enter",
+          bubbles: true,
+          cancelable: true,
+          composed: true,
+        }),
+      );
+    },
+  ];
+  let workingMenuPress = 0;
+  function openMenuOf(button) {
+    const controlled = button.getAttribute("aria-controls");
+    if (controlled) {
+      const el = document.getElementById(controlled);
+      return visible(el) && el.matches(menuSelector) ? el : null;
+    }
+    const menus = [...document.querySelectorAll(menuSelector)].filter(
+      (el) => visible(el) && !el.parentElement?.closest(menuSelector),
+    );
+    return menus.length === 1 ? menus[0] : null;
+  }
+  async function openSiteMenu(button) {
+    for (let i = 0; i < menuPresses.length; i++) {
+      const press = (workingMenuPress + i) % menuPresses.length;
+      menuPresses[press](button);
+      const popup = await poll(() => openMenuOf(button), 1000);
+      if (popup) {
+        workingMenuPress = press;
+        return popup;
+      }
+    }
+    throw missingControl();
+  }
   async function openDeleteDialog(link) {
     link.scrollIntoView({ block: "nearest" });
     const menu = site.menu(link);
@@ -530,18 +590,7 @@
       throw new Error(
         `Could not identify this chat’s menu. Expand the sidebar and try again.`,
       );
-    menu.click();
-    const popup = await waitFor(() => {
-      const controlled = menu.getAttribute("aria-controls");
-      if (controlled) {
-        const el = document.getElementById(controlled);
-        return visible(el) && el.matches(menuSelector) ? el : null;
-      }
-      const menus = [...document.querySelectorAll(menuSelector)].filter(
-        (el) => visible(el) && !el.parentElement?.closest(menuSelector),
-      );
-      return menus.length === 1 ? menus[0] : null;
-    });
+    const popup = await openSiteMenu(menu);
     const remove = await waitFor(() => {
       const pattern = /^(?:delete|delete chat|delete conversation)$/i;
       const buttons = [

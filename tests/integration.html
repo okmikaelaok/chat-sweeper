@@ -41,6 +41,9 @@
     };
     const provider =
       new URLSearchParams(location.search).get("site") || "chatgpt";
+    const menuOpensOn =
+      new URLSearchParams(location.search).get("menu") ||
+      (provider === "gemini" ? "click" : "pointerdown");
     const origin =
       provider === "gemini"
         ? "https://gemini.google.com"
@@ -80,7 +83,7 @@
         menu.removeAttribute("aria-haspopup");
         menu.setAttribute("data-test-id", "actions-menu-button");
       }
-      menu.onclick = () => {
+      const openMenu = () => {
         menusOpened.push(id);
         const popup = document.createElement("div");
         popup.setAttribute("role", "menu");
@@ -127,6 +130,15 @@
         popup.append(archive, remove);
         document.body.append(popup);
       };
+      if (menuOpensOn === "click") menu.onclick = openMenu;
+      else if (menuOpensOn === "keyboard")
+        menu.onkeydown = (event) => {
+          if (event.key === "Enter") openMenu();
+        };
+      else
+        menu.onpointerdown = (event) => {
+          if (event.button === 0 && !event.ctrlKey) openMenu();
+        };
       row.append(a, menu);
       document.getElementById("fixture").append(row);
       return { row, a, menu };
@@ -152,10 +164,16 @@
   <script>
     (async () => {
       let checks = 0;
+      const panelStatus = () => {
+        const status = document
+          .getElementById("chatsweeper-root")
+          ?.shadowRoot?.getElementById("status");
+        return `Status: "${status?.textContent}" (${status?.title})`;
+      };
       const assert = async (check, message) => {
         await settle();
         for (let tries = 0; !check(); tries++) {
-          if (tries === 100) throw new Error(message);
+          if (tries === 100) throw new Error(`${message}. ${panelStatus()}`);
           await new Promise((resolve) => setTimeout(resolve, 20));
         }
         checks++;
@@ -166,11 +184,11 @@
       };
       const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
       const wait = async (check) => {
-        for (let i = 0; i < 100; i++) {
+        for (let i = 0; i < 200; i++) {
           if (check()) return;
           await pause(50);
         }
-        throw new Error("Test timed out");
+        throw new Error(`Test timed out. ${panelStatus()}`);
       };
       try {
         await settle();
