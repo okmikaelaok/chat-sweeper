@@ -227,6 +227,12 @@ export const Ready: Story = {
       await findInFrame(canvasElement, "#selection-metric-label"),
     ).toHaveTextContent("Selected");
   },
+  args: {
+    message: "Ready. Select some chats.",
+    discovered: 100,
+    selected: 67,
+    protected: 42,
+  },
 };
 
 export const Selection: Story = {

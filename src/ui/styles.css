@@ -332,15 +332,15 @@ dialog::backdrop {
   --danger-bg: #fef2f2;
   --danger-border: #f87171;
   --list-message-foreground: var(--muted-foreground);
-  --status-label-bg: #ffedd5;
+  --status-label-bg: #ffe18f;
   --status-card-label-size: 13px;
   --status-card-number-size: 22px;
-  --discovered-card-bg: var(--info-bg);
-  --discovered-card-number: var(--info);
-  --selected-card-bg: var(--accent);
-  --selected-card-number: var(--primary);
-  --protected-card-bg: var(--success-bg);
-  --protected-card-number: var(--success);
+  --discovered-card-bg: #d8eaff;
+  --discovered-card-number: #1d4cb0;
+  --selected-card-bg: #eee5ff;
+  --selected-card-number: #5a2caa;
+  --protected-card-bg: #d6ffdc;
+  --protected-card-number: #0f6e33;
 }
 
 :root[data-theme="dark"],
@@ -371,6 +371,12 @@ dialog::backdrop {
   --danger-border: #8b4251;
   --list-message-foreground: var(--foreground);
   --status-label-bg: #5a341c;
+  --discovered-card-bg: var(--info-bg);
+  --discovered-card-number: var(--info);
+  --selected-card-bg: var(--accent);
+  --selected-card-number: var(--primary);
+  --protected-card-bg: var(--success-bg);
+  --protected-card-number: var(--success);
 }
 
 :host {
