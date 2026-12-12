@@ -156,7 +156,7 @@ input[aria-disabled="true"] {
 }
 
 .chat:hover {
-  background: var(--background);
+  background: var(--chat-row-bg);
 }
 
 .lock[aria-busy="true"] {
@@ -332,6 +332,30 @@ dialog::backdrop {
   --selected-card-number: light-dark(#5a2caa, var(--primary));
   --protected-card-bg: light-dark(#d6ffdc, var(--success-bg));
   --protected-card-number: light-dark(#0f6e33, var(--success));
+  --chat-row-bg: var(--background);
+  --chat-row-border: var(--border);
+  --chat-title-color: var(--foreground);
+  --chat-meta-color: var(--muted-foreground);
+  --chat-state-color: var(--primary);
+  --chat-title-size: 16px;
+  --chat-meta-size: 13px;
+  --chat-state-size: 12px;
+  --chat-selected-bg: var(--accent);
+  --chat-selected-border: var(--primary);
+  --chat-current-outline: var(--foreground);
+  --chat-protected-border: var(--success);
+  --chat-protected-state: var(--success);
+  --chat-shield-bg: var(--success-bg);
+  --chat-shield-icon: var(--success);
+  --chat-shield-border: var(--success-border);
+  --chat-deleted-bg: var(--danger-bg);
+  --chat-deleted-border: var(--danger-border);
+  --chat-deleted-state: var(--danger);
+  --chat-deleted-title: var(--muted-foreground);
+  --chat-deleting-border: var(--danger);
+  --chat-stopped-bg: var(--warning-bg);
+  --chat-stopped-border: var(--warning-border);
+  --chat-stopped-state: var(--warning);
 }
 
 :root[data-theme="dark"],
@@ -935,30 +959,30 @@ fieldset.setting legend {
   border-radius: 10px;
   transition: background 0.12s;
   gap: 12px;
-  border: 2px solid var(--border);
+  border: 2px solid var(--chat-row-border);
   padding: 14px 10px;
   margin: 7px 0;
-  background: var(--background);
+  background: var(--chat-row-bg);
 }
 
 .chat:has(input:checked) {
-  background: var(--accent);
-  border-color: var(--primary);
+  background: var(--chat-selected-bg);
+  border-color: var(--chat-selected-border);
 }
 
 .chat.current {
-  outline: 2px solid var(--foreground);
+  outline: 2px solid var(--chat-current-outline);
   outline-offset: 2px;
 }
 
 .chat-label {
   cursor: pointer;
-  color: var(--foreground);
+  color: var(--chat-title-color);
   flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
   font-weight: 550;
-  font-size: 16px;
+  font-size: var(--chat-title-size);
   line-height: 1.45;
 }
 
@@ -984,19 +1008,19 @@ fieldset.setting legend {
 }
 
 .chat-state {
-  font-size: 12px;
+  font-size: var(--chat-state-size);
   font-weight: 650;
-  color: var(--primary);
+  color: var(--chat-state-color);
 }
 
 .chat[data-state="deleting"] {
-  background: var(--accent);
-  border-color: var(--primary);
+  background: var(--chat-selected-bg);
+  border-color: var(--chat-selected-border);
 }
 
 .chat[data-state="deleted"] .chat-title {
   text-decoration: line-through;
-  color: var(--muted-foreground);
+  color: var(--chat-deleted-title);
 }
 
 .chat[data-state="error"] {
@@ -1009,9 +1033,9 @@ fieldset.setting legend {
 
 .chat small {
   display: block;
-  color: var(--muted-foreground);
+  color: var(--chat-meta-color);
   font-weight: 400;
-  font-size: 13px;
+  font-size: var(--chat-meta-size);
   margin-top: 4px;
 }
 
@@ -1507,18 +1531,18 @@ dialog a {
   }
 
   & .chat[data-state="protected"] .chat-state {
-    color: var(--success);
+    color: var(--chat-protected-state);
   }
 
   & .chat.protected {
-    border-color: var(--success);
+    border-color: var(--chat-protected-border);
   }
 
   & #panel .lock[aria-pressed="true"],
   & #panel .lock:enabled:hover {
-    color: var(--success);
-    background: var(--success-bg);
-    border-color: var(--success-border) !important;
+    color: var(--chat-shield-icon);
+    background: var(--chat-shield-bg);
+    border-color: var(--chat-shield-border) !important;
   }
 
   & #panel #scan {
@@ -1553,28 +1577,28 @@ dialog a {
   }
 
   & .chat[data-state="stopped"] {
-    background: var(--warning-bg);
-    border-color: var(--warning-border);
+    background: var(--chat-stopped-bg);
+    border-color: var(--chat-stopped-border);
   }
 
   & .chat[data-state="stopped"] .chat-state {
-    color: var(--warning);
+    color: var(--chat-stopped-state);
   }
 
   & .chat[data-state="deleted"],
   & .chat[data-state="deleting"],
   & .chat[data-state="error"] {
-    background: var(--danger-bg);
-    border-color: var(--danger-border);
+    background: var(--chat-deleted-bg);
+    border-color: var(--chat-deleted-border);
   }
 
   & .chat[data-state="deleting"] {
-    border-color: var(--danger);
+    border-color: var(--chat-deleting-border);
   }
   & .chat[data-state="deleted"] .chat-state,
   & .chat[data-state="deleting"] .chat-state,
   & .chat[data-state="error"] .chat-state {
-    color: var(--danger);
+    color: var(--chat-deleted-state);
   }
 }
 
