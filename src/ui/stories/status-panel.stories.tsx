@@ -1,11 +1,10 @@
-import type { CSSProperties } from "react";
-import type { ArgTypes, Meta, StoryObj } from "@storybook/react-vite";
+import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
 import { StatusPanel } from "@/components/status-panel";
 import type { PanelState, StatusSource } from "@/lib/panel-store";
-import { appTokens } from "./app-tokens";
 import { StoreStory } from "./store-story";
 import { findInFrame } from "./story-dom";
+import { fontControl, sizeControl, tokenControls } from "./token-controls";
 
 type ContentArgs = {
   message: string;
@@ -35,104 +34,14 @@ const typeTokens = {
   controlFontFamily: ["--control-font-family", "Font"],
 } as const;
 
-type Theme = keyof typeof appTokens;
-type ColorArg = keyof typeof colorTokens;
-type TypeArg = keyof typeof typeTokens;
-type TokenArgs = Record<ColorArg | `${ColorArg}Dark` | TypeArg, string>;
+const tokens = tokenControls(colorTokens, typeTokens, {
+  controlFontSize: sizeControl("13px", "15px", "18px"),
+  statusCardLabelSize: sizeControl("11px", "13px", "15px"),
+  statusCardNumberSize: sizeControl("18px", "22px", "28px"),
+  controlFontFamily: fontControl,
+});
 
-type StatusPanelArgs = ContentArgs & TokenArgs;
-
-const themes = {
-  light: { suffix: "", category: "Light theme colors" },
-  dark: { suffix: "Dark", category: "Dark theme colors" },
-} as const;
-
-function colorArg(arg: ColorArg, theme: Theme) {
-  return `${arg}${themes[theme].suffix}` as const;
-}
-
-function activeTheme(mode: string): Theme {
-  const systemDark = matchMedia("(prefers-color-scheme: dark)").matches;
-  return mode === "dark" || (mode === "system" && systemDark)
-    ? "dark"
-    : "light";
-}
-
-function toTokenStyle(args: StatusPanelArgs, theme: Theme): CSSProperties {
-  const colors = Object.entries(colorTokens).map(([arg, [variable]]) => [
-    variable,
-    args[colorArg(arg as ColorArg, theme)],
-  ]);
-  const type = Object.entries(typeTokens).map(([arg, [variable]]) => [
-    variable,
-    args[arg as TypeArg],
-  ]);
-  return {
-    display: "contents",
-    fontFamily: "var(--control-font-family)",
-    ...Object.fromEntries([...colors, ...type]),
-  };
-}
-
-type Control = ArgTypes[string];
-
-const appFont = appTokens.light.value["--control-font-family"];
-
-const controls: Record<ColorArg | TypeArg, Control> = {
-  ...(Object.fromEntries(
-    Object.keys(colorTokens).map((arg) => [arg, { control: "color" }]),
-  ) as Record<ColorArg, Control>),
-  controlFontSize: { control: "select", options: ["13px", "15px", "18px"] },
-  statusCardLabelSize: {
-    control: "select",
-    options: ["11px", "13px", "15px"],
-  },
-  statusCardNumberSize: {
-    control: "select",
-    options: ["18px", "22px", "28px"],
-  },
-  controlFontFamily: {
-    control: { type: "select", labels: { [appFont]: "Inter (app font)" } },
-    options: [appFont, "Georgia, serif", "ui-monospace, Consolas, monospace"],
-  },
-};
-
-function tokenControls() {
-  const args: Record<string, string> = {};
-  const argTypes: Record<string, Control> = {};
-  const add = (
-    key: string,
-    arg: ColorArg | TypeArg,
-    [variable, label]: readonly [string, string],
-    theme: Theme,
-    category: string,
-  ) => {
-    args[key] = appTokens[theme].value[variable];
-    argTypes[key] = {
-      ...controls[arg],
-      name: label,
-      description: `CSS variable: ${variable}`,
-      table: {
-        category,
-        defaultValue: { summary: appTokens[theme].source[variable] },
-      },
-    };
-  };
-  for (const theme of ["light", "dark"] as const)
-    for (const arg of Object.keys(colorTokens) as ColorArg[])
-      add(
-        colorArg(arg, theme),
-        arg,
-        colorTokens[arg],
-        theme,
-        themes[theme].category,
-      );
-  for (const arg of Object.keys(typeTokens) as TypeArg[])
-    add(arg, arg, typeTokens[arg], "light", "Text size and font");
-  return { args: args as TokenArgs, argTypes };
-}
-
-const tokens = tokenControls();
+type StatusPanelArgs = ContentArgs & typeof tokens.args;
 
 const content = { table: { category: "Content" } };
 
@@ -207,7 +116,7 @@ const meta = {
       region="control-panel"
     >
       {(store) => (
-        <div style={toTokenStyle(args, activeTheme(globals.theme))}>
+        <div style={tokens.style(args, globals.theme)}>
           <StatusPanel store={store} />
         </div>
       )}

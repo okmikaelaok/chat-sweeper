@@ -4,7 +4,7 @@
 
 
 > [!NOTE]
-> Storybook is **experimental and a work in progress**. The sidebar groups, the stories and their controls are still changing. So far only the **Status panel** stories have controls for content, colors, text sizes and font, with separate colors for light and dark mode.
+> Storybook is **experimental and a work in progress**. The sidebar groups, the stories and their controls are still changing. So far the **Status panel** and **Chat list** stories have controls for content, colors, text sizes and font, with separate colors for light and dark mode.
 
 ## UI development with Storybook
 
@@ -37,7 +37,7 @@ Use the **theme** button in the toolbar to switch between light and dark.
 
 Controls are grouped this way for this example:
 
-- **Content**: what the component shows, such as the status message or the number of selected chats.
+- **Content**: what the component shows, such as the status message or the number of selected chats. In the Chat list, **Rows shown** switches between row sets; pick **One row I set up** to build a single row from its title, deletion state, selected and protected.
 - **Light theme colors** and **Dark theme colors**: the colors of this component. Each group only applies in its own theme.
 - **Text size and font**: shared by both themes.
 
@@ -65,4 +65,4 @@ Some stories test themselves when they open. See the **Interactions** tab: a gre
 - `.storybook/main.ts`: where stories live, Tailwind, the `@` import path
 - `.storybook/preview.ts`: the theme toolbar
 - `.storybook/fake-chrome.ts`: a stand-in for the browser extension storage API
-- `src/ui/stories/`: the stories and their helpers. The panel renders inside a shadow root, like in the real extension (`shadow-frame.tsx`); `app-tokens.ts` reads token values from `styles.css`.
+- `src/ui/stories/`: the stories and their helpers. The panel renders inside a shadow root, like in the real extension (`shadow-frame.tsx`); `app-tokens.ts` reads token values from `styles.css`, and `token-controls.ts` turns them into the color, size and font controls.
