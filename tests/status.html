@@ -53,8 +53,26 @@
         const root = document.getElementById("chatsweeper-root").shadowRoot,
           $ = (id) => root.getElementById(id);
         await click($("launch"));
+        await wait(() => $("status").textContent === "");
+        await assert(
+          () =>
+            $("status").textContent === "" &&
+            $("protected-count").textContent === "0",
+          "Status stays empty while no chat is protected",
+        );
+        await click($("list").querySelector(".lock"));
         await wait(
           () => $("status").textContent === "Protected chats excluded.",
+        );
+        await assert(
+          () => $("protected-count").textContent === "1",
+          "Status mentions excluded chats once a chat is protected",
+        );
+        await click($("list").querySelector(".lock"));
+        await wait(() => $("status").textContent === "");
+        await assert(
+          () => $("protected-count").textContent === "0",
+          "Status empties again when no chat is protected",
         );
         const fieldHeight = $("filter").getBoundingClientRect().height;
         await assert(

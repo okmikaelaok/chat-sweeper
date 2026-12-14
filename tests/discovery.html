@@ -437,7 +437,7 @@
           () => $("status").textContent !== "Open sidebar to update list.",
         );
         await assert(
-          () => $("status").textContent === "Protected chats excluded.",
+          () => $("status").textContent === "",
           "Reopening the sidebar clears the sidebar notice",
         );
         const reload = async () => {

@@ -256,9 +256,11 @@
     });
     if (panel.get().status.source === "protection") {
       status(
-        protection.ready
-          ? "Protected chats excluded."
-          : "Loading protection; deletion disabled.",
+        !protection.ready
+          ? "Loading protection; deletion disabled."
+          : protection.count
+            ? "Protected chats excluded."
+            : "",
         "protection",
       );
     }

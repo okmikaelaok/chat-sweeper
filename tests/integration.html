@@ -311,9 +311,7 @@
         const ui = document.getElementById("chatsweeper-root").shadowRoot;
         const $ = (id) => ui.getElementById(id);
         await click($("launch"));
-        await wait(
-          () => $("status").textContent === "Protected chats excluded.",
-        );
+        await wait(() => $("status").textContent === "");
         await assert(
           () =>
             $("panel").getAttribute("aria-label") ===
