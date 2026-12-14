@@ -53,6 +53,31 @@
         const root = document.getElementById("chatsweeper-root").shadowRoot,
           $ = (id) => root.getElementById(id);
         await click($("launch"));
+        await wait(() => $("tips-dialog")?.open);
+        await assert(
+          () =>
+            $("tips-dialog").textContent.includes("Before you start") &&
+            $("tips-dialog").textContent.includes("Keep the tab open") &&
+            storageFixture.data["chatsweeper:tips-seen"] === true,
+          "Tips open the first time the panel opens",
+        );
+        const gotIt = $("tips-close").getBoundingClientRect(),
+          tipsText = $("tips-dialog")
+            .querySelector(".usage-tips")
+            .getBoundingClientRect();
+        await assert(
+          () => Math.abs(gotIt.right - tipsText.right) < 1,
+          "Got it sits on the right, like other dialog actions",
+        );
+        await click($("tips-close"));
+        await assert(() => !$("tips-dialog").open, "Got it closes the tips");
+        await click($("launch"));
+        await click($("launch"));
+        await pause(200);
+        await assert(
+          () => !$("panel").hidden && !$("tips-dialog").open,
+          "Tips show only once",
+        );
         await wait(() => $("status").textContent === "");
         await assert(
           () =>

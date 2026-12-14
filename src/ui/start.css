@@ -972,7 +972,6 @@ dialog a {
   display: inline-flex;
   gap: 8px;
   align-items: center;
-  font-weight: 600;
 }
 
 .about-explanation {

@@ -15,6 +15,7 @@ import { SelectionBar } from "@/components/selection-bar";
 import { SettingsDialog } from "@/components/settings-dialog";
 import { StatusPanel } from "@/components/status-panel";
 import { ThemeControl } from "@/components/theme-control";
+import { TipsDialog } from "@/components/tips-dialog";
 import { ViewControls } from "@/components/view-controls";
 import {
   usePanelState,
@@ -146,6 +147,7 @@ export function Panel({ site, settings, theme, panelStore }: PanelProps) {
         placement={placement("settings", settingsRef)}
       />
       <AboutDialog placement={placement("about", aboutRef)} />
+      <TipsDialog placement={placement("tips", aboutRef)} />
       <DeleteDialog
         site={site}
         store={panelStore}

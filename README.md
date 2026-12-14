@@ -1,7 +1,7 @@
 <div align="center">
   <img src="extension/assets/icon-128.png" width="64" height="64" alt="ChatSweeper icon">
   <h1>ChatSweeper</h1>
-  <p><strong>v0.3.5</strong> · Early release</p>
+  <p><strong>v0.4.0</strong> · Early release</p>
   <p><strong>Select. Manage. Keep or Sweep.</strong></p>
   <p>Find, organise and delete Gemini and ChatGPT chats from one panel.</p>
   <p><a href="#gallery">Gallery</a> · <a href="#install">Install</a> · <a href="docs/USAGE.md">Usage</a> · <a href="docs/DEVELOPMENT.md">Development</a> · <a href=".storybook/README.md">Storybook</a> · <a href="LICENSE">GPLv3</a></p>
@@ -95,10 +95,13 @@ To update, extract the new zip and copy its files into the folder you loaded bef
 
 ## Limitations
 
-- Counts cover sidebar chats discovered in the current tab.
+- **Works through the page, not an API.** ChatSweeper presses the site's own sidebar menus, confirms the site's own Delete dialog and waits for the chat to disappear. It uses no private APIs. If a site changes its layout or wording (English only), ChatSweeper stops rather than guessing. Server-side deletion is not independently confirmed.
+- **Only lists what the sidebar shows.** Discovery reads chat links on the page, so counts cover chats discovered in the current tab. Collapsed sections (Recents, ChatGPT Projects and project folders), searches, archived chats and unloaded older history limit what it finds; **Load more chats** scrolls to load more. Chats deleted on the site leave the list; a chat missing from the end of the loaded list stays, since it may only be unloaded.
+- **Protection is local and ChatSweeper-only.** Protected chat IDs are stored per site in the browser's extension storage, checked before each deletion and again right before confirming. A change in another tab stops the run. Protection does not block manual deletion on the site.
+- **Deletion needs the tab in front.** Chats are deleted one at a time in the active tab. Chrome slows down background tabs, so a run stops if you switch away; interacting with that tab during a run can also interfere. Expect roughly 2 to 4 seconds per chat.
+- **The Deleted list is per tab and in memory only**; it clears on reload.
 - Chat dates and date sorting are not included. They may return if OpenAI and Google expose reliable timestamps through supported interfaces.
-- Deletion relies on the sites' English menus and page changes. Server-side completion is not independently confirmed.
-- Protection covers ChatSweeper actions only. Project-folder deletion is unavailable.
+- Project-folder deletion is unavailable.
 
 **Signed-in discovery and deletion have been confirmed in user testing on both sites.** Automated checks use simulated pages; the updated deletion flow still needs live testing. Try a disposable chat first. [Full usage and limitations →](docs/USAGE.md)
 

@@ -94,6 +94,19 @@ export const panelStates = {
       busy: false,
     },
   },
+  tips: {
+    ...selected,
+    dialog: "tips",
+    viewLocked: true,
+    deleteControls: { disabled: true, busy: true, deleting: false },
+    selectAll: { checked: false, indeterminate: true, disabled: true },
+    scan: { disabled: true, busy: true },
+    list: {
+      rows: chatRows({ selected: ["preview-0"], locked: true }),
+      empty: null,
+      busy: false,
+    },
+  },
   completed: {
     ...opened,
     status: {

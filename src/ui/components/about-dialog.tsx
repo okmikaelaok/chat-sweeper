@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { ExternalLink, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -5,6 +6,8 @@ import {
   type DialogPlacement,
 } from "@/components/anchored-dialog";
 import { BrandIcon } from "@/components/brand-icon";
+import { UsageTips } from "@/components/usage-tips";
+import { supportedSites } from "@/lib/supported-sites";
 
 export function AboutDialog({ placement }: { placement: DialogPlacement }) {
   return (
@@ -34,44 +37,66 @@ export function AboutDialog({ placement }: { placement: DialogPlacement }) {
         <br />© 2026 Mikaela Marie Punzalan
       </p>
       <p>
-        Free and open source under the{" "}
+        Open source:{" "}
         <a
           href="https://www.gnu.org/licenses/gpl-3.0.html"
           target="_blank"
           rel="noopener noreferrer"
         >
-          GNU General Public License v3 (GPLv3)
+          GPLv3 license
         </a>
-        .
+        {" · "}
+        <a
+          className="about-source"
+          href="https://github.com/okmikaelaok/chat-sweeper"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          GitHub source
+          <ExternalLink />
+        </a>
       </p>
-      <a
-        className="about-source"
-        href="https://github.com/okmikaelaok/chat-sweeper"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        View source on GitHub
-        <ExternalLink />
-      </a>
+      <p className="supported-sites">
+        Supported:{" "}
+        {supportedSites.map(({ site, url }, index) => (
+          <Fragment key={site}>
+            {index > 0 && ", "}
+            <a href={url} target="_blank" rel="noopener noreferrer">
+              {site}
+            </a>
+          </Fragment>
+        ))}
+      </p>
       <div className="about-explanation">
-        <h3>Keep chats with Protect</h3>
-        <p>
-          <strong>Protect</strong> saves your choice locally across reloads and
-          prevents ChatSweeper from deleting the chat. Find protected chats with
-          Show → Protected.
-        </p>
-        <p>
-          Protecting a selected chat deselects it. Protection applies only to
-          ChatSweeper; it does not prevent manual deletion on Gemini or ChatGPT.
-        </p>
+        <h3>Tips</h3>
+        <UsageTips />
       </div>
       <div className="about-explanation">
-        <h3>Find deleted chats</h3>
-        <p>
-          After deleting, choose <strong>Show → Deleted</strong> to see the
-          chats ChatSweeper deleted in this tab. The list is kept until you
-          reload the page; <strong>Clear list</strong> empties it sooner.
-        </p>
+        <h3>Limitations</h3>
+        <div className="limitations">
+          <p>
+            <strong>Login required:</strong> Log in to ChatGPT / Gemini to show
+            your chats. Doesn’t work in ChatGPT’s temporary chat mode.
+          </p>
+          <p>
+            <strong>Protection:</strong> If you delete a chat on the site, it’ll
+            be deleted even if it’s protected in ChatSweeper.
+          </p>
+          <p>
+            <strong>English only:</strong> Set the site to English.
+          </p>
+          <p>
+            <strong>Stay on the tab:</strong> Deleting stops if you switch tabs
+            or minimize.
+          </p>
+          <p>
+            <strong>No dates:</strong> Can’t sort chats by date.
+          </p>
+          <p>
+            <strong>Site changes:</strong> A site redesign may break ChatSweeper
+            until it’s updated.
+          </p>
+        </div>
       </div>
     </AnchoredDialog>
   );

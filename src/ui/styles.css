@@ -1419,6 +1419,14 @@ dialog a {
   padding: 0 18px;
 }
 
+#tips-close,
+#tips-close:enabled:hover {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-foreground);
+  font-weight: 700;
+}
+
 #delete-confirm {
   background: var(--danger-bg);
   color: var(--danger);
@@ -1463,7 +1471,6 @@ dialog a {
   display: inline-flex;
   gap: 8px;
   align-items: center;
-  font-weight: 600;
 }
 
 .about-explanation {

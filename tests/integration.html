@@ -150,6 +150,9 @@
       `<a href="${url("main-link")}">A chat link in a message</a>`;
   </script>
   <script src="storage.js"></script>
+  <script>
+    storageFixture.data["chatsweeper:tips-seen"] = true;
+  </script>
   <script src="user-actions.js"></script>
   <script src="../extension/protection.js"></script>
   <script src="../extension/sites.js"></script>
@@ -521,13 +524,41 @@
         const aboutSections = [
           ...$("about-dialog").querySelectorAll(".about-explanation"),
         ];
+        const supportedLine =
+            $("about-dialog").querySelector(".supported-sites"),
+          siteLinks = [...(supportedLine?.querySelectorAll("a") ?? [])].map(
+            (link) => [link.textContent, new URL(link.href).hostname],
+          );
         await assert(
           () =>
-            aboutSections[1]?.querySelector("h3")?.textContent ===
-              "Find deleted chats" &&
-            aboutSections[1].textContent.includes("Show → Deleted") &&
-            aboutSections[1].textContent.includes("reload"),
-          "About explains where deleted chats appear in the panel",
+            !supportedLine?.closest(".about-explanation") &&
+            supportedLine.textContent.replace(/\s+/g, " ").trim() ===
+              "Supported: ChatGPT, Gemini" &&
+            JSON.stringify(siteLinks) ===
+              JSON.stringify([
+                ["ChatGPT", "chatgpt.com"],
+                ["Gemini", "gemini.google.com"],
+              ]),
+          "About lists the supported sites in one line with links",
+        );
+        await assert(
+          () =>
+            aboutSections.length === 2 &&
+            aboutSections[0].querySelector("h3")?.textContent === "Tips" &&
+            aboutSections[0].textContent.includes("Projects") &&
+            aboutSections[0].textContent.includes("Show → Deleted") &&
+            aboutSections[0].textContent.includes("Keep the tab open"),
+          "About repeats the first-run tips, including where deleted chats appear",
+        );
+        await assert(
+          () =>
+            aboutSections[1].querySelector("h3")?.textContent ===
+              "Limitations" &&
+            aboutSections[1].querySelectorAll(".limitations > p").length >= 4 &&
+            !$("about-dialog").querySelector("ul, li") &&
+            aboutSections[1].textContent.includes("English") &&
+            aboutSections[1].textContent.includes("switch tabs"),
+          "About lists the limitations as short lines like the tips, without bullets",
         );
         await assert(
           () =>
@@ -571,6 +602,18 @@
             "https://github.com/okmikaelaok/chat-sweeper",
           "About links to the exact source repository",
         );
+        await assert(() => {
+          const source = $("about-dialog").querySelector(".about-source"),
+            license = source.closest("p")?.querySelector("a");
+          return (
+            source.textContent.trim() === "GitHub source" &&
+            license?.textContent.trim() === "GPLv3 license" &&
+            Math.abs(
+              source.getBoundingClientRect().bottom -
+                license.getBoundingClientRect().bottom,
+            ) < 4
+          );
+        }, "The GitHub source link sits beside the license on one line");
         await assert(
           () => !$("panel").textContent.includes("Mikaela Marie Punzalan"),
           "Author name is omitted from the panel footer",

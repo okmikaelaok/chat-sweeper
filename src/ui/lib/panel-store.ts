@@ -74,7 +74,7 @@ export type ScanControls = {
   busy: boolean;
 };
 
-export type DialogName = "about" | "settings" | "delete";
+export type DialogName = "about" | "settings" | "delete" | "tips";
 
 export type PanelState = {
   panelOpen: boolean;

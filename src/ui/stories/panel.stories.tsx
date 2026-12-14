@@ -71,6 +71,8 @@ export const Selected: Story = { args: panelStates.selected };
 
 export const About: Story = { args: panelStates.about };
 
+export const FirstRunTips: Story = { args: panelStates.tips };
+
 export const Completed: Story = { args: panelStates.completed };
 
 export const Closed: Story = {

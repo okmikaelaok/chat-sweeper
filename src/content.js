@@ -361,7 +361,18 @@
         discover({ prioritizeTop: true });
       }
       render();
+      showTipsOnce();
     }
+  }
+  const TIPS_KEY = "chatsweeper:tips-seen";
+  async function showTipsOnce() {
+    try {
+      const values = await chrome.storage.local.get(TIPS_KEY);
+      if (values[TIPS_KEY] || panelHidden() || dialogOpen() || busy) return;
+      await chrome.storage.local.set({ [TIPS_KEY]: true });
+      panel.openDialog("tips");
+      render();
+    } catch {}
   }
   chrome.runtime.onMessage.addListener((message) => {
     if (message.type === "toggle-manager") toggle();

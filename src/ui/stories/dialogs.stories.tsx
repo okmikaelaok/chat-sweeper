@@ -5,6 +5,7 @@ import { AboutDialog } from "@/components/about-dialog";
 import type { DialogPlacement } from "@/components/anchored-dialog";
 import { DeleteDialog } from "@/components/deletion-controls";
 import { SettingsDialog } from "@/components/settings-dialog";
+import { TipsDialog } from "@/components/tips-dialog";
 import { createSettingsStore } from "@/lib/settings-store";
 import { StoreStory } from "./store-story";
 
@@ -53,6 +54,19 @@ export const About: Story = {
       {() => (
         <WithAnchor>
           {(placement) => <AboutDialog placement={placement} />}
+        </WithAnchor>
+      )}
+    </StoreStory>
+  ),
+};
+
+export const Tips: Story = {
+  parameters: { controls: { disable: true } },
+  render: (_, { globals }) => (
+    <StoreStory state={{}} mode={globals.theme} region="shadow-root">
+      {() => (
+        <WithAnchor>
+          {(placement) => <TipsDialog placement={placement} />}
         </WithAnchor>
       )}
     </StoreStory>

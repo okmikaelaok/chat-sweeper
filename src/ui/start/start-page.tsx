@@ -19,20 +19,8 @@ import { BrandIcon } from "@/components/brand-icon";
 import { ThemeControl } from "@/components/theme-control";
 import { Button } from "@/components/ui/button";
 import type { ThemeStore } from "@/lib/theme-store";
+import { supportedSites } from "@/lib/supported-sites";
 import { gallery } from "./gallery";
-
-const sites = [
-  {
-    site: "ChatGPT",
-    url: "https://chatgpt.com/",
-    description: "Make room for your next idea.",
-  },
-  {
-    site: "Gemini",
-    url: "https://gemini.google.com/app",
-    description: "Give your chat history a fresh start.",
-  },
-];
 
 function slidePosition(index: number, selected: number) {
   const offset = (index - selected + gallery.length) % gallery.length;
@@ -148,7 +136,7 @@ export function StartPage({ version, theme }: StartPageProps) {
               Extract the ZIP, then choose Load unpacked in chrome://extensions.
             </p>
             <div className="site-cards">
-              {sites.map(({ site, url, description }) => (
+              {supportedSites.map(({ site, url, description }) => (
                 <a
                   className="site-card"
                   href={url}
