@@ -313,6 +313,10 @@
         ambiguous.remove();
         const ui = document.getElementById("chatsweeper-root").shadowRoot;
         const $ = (id) => ui.getElementById(id);
+        const deselectAll = async () => {
+          if ($("all").textContent !== "Deselect all") await click($("all"));
+          if ($("all").textContent === "Deselect all") await click($("all"));
+        };
         await click($("launch"));
         await wait(() => $("status").textContent === "");
         await assert(
@@ -587,7 +591,10 @@
         );
         const aboutBounds = $("about-dialog").getBoundingClientRect(),
           aboutTrigger = $("about").getBoundingClientRect(),
-          panelBounds = $("panel").getBoundingClientRect();
+          panelBounds = $("panel").getBoundingClientRect(),
+          aboutClose = $("about-close").getBoundingClientRect(),
+          aboutScrolls =
+            $("about-dialog").scrollHeight > $("about-dialog").clientHeight;
         await assert(
           () =>
             aboutBounds.top >= aboutTrigger.bottom + 7 &&
@@ -656,6 +663,25 @@
             ui.activeElement === $("settings-close"),
           "Settings opens a dialog with delete confirmation switched on by default",
         );
+        await assert(() => {
+          const settingsBounds = $("settings-dialog").getBoundingClientRect(),
+            settingsTrigger = $("settings").getBoundingClientRect();
+          return (
+            Math.abs(settingsBounds.left - aboutBounds.left) < 1 &&
+            Math.abs(settingsBounds.width - aboutBounds.width) < 1 &&
+            Math.abs(settingsBounds.top - settingsTrigger.bottom - 8) < 1 &&
+            Math.abs(
+              settingsBounds.left -
+                panelBounds.left -
+                (panelBounds.right - settingsBounds.right),
+            ) < 1 &&
+            aboutScrolls &&
+            Math.abs(
+              $("settings-close").getBoundingClientRect().right -
+                aboutClose.right,
+            ) < 1
+          );
+        }, "Settings lines up with About: same edges and width, centered in the panel, below its button, close buttons in line even when About scrolls");
         await click(confirmToggle);
         await wait(
           () => storageFixture.data[settingsKey]?.confirmDelete === false,
@@ -772,7 +798,7 @@
           "chat-manager:protected:" + adapter.name.toLowerCase() + ":unknown",
         );
         await change("search", "");
-        await fireCheck($("all"), false);
+        await deselectAll();
         await change("search", "First");
         await click($("list").querySelector("input"));
         await click($("delete"));
@@ -961,7 +987,7 @@
         await click($("launch"));
         await click($("launch"));
         await change("sort", "sidebar");
-        await fireCheck($("all"), false);
+        await deselectAll();
         await assert(
           () =>
             $("count").textContent === "105" &&
@@ -987,7 +1013,7 @@
           "Second page renders its own 50 chats",
         );
         await assert(
-          () => !$("all").checked,
+          () => $("all").textContent === "Select all",
           "Page selection state is independent",
         );
         await assert(
@@ -1026,7 +1052,9 @@
         await assert(
           () =>
             $("list").querySelectorAll(".chat").length === 5 &&
-            $("page-info").textContent === "Page 5 of 5",
+            $("page-info").textContent === "Page 5 of 5" &&
+            ui.querySelector(".list-caption")?.textContent ===
+              "Showing 101–105 of 105 chats · max 25 per page",
           "Changing chats per page keeps the same chats in view",
         );
         await click($("previous-page"));
@@ -1036,8 +1064,7 @@
             $("previous-page").getAttribute("aria-label") ===
               "Previous 25 chats" &&
             $("next-page").getAttribute("aria-label") === "Next 25 chats" &&
-            ui.querySelector(".selection-scope").textContent ===
-              "on this page · max 25" &&
+            !ui.querySelector(".selection-scope") &&
             $("all").title.includes("up to 25"),
           "25 chats per page renders 25 rows and updates page labels",
         );
@@ -1045,7 +1072,9 @@
         await assert(
           () =>
             $("list").querySelectorAll(".chat").length === 100 &&
-            $("page-info").textContent === "Page 1 of 2",
+            $("page-info").textContent === "Page 1 of 2" &&
+            ui.querySelector(".list-caption")?.textContent ===
+              "Showing 1–100 of 105 chats · max 100 per page",
           "100 chats per page renders 100 rows",
         );
         await chrome.storage.local.set({
@@ -1063,7 +1092,8 @@
         const savedLock = savedRow.querySelector(".lock"),
           savedTitle = savedRow.querySelector(".chat-label");
         savedLock.focus({ preventScroll: true });
-        $("list").scrollTop = 80;
+        $("list").scrollTop =
+          80 + ui.querySelector(".list-caption").offsetHeight;
         const beforeBounds = savedTitle.getBoundingClientRect(),
           beforeScroll = $("list").scrollTop;
         const beforeStatus = $("status").textContent,
@@ -1148,7 +1178,7 @@
           "Unprotect preserves the same row and spacing",
         );
         storageFixture.writeDelayMs = 0;
-        await fireCheck($("all"), false);
+        await deselectAll();
         const missingKey =
           "chat-manager:protected:" +
           adapter.name.toLowerCase() +

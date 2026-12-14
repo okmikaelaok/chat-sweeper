@@ -6,7 +6,10 @@ export function useScrollbarWidth(ref: RefObject<HTMLElement | null>) {
     if (!element) return;
     const observer = new ResizeObserver(() => {
       if (!element.getClientRects().length) return;
-      const width = `${element.offsetWidth - element.clientWidth}px`;
+      const style = getComputedStyle(element);
+      const borders =
+        parseFloat(style.borderLeftWidth) + parseFloat(style.borderRightWidth);
+      const width = `${element.offsetWidth - element.clientWidth - borders}px`;
       if (element.style.getPropertyValue("--scrollbar-width") !== width)
         element.style.setProperty("--scrollbar-width", width);
     });

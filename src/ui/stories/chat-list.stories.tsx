@@ -100,6 +100,7 @@ const colorTokens = {
   chatRowBorder: ["--chat-row-border", "Row border"],
   chatTitleColor: ["--chat-title-color", "Chat title color"],
   chatMetaColor: ["--chat-meta-color", "ID and note color"],
+  listCaptionColor: ["--list-caption-color", "Showing chats line color"],
   chatStateColor: ["--chat-state-color", "Queued label color"],
   chatSelectedBg: ["--chat-selected-bg", "Selected row background"],
   chatSelectedBorder: ["--chat-selected-border", "Selected row border"],
@@ -139,6 +140,7 @@ const typeTokens = {
   chatTitleSize: ["--chat-title-size", "Chat title size"],
   chatMetaSize: ["--chat-meta-size", "ID and note size"],
   chatStateSize: ["--chat-state-size", "State label size"],
+  listCaptionSize: ["--list-caption-size", "Showing chats line size"],
   controlFontFamily: ["--control-font-family", "Font"],
 } as const;
 
@@ -146,6 +148,7 @@ const tokens = tokenControls(colorTokens, typeTokens, {
   chatTitleSize: sizeControl("14px", "16px", "18px"),
   chatMetaSize: sizeControl("12px", "13px", "14px"),
   chatStateSize: sizeControl("11px", "12px", "13px"),
+  listCaptionSize: sizeControl("12px", "13px", "14px"),
   controlFontFamily: fontControl,
 });
 
@@ -172,6 +175,14 @@ function toListState(args: ChatListArgs): Partial<PanelState> {
       busy: false,
       empty: rows.length ? null : args.emptyMessage,
       rows,
+    },
+    pager: {
+      label: rows.length ? "Page 1 of 1" : "No chats",
+      caption: rows.length
+        ? `Showing 1–${rows.length} of ${rows.length} ${rows.length === 1 ? "chat" : "chats"} · max 50 per page`
+        : "",
+      previousDisabled: true,
+      nextDisabled: true,
     },
   };
 }

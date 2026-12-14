@@ -219,6 +219,18 @@
           " of " +
           Math.ceil(rows.length / pageSize)
         : "No chats",
+      caption: rows.length
+        ? "Showing " +
+          (currentPage * pageSize + 1) +
+          "–" +
+          (currentPage * pageSize + visibleRows.length) +
+          " of " +
+          rows.length +
+          (rows.length === 1 ? " chat" : " chats") +
+          " · max " +
+          pageSize +
+          " per page"
+        : "",
       previousDisabled: navigatingLocked || currentPage === 0,
       nextDisabled:
         navigatingLocked || (currentPage + 1) * pageSize >= rows.length,
@@ -229,6 +241,15 @@
       checked: allChecked,
       indeterminate: !allChecked && selectable.some((c) => selected.has(c.id)),
       disabled: locked || !protection.ready || !selectable.length,
+    });
+    const protectable = visibleRows.filter((c) => chats.has(c.id));
+    panel.setProtectAll({
+      protect: !protectable.every((c) => protection.has(c.id)),
+      disabled:
+        locked ||
+        !protection.ready ||
+        savingProtection.size > 0 ||
+        !protectable.length,
     });
     const eligible = [...selected].filter(
       (id) => chats.has(id) && !protection.has(id) && !savingProtection.has(id),
@@ -334,6 +355,35 @@
       resumeSidebarRefresh();
     }
   }
+  async function protectAllOnPage() {
+    if (busy || deletionRun || !protection.ready || savingProtection.size)
+      return;
+    const rows = pageRows().filter((c) => chats.has(c.id));
+    const protect = !rows.every((c) => protection.has(c.id));
+    const changed = rows
+      .filter((c) => protection.has(c.id) !== protect)
+      .map((c) => c.id);
+    if (!changed.length) return;
+    for (const id of changed) {
+      savingProtection.add(id);
+      selected.delete(id);
+    }
+    render();
+    try {
+      await protection.setMany(changed, protect);
+      status(
+        (protect ? "Protected " : "Unprotected ") +
+          changed.length +
+          (changed.length === 1 ? " chat." : " chats."),
+      );
+    } catch (e) {
+      protectionError(e);
+    } finally {
+      for (const id of changed) savingProtection.delete(id);
+      render();
+      resumeSidebarRefresh();
+    }
+  }
   function openChat(event, id) {
     if (
       event.button !== 0 ||
@@ -408,6 +458,7 @@
       );
     },
     toggleProtection: (id) => setProtection(id, !protection.has(id)),
+    protectAll: protectAllOnPage,
     openChat,
     selectAll: (checked) => {
       for (const c of pageRows())

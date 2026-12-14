@@ -330,10 +330,18 @@ dialog::backdrop {
   --discovered-card-number: light-dark(#1d4cb0, var(--info));
   --selected-card-bg: light-dark(#eee5ff, var(--accent));
   --selected-card-number: light-dark(#5a2caa, var(--primary));
+  --bulk-selected-bg: light-dark(#7c3aed, var(--selected-card-bg));
+  --bulk-selected-border: var(--primary);
+  --bulk-selected-text: light-dark(#ffffff, var(--selected-card-number));
+  --bulk-protected-bg: light-dark(#27871a, var(--protected-card-bg));
+  --bulk-protected-border: var(--chat-protected-border);
+  --bulk-protected-text: light-dark(#ffffff, var(--protected-card-number));
   --deletion-progress-bar: var(--selected-card-number);
   --deletion-progress-dots: var(--selected-card-number);
   --protected-card-bg: light-dark(#d6ffdc, var(--success-bg));
   --protected-card-number: light-dark(#0f6e33, var(--success));
+  --list-caption-color: var(--muted-foreground);
+  --list-caption-size: 13px;
   --chat-row-bg: var(--background);
   --chat-row-border: var(--border);
   --chat-title-color: var(--foreground);
@@ -958,6 +966,14 @@ fieldset.setting legend {
   font-size: 15px;
 }
 
+#list > .list-caption {
+  margin: 0;
+  padding: 2px 2px 8px;
+  text-align: left;
+  color: var(--list-caption-color);
+  font-size: var(--list-caption-size);
+}
+
 .chat {
   display: flex;
   align-items: center;
@@ -1181,7 +1197,7 @@ fieldset.setting legend {
 .pagination {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   margin-left: auto;
 }
 
@@ -1492,6 +1508,8 @@ dialog {
   padding: 24px;
   max-height: 85vh;
   overflow: auto;
+  scrollbar-gutter: stable;
+  padding-inline-end: max(0px, calc(24px - var(--scrollbar-width, 0px)));
   box-shadow: 0 20px 80px #0004;
   font: 13px/1.6 var(--control-font-family);
   border: 1.5px solid var(--control-border);
@@ -1612,12 +1630,44 @@ dialog a {
   gap: 10px;
 }
 
-.selection-scope {
-  display: inline;
-  color: var(--muted-foreground);
-  font-size: inherit;
-  font-weight: 400;
-  line-height: inherit;
+#selection-control {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+#panel .bulk-action {
+  height: var(--page-control-size);
+  gap: 5px;
+  padding: 0 8px;
+  background: var(--background);
+  color: var(--foreground);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+#panel .bulk-action svg {
+  width: 16px;
+  height: 16px;
+}
+
+#panel .bulk-action:enabled:hover {
+  background: var(--background);
+}
+
+#panel #all[data-all-selected],
+#panel #all[data-all-selected]:enabled:hover {
+  color: var(--bulk-selected-text);
+  background: var(--bulk-selected-bg);
+  border-color: var(--bulk-selected-border);
+}
+
+#panel #protect-all[data-all-protected],
+#panel #protect-all[data-all-protected]:enabled:hover {
+  color: var(--bulk-protected-text);
+  background: var(--bulk-protected-bg);
+  border-color: var(--bulk-protected-border);
 }
 
 #panel #stop {

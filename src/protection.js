@@ -48,10 +48,17 @@ globalThis.ChatProtection = {
         return ids.has(id);
       },
       async set(id, protect) {
+        await this.setMany([id], protect);
+      },
+      async setMany(changed, protect) {
         try {
-          if (protect) await chrome.storage.local.set({ [prefix + id]: true });
-          else await chrome.storage.local.remove(prefix + id);
-          protect ? ids.add(id) : ids.delete(id);
+          const keys = changed.map((id) => prefix + id);
+          if (protect)
+            await chrome.storage.local.set(
+              Object.fromEntries(keys.map((key) => [key, true])),
+            );
+          else await chrome.storage.local.remove(keys);
+          for (const id of changed) protect ? ids.add(id) : ids.delete(id);
         } catch (cause) {
           loaded = false;
           error = cause;

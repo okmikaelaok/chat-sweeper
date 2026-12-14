@@ -1,5 +1,11 @@
-import { useLayoutEffect, useRef } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  ListChecks,
+  ListX,
+  ShieldCheck,
+  ShieldOff,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { usePanelState, type PanelStore } from "@/lib/panel-store";
 
@@ -7,32 +13,45 @@ export function SelectionBar({ store }: { store: PanelStore }) {
   const pageSize = usePanelState(store, (state) => state.pageSize);
   const pager = usePanelState(store, (state) => state.pager);
   const selectAll = usePanelState(store, (state) => state.selectAll);
-  const checkboxRef = useRef<HTMLInputElement>(null);
-
-  useLayoutEffect(() => {
-    if (checkboxRef.current)
-      checkboxRef.current.indeterminate = selectAll.indeterminate;
-  }, [selectAll.indeterminate]);
+  const protectAll = usePanelState(store, (state) => state.protectAll);
+  const allSelected = selectAll.checked;
+  const allProtected = !protectAll.protect;
 
   return (
     <div id="selection-bar" className="list-toolbar">
       <div id="selection-control">
-        <label>
-          <input
-            ref={checkboxRef}
-            id="all"
-            type="checkbox"
-            aria-label="Select all unprotected chats on this page"
-            title={`Select all unprotected chats on this page (up to ${pageSize})`}
-            checked={selectAll.checked}
-            disabled={selectAll.disabled}
-            onChange={(event) =>
-              store.actions.selectAll(event.currentTarget.checked)
-            }
-          />
-          <span>Select all</span>
-          <span className="selection-scope">on this page · max {pageSize}</span>
-        </label>
+        <Button
+          id="all"
+          variant="outline"
+          className="bulk-action"
+          data-all-selected={allSelected || undefined}
+          disabled={selectAll.disabled}
+          title={
+            allSelected
+              ? `Deselect all chats on this page (up to ${pageSize})`
+              : `Select all unprotected chats on this page (up to ${pageSize})`
+          }
+          onClick={() => store.actions.selectAll(!allSelected)}
+        >
+          {allSelected ? <ListX /> : <ListChecks />}
+          {allSelected ? "Deselect all" : "Select all"}
+        </Button>
+        <Button
+          id="protect-all"
+          variant="outline"
+          className="bulk-action"
+          data-all-protected={allProtected || undefined}
+          disabled={protectAll.disabled}
+          title={
+            allProtected
+              ? `Unprotect all chats on this page (up to ${pageSize})`
+              : `Protect all chats on this page (up to ${pageSize})`
+          }
+          onClick={() => store.actions.protectAll()}
+        >
+          {allProtected ? <ShieldOff /> : <ShieldCheck />}
+          {allProtected ? "Unprotect all" : "Protect all"}
+        </Button>
       </div>
       <nav className="pagination" aria-label="Chat pages">
         <Button

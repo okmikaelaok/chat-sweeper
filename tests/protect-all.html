@@ -1,0 +1,207 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>ChatSweeper protect all tests</title>
+
+<body>
+  <pre id="result">RUNNING</pre>
+  <nav aria-label="Chat history">
+    <div data-testid="history-item-0">
+      <a href="https://chatgpt.com/c/alpha">Alpha recipe</a>
+    </div>
+    <div data-testid="history-item-1">
+      <a href="https://chatgpt.com/c/beta">Beta recipe</a>
+    </div>
+    <div data-testid="history-item-2">
+      <a href="https://chatgpt.com/c/gamma">Gamma trip</a>
+    </div>
+    <div data-testid="history-item-3">
+      <a href="https://chatgpt.com/c/delta">Delta trip</a>
+    </div>
+  </nav>
+  <script>
+    globalThis.chrome = { runtime: { onMessage: { addListener() {} } } };
+  </script>
+  <script src="storage.js"></script>
+  <script src="user-actions.js"></script>
+  <script src="../extension/sites.js"></script>
+  <script>
+    const forLocation = ChatSites.forLocation;
+    ChatSites.forLocation = () => forLocation(new URL("https://chatgpt.com/"));
+    storageFixture.data["chatsweeper:tips-seen"] = true;
+    let writes = 0;
+    const { set, remove } = chrome.storage.local;
+    chrome.storage.local.set = (values) => {
+      if (Object.keys(values).some((key) => key.includes(":protected:")))
+        writes++;
+      return set(values);
+    };
+    chrome.storage.local.remove = (keys) => {
+      writes++;
+      return remove(keys);
+    };
+  </script>
+  <script src="../extension/protection.js"></script>
+  <script src="../extension/ui.js"></script>
+  <script src="../extension/content.js"></script>
+  <script>
+    (async () => {
+      let checks = 0;
+      const assert = async (check, message) => {
+        await settle();
+        for (let tries = 0; !check(); tries++) {
+          if (tries === 100) throw new Error(message);
+          await new Promise((resolve) => setTimeout(resolve, 20));
+        }
+        checks++;
+      };
+      const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+      const wait = async (check) => {
+        for (let n = 0; n < 100; n++) {
+          if (check()) return;
+          await pause(50);
+        }
+        throw new Error("Protect all test timed out");
+      };
+      try {
+        await settle();
+        const root = document.getElementById("chatsweeper-root").shadowRoot,
+          $ = (id) => root.getElementById(id);
+        const rows = () => [...$("list").querySelectorAll(".chat")];
+        const shields = () =>
+          rows().map((row) => row.querySelector(".lock").ariaPressed);
+        const change = async (id, value) => {
+          await fireChange($(id), value);
+        };
+        await click($("launch"));
+        await wait(() => rows().length === 4 && !$("protect-all")?.disabled);
+        const middle = (id) => {
+          const box = $(id).getBoundingClientRect();
+          return box.top + box.height / 2;
+        };
+        await assert(
+          () =>
+            $("all").tagName === "BUTTON" &&
+            $("all").textContent === "Select all" &&
+            $("all").querySelector("svg") &&
+            $("protect-all").textContent === "Protect all" &&
+            $("protect-all").querySelector("svg") &&
+            $("protect-all").getBoundingClientRect().left >=
+              $("all").getBoundingClientRect().right &&
+            ["protect-all", "page-info", "next-page"].every(
+              (id) => Math.abs(middle(id) - middle("all")) <= 2,
+            ) &&
+            $("page-info").textContent === "Page 1 of 1",
+          "Select all and Protect all are icon buttons on one row with the page label",
+        );
+        await assert(() => {
+          const caption = $("list").querySelector(".list-caption");
+          return (
+            caption?.textContent ===
+              "Showing 1–4 of 4 chats · max 50 per page" &&
+            $("list").firstElementChild === caption &&
+            caption.getBoundingClientRect().bottom <=
+              rows()[0].getBoundingClientRect().top
+          );
+        }, "The chat list starts with which chats are shown and the page limit");
+        await click($("all"));
+        await assert(
+          () =>
+            $("selection").textContent === "4" &&
+            $("all").textContent === "Deselect all" &&
+            $("all").dataset.allSelected === "true",
+          "Select all selects every chat on the page and becomes Deselect all",
+        );
+        await click($("all"));
+        await assert(
+          () =>
+            $("selection").textContent === "0" &&
+            $("all").textContent === "Select all" &&
+            !$("all").dataset.allSelected,
+          "Deselect all clears the page and becomes Select all again",
+        );
+        await click(rows()[0].querySelector("input"));
+        await assert(
+          () => $("selection").textContent === "1",
+          "A chat is selected before protecting all",
+        );
+        await click($("protect-all"));
+        await wait(() => $("protected-count").textContent === "4");
+        await assert(
+          () =>
+            writes === 1 &&
+            shields().every((pressed) => pressed === "true") &&
+            $("selection").textContent === "0" &&
+            $("status").textContent === "Protected 4 chats." &&
+            $("protect-all").textContent === "Unprotect all" &&
+            $("protect-all").dataset.allProtected === "true",
+          "Protect all protects every chat on the page in one save and clears their selection",
+        );
+        await click($("protect-all"));
+        await wait(() => $("protected-count").textContent === "0");
+        await assert(
+          () =>
+            writes === 2 &&
+            shields().every((pressed) => pressed === "false") &&
+            $("status").textContent === "Unprotected 4 chats." &&
+            $("protect-all").textContent === "Protect all" &&
+            !$("protect-all").dataset.allProtected,
+          "When every chat is protected, the button unprotects them all in one save",
+        );
+        await click(rows()[1].querySelector(".lock"));
+        await wait(() => $("protected-count").textContent === "1");
+        await assert(
+          () => $("protect-all").textContent === "Protect all",
+          "With only some chats protected, the button still offers Protect all",
+        );
+        await click($("protect-all"));
+        await wait(() => $("protected-count").textContent === "4");
+        await assert(
+          () => $("status").textContent === "Protected 3 chats.",
+          "Protect all only counts the chats it changed",
+        );
+        await click($("protect-all"));
+        await wait(() => $("protected-count").textContent === "0");
+        await change("search", "recipe");
+        await wait(() => rows().length === 2);
+        await click($("protect-all"));
+        await wait(() => $("protected-count").textContent === "2");
+        await assert(
+          () =>
+            $("status").textContent === "Protected 2 chats." &&
+            storageFixture.data["chat-manager:protected:chatgpt:alpha"] ===
+              true &&
+            storageFixture.data["chat-manager:protected:chatgpt:beta"] ===
+              true &&
+            !("chat-manager:protected:chatgpt:gamma" in storageFixture.data),
+          "Protect all only changes the chats shown by the search",
+        );
+        await change("search", "");
+        await wait(() => rows().length === 4);
+        await assert(
+          () => $("protect-all").textContent === "Protect all",
+          "Clearing the search offers Protect all again for the rest",
+        );
+        storageFixture.writeDelayMs = 150;
+        await click($("protect-all"));
+        await assert(
+          () =>
+            $("protect-all").disabled &&
+            rows()[2].querySelector("input").disabled,
+          "Protect all and the affected checkboxes wait while saving",
+        );
+        await wait(() => $("protected-count").textContent === "4");
+        storageFixture.writeDelayMs = 0;
+        await assert(
+          () =>
+            !$("protect-all").disabled &&
+            $("status").textContent === "Protected 2 chats.",
+          "Protect all is usable again after saving",
+        );
+        document.getElementById("result").textContent =
+          "PASS: " + checks + " protect all checks";
+      } catch (error) {
+        document.getElementById("result").textContent = "FAIL: " + error.stack;
+      }
+    })();
+  </script>
+</body>

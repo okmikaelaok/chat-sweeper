@@ -5,6 +5,7 @@ import {
   type RefObject,
 } from "react";
 import { followAnchor } from "@/lib/position-dialog";
+import { useScrollbarWidth } from "@/lib/use-scrollbar-width";
 
 export type DialogPlacement = {
   open: boolean;
@@ -22,6 +23,7 @@ export function AnchoredDialog({ placement, ...props }: AnchoredDialogProps) {
   const open = placement?.open;
   const anchor = placement?.anchor;
   const bounds = placement?.bounds;
+  useScrollbarWidth(dialogRef);
 
   useLayoutEffect(() => {
     const dialog = dialogRef.current;

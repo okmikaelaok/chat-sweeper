@@ -25,10 +25,9 @@ export function positionDialog(
     width: width + "px",
     maxWidth: width + "px",
   });
-  const left = Math.max(
-    minLeft,
-    Math.min(button.right - width, maxRight - width),
-  );
+  const left = area
+    ? minLeft + (maxRight - minLeft - width) / 2
+    : Math.max(minLeft, Math.min(button.right - width, maxRight - width));
   const anchorTop = Math.max(
     topEdge + 12,
     Math.min(button.top, bottomEdge - 12),

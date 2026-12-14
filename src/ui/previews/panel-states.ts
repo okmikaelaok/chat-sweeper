@@ -54,6 +54,7 @@ const opened: Partial<PanelState> = {
   panelOpen: true,
   pager: {
     label: "Page 1 of 1",
+    caption: "Showing 1–12 of 12 chats · max 50 per page",
     previousDisabled: true,
     nextDisabled: true,
   },
@@ -97,6 +98,19 @@ export const panelStates = {
   tips: {
     ...selected,
     dialog: "tips",
+    viewLocked: true,
+    deleteControls: { disabled: true, busy: true, deleting: false },
+    selectAll: { checked: false, indeterminate: true, disabled: true },
+    scan: { disabled: true, busy: true },
+    list: {
+      rows: chatRows({ selected: ["preview-0"], locked: true }),
+      empty: null,
+      busy: false,
+    },
+  },
+  settings: {
+    ...selected,
+    dialog: "settings",
     viewLocked: true,
     deleteControls: { disabled: true, busy: true, deleting: false },
     selectAll: { checked: false, indeterminate: true, disabled: true },

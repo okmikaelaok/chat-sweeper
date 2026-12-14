@@ -178,6 +178,7 @@ const ChatRow = memo(
 
 export function ChatList({ store }: { store: PanelStore }) {
   const list = usePanelState(store, (state) => state.list);
+  const caption = usePanelState(store, (state) => state.pager.caption);
   const reveal = usePanelState(store, (state) => state.rowReveal);
   const listRef = useRef<HTMLDivElement>(null);
   useScrollbarWidth(listRef);
@@ -189,11 +190,16 @@ export function ChatList({ store }: { store: PanelStore }) {
   });
   return (
     <div ref={listRef} id="list" aria-busy={list?.busy}>
-      {list?.rows.length
-        ? list.rows.map((row) => (
+      {list?.rows.length ? (
+        <>
+          {caption && <p className="list-caption">{caption}</p>}
+          {list.rows.map((row) => (
             <ChatRow key={row.id} row={row} store={store} />
-          ))
-        : list?.empty && <p>{list.empty}</p>}
+          ))}
+        </>
+      ) : (
+        list?.empty && <p>{list.empty}</p>
+      )}
     </div>
   );
 }

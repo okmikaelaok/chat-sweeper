@@ -37,17 +37,18 @@
         }
         listeners.forEach((listener) => listener(changes, "local"));
       },
-      async remove(key) {
+      async remove(keys) {
         if (storageFixture.writeDelayMs)
           await new Promise((resolve) =>
             setTimeout(resolve, storageFixture.writeDelayMs),
           );
         if (storageFixture.failWrites) throw new Error("Write failure");
-        const oldValue = data[key];
-        delete data[key];
-        listeners.forEach((listener) =>
-          listener({ [key]: { oldValue } }, "local"),
-        );
+        const changes = {};
+        for (const key of [keys].flat()) {
+          changes[key] = { oldValue: data[key] };
+          delete data[key];
+        }
+        listeners.forEach((listener) => listener(changes, "local"));
       },
     },
   };

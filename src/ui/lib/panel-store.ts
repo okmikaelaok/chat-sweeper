@@ -59,6 +59,7 @@ export type ChatListModel = {
 
 export type Pager = {
   label: string;
+  caption: string;
   previousDisabled: boolean;
   nextDisabled: boolean;
 };
@@ -66,6 +67,11 @@ export type Pager = {
 export type SelectAll = {
   checked: boolean;
   indeterminate: boolean;
+  disabled: boolean;
+};
+
+export type ProtectAll = {
+  protect: boolean;
   disabled: boolean;
 };
 
@@ -93,6 +99,7 @@ export type PanelState = {
   pageSize: number;
   pager: Pager;
   selectAll: SelectAll;
+  protectAll: ProtectAll;
   scan: ScanControls;
   deletedNote: boolean;
 };
@@ -112,6 +119,7 @@ export type PanelActions = {
   toggleProtection: (id: string) => void;
   openChat: (event: MouseEvent, id: string) => void;
   selectAll: (checked: boolean) => void;
+  protectAll: () => void;
   previousPage: () => void;
   nextPage: () => void;
   clearDeleted: () => void;
@@ -154,8 +162,14 @@ export function createPanelStore(initialState: Partial<PanelState> = {}) {
     rowNudge: null,
     rowReveal: null,
     pageSize: 50,
-    pager: { label: "No chats", previousDisabled: false, nextDisabled: false },
+    pager: {
+      label: "No chats",
+      caption: "",
+      previousDisabled: false,
+      nextDisabled: false,
+    },
     selectAll: { checked: false, indeterminate: false, disabled: false },
+    protectAll: { protect: true, disabled: false },
     scan: { disabled: false, busy: false },
     deletedNote: false,
     ...initialState,
@@ -176,6 +190,7 @@ export function createPanelStore(initialState: Partial<PanelState> = {}) {
     toggleProtection: () => {},
     openChat: () => {},
     selectAll: () => {},
+    protectAll: () => {},
     previousPage: () => {},
     nextPage: () => {},
     clearDeleted: () => {},
@@ -275,6 +290,10 @@ export function createPanelStore(initialState: Partial<PanelState> = {}) {
     setSelectAll(selectAll: SelectAll) {
       if (!sameFields(state.selectAll, selectAll))
         replace({ ...state, selectAll });
+    },
+    setProtectAll(protectAll: ProtectAll) {
+      if (!sameFields(state.protectAll, protectAll))
+        replace({ ...state, protectAll });
     },
     setScan(scan: ScanControls) {
       if (!sameFields(state.scan, scan)) replace({ ...state, scan });
