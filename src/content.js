@@ -68,10 +68,31 @@
     });
   const chatId = site.id;
   const links = site.links;
+  function forgetChatsDeletedOnSite(present) {
+    const container = scroller();
+    let anchored = !container || container.scrollTop <= 4;
+    let missing = [];
+    for (const [id, chat] of chats) {
+      if (chat.unresolved) continue;
+      if (!present.has(id)) {
+        missing.push(id);
+        continue;
+      }
+      if (anchored)
+        for (const gone of missing) {
+          chats.delete(gone);
+          selected.delete(gone);
+        }
+      missing = [];
+      anchored = true;
+    }
+  }
   function discover({ prioritizeTop = false } = {}) {
     const seen = [];
+    const present = new Set();
     for (const link of links()) {
       const id = chatId(link);
+      present.add(id);
       const title = (
         link.querySelector(site.title)?.textContent ||
         link.getAttribute("title") ||
@@ -85,7 +106,9 @@
       chats.set(id, { id, title, url: site.url(link) });
       seen.push(id);
     }
-    if (prioritizeTop && seen.length) {
+    const sidebarVisible = links().some(visible);
+    if (sidebarVisible) forgetChatsDeletedOnSite(present);
+    if (prioritizeTop && sidebarVisible && seen.length) {
       const container = scroller();
       if (!container || container.scrollTop <= 4) {
         const ordered = new Map(seen.map((id) => [id, chats.get(id)]));

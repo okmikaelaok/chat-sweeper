@@ -124,8 +124,12 @@
         else original.item.setAttribute("href", chatUrl("saved-new"));
         await wait(
           () =>
-            $("count").textContent === "4" &&
+            $("count").textContent === "3" &&
             titles().includes("Saved new chat"),
+        );
+        await assert(
+          () => !titles().includes("Title changed without replacing a node"),
+          "A chat whose sidebar row now has a new ID is listed once",
         );
         await assert(
           () => streamingActive,
@@ -138,7 +142,7 @@
         );
         clearInterval(streaming);
         entry("just-added", "A newly inserted chat", { first: true });
-        await wait(() => $("count").textContent === "5");
+        await wait(() => $("count").textContent === "4");
         await assert(
           () => titles()[0] === "A newly inserted chat",
           "A newly inserted recent row is detected without closing the panel",
@@ -152,9 +156,60 @@
         await click($("launch"));
         await assert(
           () =>
-            $("count").textContent === "6" &&
+            $("count").textContent === "5" &&
             titles()[0] === "Chat created with panel closed",
           "Reopening refreshes current sidebar entries",
+        );
+        const siteRow = (id) =>
+          document.querySelector(`[data-testid="history-item-${id}"]`);
+        const middle = entry("deleted-middle", "Chat deleted in the middle", {
+          attach: false,
+        });
+        siteRow("third").before(middle.wrap);
+        await wait(() => $("count").textContent === "6");
+        await click(
+          $("list").querySelector(
+            '.chat[data-chat-id="deleted-middle"] input[type="checkbox"]',
+          ),
+        );
+        await wait(() => $("selection").textContent === "1");
+        middle.wrap.remove();
+        await wait(() => $("count").textContent === "5");
+        await assert(
+          () =>
+            !titles().includes("Chat deleted in the middle") &&
+            $("selection").textContent === "0",
+          "A chat deleted on the site leaves the list and the selection",
+        );
+        const top = entry("deleted-top", "Chat deleted at the top", {
+          first: true,
+        });
+        await wait(() => titles()[0] === "Chat deleted at the top");
+        top.wrap.remove();
+        await wait(() => $("count").textContent === "5");
+        await assert(
+          () => titles()[0] === "Chat created with panel closed",
+          "A chat deleted at the top of the site's sidebar leaves the list",
+        );
+        const sidebarHiddenDelete = entry("deleted-hidden", "Hidden delete", {
+          attach: false,
+        });
+        siteRow("third").before(sidebarHiddenDelete.wrap);
+        await wait(() => $("count").textContent === "6");
+        document.getElementById("sidebar").hidden = true;
+        sidebarHiddenDelete.wrap.remove();
+        window.dispatchEvent(new Event("focus"));
+        await pause(400);
+        await assert(
+          () => titles().includes("Hidden delete"),
+          "Chats are kept while the site's sidebar is hidden",
+        );
+        document.getElementById("sidebar").hidden = false;
+        window.dispatchEvent(new Event("focus"));
+        await wait(() => $("count").textContent === "5");
+        await assert(
+          () => !titles().includes("Hidden delete"),
+          "A chat deleted while the sidebar was hidden leaves the list once it is shown",
         );
         const sidebar = document.getElementById("sidebar"),
           rows = document.getElementById("rows");
@@ -344,8 +399,13 @@
           () => chatRow("fourth").classList.contains("current"),
           "Opening chats quickly one after another never reloads an earlier chat",
         );
-        document.querySelector('[data-testid="history-item-second"]').remove();
-        const fallbackOpen = chatRow("second").querySelector(".open-chat");
+        wrapped.remove();
+        await pause(400);
+        await assert(
+          () => chatRow("fourth"),
+          "A chat missing from the end of the loaded sidebar is kept, since older history may be unloaded",
+        );
+        const fallbackOpen = chatRow("fourth").querySelector(".open-chat");
         fallbackOpen.addEventListener(
           "click",
           (event) => event.preventDefault(),
