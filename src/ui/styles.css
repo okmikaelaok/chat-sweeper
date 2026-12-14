@@ -330,6 +330,8 @@ dialog::backdrop {
   --discovered-card-number: light-dark(#1d4cb0, var(--info));
   --selected-card-bg: light-dark(#eee5ff, var(--accent));
   --selected-card-number: light-dark(#5a2caa, var(--primary));
+  --deletion-progress-bar: var(--selected-card-number);
+  --deletion-progress-dots: var(--selected-card-number);
   --protected-card-bg: light-dark(#d6ffdc, var(--success-bg));
   --protected-card-number: light-dark(#0f6e33, var(--success));
   --chat-row-bg: var(--background);
@@ -1328,6 +1330,126 @@ fieldset.setting legend {
 
 #selection {
   color: var(--selected-card-number);
+}
+
+.status-counts > div:has(#selection) {
+  position: relative;
+  overflow: hidden;
+}
+
+.status-counts > div:has(#selection) > :not(.deletion-progress) {
+  position: relative;
+  z-index: 1;
+}
+
+.deletion-progress {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 10px;
+  width: calc(var(--deletion-done, 0) * 100%);
+  overflow: hidden;
+  transition: width 0.6s ease-out;
+}
+
+.deletion-progress .wave {
+  position: absolute;
+  left: 0;
+  max-width: none;
+  height: 12px;
+  fill: var(--deletion-progress-bar);
+}
+
+.deletion-progress .wave-back {
+  bottom: 1px;
+  opacity: 0.4;
+  animation:
+    wave-flow 2.6s linear infinite reverse,
+    wave-bob 1.9s ease-in-out infinite alternate;
+}
+
+.deletion-progress .wave-front {
+  bottom: -2px;
+  animation:
+    wave-flow 1.8s linear infinite,
+    wave-bob 1.4s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes wave-flow {
+  to {
+    transform: translateX(calc(-1 * var(--period)));
+  }
+}
+
+@keyframes wave-bob {
+  to {
+    translate: 0 1.5px;
+  }
+}
+
+.progress-dots {
+  display: inline-flex;
+  gap: 3px;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+
+.progress-dots i {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--deletion-progress-dots);
+  animation: progress-dot 1s ease-in-out infinite;
+}
+
+.progress-dots i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.progress-dots i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes progress-dot {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: translateY(0);
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+}
+
+.status-text {
+  display: inline-block;
+  animation: status-in 0.2s ease-out;
+}
+
+.status-text.status-problem {
+  animation: shake 0.3s ease-in-out;
+}
+
+@keyframes status-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+#scan[data-scanning] svg {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .control-panel {

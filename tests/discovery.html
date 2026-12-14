@@ -256,6 +256,14 @@
           () => $("status").textContent.includes("Checking for new chats"),
           "Load more reports its new-chat phase first",
         );
+        await assert(
+          () =>
+            getComputedStyle($("scan").querySelector("svg")).animationName ===
+              "spin" &&
+            getComputedStyle($("status").querySelector(".status-text"))
+              .animationName === "status-in",
+          "Load more spins its icon and the new status message fades in",
+        );
         await wait(() => olderRequested && !$("scan").disabled);
         scanMode = false;
         clearInterval(scrollMonitor);
@@ -278,6 +286,14 @@
         await assert(
           () => $("status").textContent === "Scan stopped.",
           "Stop remains available during the scan",
+        );
+        await assert(
+          () =>
+            getComputedStyle($("scan").querySelector("svg")).animationName ===
+              "none" &&
+            getComputedStyle($("status").querySelector(".status-text"))
+              .animationName === "shake",
+          "The Load more icon stops spinning and a stopped scan shakes the status",
         );
         sidebar.style.height = "auto";
         rows.style.paddingBottom = "0";

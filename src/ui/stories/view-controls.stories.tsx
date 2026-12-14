@@ -37,12 +37,18 @@ export const FilteredAndSorted: Story = {
 };
 
 export const Scanning: Story = {
-  args: { scan: { disabled: false, busy: true } },
+  args: { running: true, scan: { disabled: false, busy: true } },
 };
 
 export const Deleting: Story = {
   args: {
     running: true,
+    counts: {
+      discovered: 24,
+      selected: 5,
+      protected: 3,
+      deletion: { done: 2, total: 5 },
+    },
     viewLocked: true,
     scan: { disabled: true, busy: true },
   },

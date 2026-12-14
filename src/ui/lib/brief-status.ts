@@ -24,6 +24,13 @@ const summaries: [RegExp, string][] = [
   [/^Theme preference/i, "Theme preference unavailable."],
 ];
 
+const problem =
+  /stopped|failed|unavailable|not found|missing|not recognised|^Close the open/i;
+
+export function isProblemStatus(brief: string) {
+  return problem.test(brief);
+}
+
 function fits(value: string) {
   return (
     value.split(/\s+/).filter(Boolean).length <= 5 &&

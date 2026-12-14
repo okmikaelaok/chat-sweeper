@@ -855,9 +855,52 @@
           () => !$("delete-dialog").open && !$("stop").disabled,
           "With confirmation switched off, deleting 2 or more chats starts straight away",
         );
+        await assert(
+          () =>
+            $("selection-metric-label").textContent === "Deleted" &&
+            $("selection-metric-label").querySelectorAll(".progress-dots i")
+              .length === 3 &&
+            getComputedStyle(
+              $("selection-metric-label").querySelector(".progress-dots i"),
+            ).animationName === "progress-dot" &&
+            $("selection").parentElement.querySelector(".deletion-progress"),
+          "While deleting, the Deleted label shows animated dots and the card shows a progress bar",
+        );
+        await wait(() => deleted.length >= 1);
+        await assert(() => {
+          const card = $("selection").parentElement,
+            bar = card.querySelector(".deletion-progress");
+          const [done, total] = $("selection")
+            .textContent.split("/")
+            .map(Number);
+          return (
+            done > 0 &&
+            Number(bar?.style.getPropertyValue("--deletion-done")) ===
+              done / total
+          );
+        }, "The progress bar fills in proportion to chats deleted");
+        await assert(() => {
+          const bar =
+            $("selection").parentElement.querySelector(".deletion-progress");
+          return (
+            bar &&
+            bar.querySelectorAll(".wave").length === 2 &&
+            [...bar.querySelectorAll(".wave")].every((wave) =>
+              getComputedStyle(wave).animationName.includes("wave-flow"),
+            )
+          );
+        }, "The progress bar flows like two layers of waves");
         await wait(() => deleted.length === 2);
         await click($("stop"));
         await wait(finished);
+        await assert(
+          () =>
+            !$("selection-metric-label").querySelector(".progress-dots") &&
+            !ui.querySelector(".deletion-progress") &&
+            getComputedStyle($("status").querySelector(".status-text"))
+              .animationName === "shake",
+          "After Stop the dots and progress bar go away and the stopped status shakes",
+        );
         await assert(
           () => deleted.length === 2 && $("count").textContent === "1",
           "Stop prevents next chat deletion",

@@ -23,6 +23,11 @@ const colorTokens = {
   discoveredCardNumber: ["--discovered-card-number", "Discovered number color"],
   selectedCardBg: ["--selected-card-bg", "Selected card background"],
   selectedCardNumber: ["--selected-card-number", "Selected number color"],
+  deletionProgressBar: ["--deletion-progress-bar", "Deletion progress bar"],
+  deletionProgressDots: [
+    "--deletion-progress-dots",
+    "Deletion dots beside Deleted",
+  ],
   protectedCardBg: ["--protected-card-bg", "Protected card background"],
   protectedCardNumber: ["--protected-card-number", "Protected number color"],
 } as const;
