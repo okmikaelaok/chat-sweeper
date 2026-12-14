@@ -133,6 +133,19 @@ globalThis.ChatSites = (() => {
         return null;
       }
     }
+    function closedProjects() {
+      if (gemini) return 0;
+      const folders = new Set(),
+        opened = new Set();
+      for (const link of document.querySelectorAll("a[href]")) {
+        if (!inSidebar(link) || link.origin !== origin) continue;
+        const folder = projectId(link);
+        if (folder) folders.add(folder);
+        const chatIn = link.pathname.match(/^\/g\/(g-p-[\w-]+)\/c\//)?.[1];
+        if (chatIn) opened.add(chatIn);
+      }
+      return [...folders].filter((folder) => !opened.has(folder)).length;
+    }
     function menu(el) {
       let current = row(el);
       for (let i = 0; current && i < 5; i++, current = current.parentElement) {
@@ -174,7 +187,9 @@ globalThis.ChatSites = (() => {
       return (
         "No chats detected. Expand " +
         config.name +
-        "’s sidebar and Recent chats, then try Load more chats. Refresh the page after updating ChatSweeper."
+        "’s sidebar and Recent chats" +
+        (gemini ? "" : ", plus Projects and each project folder") +
+        ", then try Load more chats. Refresh the page after updating ChatSweeper."
       );
     }
     function isRelevantMutation(record) {
@@ -202,6 +217,7 @@ globalThis.ChatSites = (() => {
       urlForId,
       currentId: () => hrefId(loc.href),
       emptyMessage,
+      closedProjects,
       isRelevantMutation,
     };
   }

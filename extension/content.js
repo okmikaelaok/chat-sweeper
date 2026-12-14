@@ -25,7 +25,8 @@
     needsSidebarRefresh = false;
   const REOPEN_KEY = "chatsweeper:reopen-panel";
   let openRequestedAt = 0;
-  let sidebarShown = null;
+  let sidebarShown = null,
+    closedFolders = 0;
   const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   const visible = (el) => !!el && el.getClientRects().length > 0;
   const status = (message, source = null, detail = message) =>
@@ -122,8 +123,10 @@
   }
   function updateSidebarNotice() {
     const shown = links().some(visible);
-    if (shown === sidebarShown) return;
+    const closed = shown ? site.closedProjects() : 0;
+    if (shown === sidebarShown && closed === closedFolders) return;
     sidebarShown = shown;
+    closedFolders = closed;
     if (busy || deletionRun) return;
     if (!shown)
       status(
@@ -132,6 +135,13 @@
               site.name +
               "’s sidebar to update it."
           : site.emptyMessage(),
+        "sidebar",
+      );
+    else if (closed)
+      status(
+        "Closed project folders hide their chats. Open Projects and each project folder in " +
+          site.name +
+          "’s sidebar to list them.",
         "sidebar",
       );
     else if (panel.get().status.source === "sidebar")

@@ -440,6 +440,35 @@
           () => $("status").textContent === "",
           "Reopening the sidebar clears the sidebar notice",
         );
+        if (provider === "chatgpt") {
+          const folder = document.createElement("a");
+          folder.href = origin + "/g/g-p-trip/project";
+          folder.textContent = "Trip planning";
+          rows.prepend(folder);
+          await wait(
+            () => $("status").textContent === "Open project folders to list.",
+          );
+          await assert(
+            () => $("status").title.includes("project folder"),
+            "A closed project folder is reported in Status",
+          );
+          const insideFolder = document.createElement("a");
+          insideFolder.href = origin + "/g/g-p-trip/c/packing-list";
+          insideFolder.textContent = "Packing list";
+          folder.after(insideFolder);
+          await wait(
+            () => $("status").textContent !== "Open project folders to list.",
+          );
+          await assert(
+            () =>
+              titles().includes("Packing list") &&
+              $("status").textContent === "",
+            "Opening the project folder lists its chats and clears the notice",
+          );
+          folder.remove();
+          insideFolder.remove();
+          await wait(() => !titles().includes("Packing list"));
+        }
         const reload = async () => {
           document.getElementById("chatsweeper-root").remove();
           await new Promise((resolve) => {
