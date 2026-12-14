@@ -345,10 +345,10 @@ dialog::backdrop {
   --chat-current-outline: var(--foreground);
   --chat-protected-border: light-dark(#2fbe1d, var(--success));
   --chat-protected-state: light-dark(#258e18, var(--success));
-  --chat-shield-bg: light-dark(#258e18, var(--success-bg));
+  --chat-shield-bg: light-dark(#27871a, #154124);
   --chat-shield-icon: light-dark(#d6ffdc, var(--success));
-  --chat-shield-border: light-dark(#2fbe1d, var(--success-border));
-  --chat-shield-hover-bg: var(--accent);
+  --chat-shield-border: light-dark(#2fbe1d, var(--success));
+  --chat-shield-hover-bg: var(--background);
   --chat-shield-hover-icon: var(--primary);
   --chat-shield-hover-border: var(--primary);
   --chat-deleted-bg: var(--danger-bg);
@@ -1155,7 +1155,7 @@ fieldset.setting legend {
 
 #panel .open-chat:hover {
   border-color: var(--primary);
-  background: var(--accent);
+  background: var(--background);
   color: var(--primary);
 }
 
