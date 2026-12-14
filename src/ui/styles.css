@@ -343,11 +343,14 @@ dialog::backdrop {
   --chat-selected-bg: var(--accent);
   --chat-selected-border: var(--primary);
   --chat-current-outline: var(--foreground);
-  --chat-protected-border: var(--success);
-  --chat-protected-state: var(--success);
-  --chat-shield-bg: var(--success-bg);
-  --chat-shield-icon: var(--success);
-  --chat-shield-border: var(--success-border);
+  --chat-protected-border: light-dark(#2fbe1d, var(--success));
+  --chat-protected-state: light-dark(#258e18, var(--success));
+  --chat-shield-bg: light-dark(#258e18, var(--success-bg));
+  --chat-shield-icon: light-dark(#d6ffdc, var(--success));
+  --chat-shield-border: light-dark(#2fbe1d, var(--success-border));
+  --chat-shield-hover-bg: var(--accent);
+  --chat-shield-hover-icon: var(--primary);
+  --chat-shield-hover-border: var(--primary);
   --chat-deleted-bg: var(--danger-bg);
   --chat-deleted-border: var(--danger-border);
   --chat-deleted-state: var(--danger);
@@ -1538,8 +1541,13 @@ dialog a {
     border-color: var(--chat-protected-border);
   }
 
-  & #panel .lock[aria-pressed="true"],
-  & #panel .lock:enabled:hover {
+  & #panel .lock:enabled:not([aria-pressed="true"]):hover {
+    color: var(--chat-shield-hover-icon);
+    background: var(--chat-shield-hover-bg);
+    border-color: var(--chat-shield-hover-border) !important;
+  }
+
+  & #panel .lock[aria-pressed="true"] {
     color: var(--chat-shield-icon);
     background: var(--chat-shield-bg);
     border-color: var(--chat-shield-border) !important;

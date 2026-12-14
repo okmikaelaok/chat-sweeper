@@ -109,6 +109,18 @@ const colorTokens = {
   chatShieldBg: ["--chat-shield-bg", "Protect button background"],
   chatShieldIcon: ["--chat-shield-icon", "Protect button icon"],
   chatShieldBorder: ["--chat-shield-border", "Protect button border"],
+  chatShieldHoverBg: [
+    "--chat-shield-hover-bg",
+    "Protect button hover background",
+  ],
+  chatShieldHoverIcon: [
+    "--chat-shield-hover-icon",
+    "Protect button hover icon",
+  ],
+  chatShieldHoverBorder: [
+    "--chat-shield-hover-border",
+    "Protect button hover border",
+  ],
   chatDeletedBg: ["--chat-deleted-bg", "Deleted row background"],
   chatDeletedBorder: ["--chat-deleted-border", "Deleted row border"],
   chatDeletedState: ["--chat-deleted-state", "Deleted label color"],

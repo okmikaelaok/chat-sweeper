@@ -248,9 +248,26 @@
         await assert(
           () =>
             protectedStyle.boxShadow === "none" &&
-            protectedStyle.borderTopColor === tokenRgb("--success") &&
-            protectedStyle.borderLeftColor === tokenRgb("--success"),
+            protectedStyle.borderTopColor ===
+              tokenRgb("--chat-protected-border") &&
+            protectedStyle.borderLeftColor ===
+              tokenRgb("--chat-protected-border"),
           "Protected chats have a full green border instead of a side stripe",
+        );
+        const restingShield = document.createElement("button");
+        restingShield.className = "lock";
+        restingShield.setAttribute("aria-pressed", "false");
+        protectedRow.append(restingShield);
+        await assert(
+          () =>
+            getComputedStyle(protectedRow.querySelector(".lock")).color ===
+              tokenRgb("--chat-shield-icon") &&
+            getComputedStyle(restingShield).backgroundColor !==
+              tokenRgb("--chat-shield-bg") &&
+            usedColor(root, "var(--chat-shield-hover-bg, rgb(1, 2, 3))") !==
+              "rgb(1, 2, 3)" &&
+            tokenRgb("--chat-shield-hover-bg") !== tokenRgb("--chat-shield-bg"),
+          "Only a pressed shield uses the protected colors; hover has its own",
         );
         protectedRow.remove();
         const deletingRow = document.createElement("div");
