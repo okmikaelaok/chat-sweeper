@@ -5,6 +5,6 @@ export function useNudge(nudge: number, onNudge: () => void) {
   useLayoutEffect(() => {
     if (nudge === last.current) return;
     last.current = nudge;
-    onNudge();
+    if (nudge) onNudge();
   }, [nudge]);
 }

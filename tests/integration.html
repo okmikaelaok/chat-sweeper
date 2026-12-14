@@ -504,6 +504,25 @@
           () => protectedTip.hidden,
           "Escape closes the protected tooltip",
         );
+        protectedCheck.classList.remove("shake");
+        await change("search", "");
+        const secondRow = [...$("list").querySelectorAll(".chat")].find(
+          (row) => !row.contains(protectedCheck),
+        );
+        await click(secondRow.querySelector(".lock"));
+        await wait(() => $("list").getAttribute("aria-busy") === "false");
+        await click(secondRow.querySelector(".chat-label"));
+        await assert(
+          () =>
+            secondRow.querySelector("input").classList.contains("shake") &&
+            !protectedCheck.classList.contains("shake") &&
+            protectedTip.hidden,
+          "Clicking another protected chat shakes only that chat, not the one clicked before",
+        );
+        await click(secondRow.querySelector(".lock"));
+        await wait(() => $("list").getAttribute("aria-busy") === "false");
+        await change("search", "First");
+        $("panel").scrollTop = protectedScroll;
         await change("filter", "protected");
         await assert(
           () => listTitles().join() === "First chat" && !$("savedProtection"),
