@@ -118,7 +118,7 @@ npm test
 npm run package
 ```
 
-React, shadcn/ui components, Tailwind CSS and Lucide icons are bundled locally at build time; the panel and welcome page render with React in the browser. `npm run storybook` shows the panel's preview states in Storybook, which is experimental and a work in progress ([Storybook guide →](.storybook/README.md)). [Development details →](docs/DEVELOPMENT.md)
+React, shadcn/ui components, Tailwind CSS and Lucide icons are bundled locally at build time; the panel and welcome page render with React in the browser. `npm run storybook` runs the built extension on a demo chat site in Storybook, with a control for every light theme color; it is experimental and a work in progress ([Storybook guide →](.storybook/README.md)). [Development details →](docs/DEVELOPMENT.md)
 
 ## License & Credits
 
