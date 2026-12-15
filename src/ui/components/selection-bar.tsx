@@ -24,6 +24,7 @@ export function SelectionBar({ store }: { store: PanelStore }) {
   const protectAll = usePanelState(store, (state) => state.protectAll);
   const allSelected = selectAll.checked;
   const allProtected = !protectAll.protect;
+  const shortLabel = pager.label.replace(/^Page /, "pg ");
 
   return (
     <div id="selection-bar" className="list-toolbar">
@@ -79,7 +80,16 @@ export function SelectionBar({ store }: { store: PanelStore }) {
           <ChevronLeft />
         </Button>
         <span id="page-info" role="status" aria-live="polite">
-          {pager.label}
+          {shortLabel === pager.label ? (
+            pager.label
+          ) : (
+            <>
+              <span className="page-short" aria-hidden="true">
+                {shortLabel}
+              </span>
+              <span className="sr-only">{pager.label}</span>
+            </>
+          )}
         </span>
         <Button
           id="next-page"

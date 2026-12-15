@@ -398,6 +398,8 @@
         ambiguous.remove();
         const ui = document.getElementById("chatsweeper-root").shadowRoot;
         const $ = (id) => ui.getElementById(id);
+        const pageInfo = () =>
+          $("page-info").querySelector(".sr-only")?.textContent;
         const filterDot = (value) =>
           $("filter").querySelector(`option[value="${value}"] .option-dot`);
         const tokenColor = (name) => {
@@ -673,6 +675,27 @@
           () => !filterDot("protected"),
           "Unprotecting a chat does not add a dot",
         );
+        await click($("list").querySelector(".lock"));
+        await wait(() => $("list").getAttribute("aria-busy") === "false");
+        await assert(
+          () => filterDot("protected"),
+          "Protecting a chat from All chats adds the dot",
+        );
+        await click($("list").querySelector(".lock"));
+        await wait(() => $("list").getAttribute("aria-busy") === "false");
+        await assert(
+          () => !filterDot("protected"),
+          "Unprotecting that chat before opening Protected removes the dot again",
+        );
+        await click($("protect-all"));
+        await wait(() => $("list").getAttribute("aria-busy") === "false");
+        await wait(() => filterDot("protected"));
+        await click($("protect-all"));
+        await wait(() => $("list").getAttribute("aria-busy") === "false");
+        await assert(
+          () => !filterDot("protected"),
+          "Protect all followed by Unprotect all leaves no dot",
+        );
         await change("search", "");
         await click($("about"));
         await assert(
@@ -821,6 +844,15 @@
             ) < 1
           );
         }, "Settings lines up with About: same edges and width, centered in the panel, below its button, close buttons in line even when About scrolls");
+        await assert(() => {
+          const panelClose = $("close").getBoundingClientRect();
+          const settingsClose = $("settings-close").getBoundingClientRect();
+          return [aboutClose, settingsClose].every(
+            (box) =>
+              box.width === panelClose.width &&
+              box.height === panelClose.height,
+          );
+        }, "About and Settings close buttons are the same size as the panel's close button");
         $("settings-dialog").dispatchEvent(new Event("close"));
         await assert(
           () => $("settings-dialog").open,
@@ -1141,13 +1173,9 @@
         await assert(
           () =>
             $("selection-metric-label").textContent === "Deleted" &&
-            $("selection-metric-label").querySelectorAll(".progress-dots i")
-              .length === 3 &&
-            getComputedStyle(
-              $("selection-metric-label").querySelector(".progress-dots i"),
-            ).animationName === "progress-dot" &&
+            !$("selection-metric-label").querySelector(".progress-dots") &&
             $("selection").parentElement.querySelector(".deletion-progress"),
-          "While deleting, the Deleted label shows animated dots and the card shows a progress bar",
+          "While deleting, the card reads Deleted without dots and shows a progress bar",
         );
         await wait(() => deleted.length >= 1);
         await assert(() => {
@@ -1167,12 +1195,12 @@
             $("selection").parentElement.querySelector(".deletion-progress");
           return (
             bar &&
-            bar.querySelectorAll(".wave").length === 2 &&
+            bar.querySelectorAll(".wave").length === 1 &&
             [...bar.querySelectorAll(".wave")].every((wave) =>
               getComputedStyle(wave).animationName.includes("wave-flow"),
             )
           );
-        }, "The progress bar flows like two layers of waves");
+        }, "The progress bar flows as a single wave");
         await wait(() => deleted.length === 2);
         await click($("stop"));
         await wait(finished);
@@ -1189,7 +1217,7 @@
             !ui.querySelector(".deletion-progress") &&
             getComputedStyle($("status").querySelector(".status-text"))
               .animationName === "shake",
-          "After Stop the dots and progress bar go away and the stopped status shakes",
+          "After Stop the progress bar goes away and the stopped status shakes",
         );
         await assert(
           () => deleted.length === 2 && $("count").textContent === "1",
@@ -1242,8 +1270,7 @@
         );
         await assert(
           () =>
-            $("page-info").textContent.includes("Page 1 of 3") &&
-            $("previous-page").disabled,
+            pageInfo().includes("Page 1 of 3") && $("previous-page").disabled,
           "First-page range and controls are correct",
         );
         await click($("all"));
@@ -1255,7 +1282,7 @@
         await assert(
           () =>
             $("list").querySelectorAll(".chat").length === 50 &&
-            $("page-info").textContent.includes("Page 2 of 3"),
+            pageInfo().includes("Page 2 of 3"),
           "Second page renders its own 50 chats",
         );
         await assert(
@@ -1298,7 +1325,7 @@
         await assert(
           () =>
             $("list").querySelectorAll(".chat").length === 5 &&
-            $("page-info").textContent === "Page 5 of 5" &&
+            pageInfo() === "Page 5 of 5" &&
             ui.querySelector(".list-caption")?.textContent ===
               "Showing 101–105 of 105 chats · max 25 per page",
           "Changing chats per page keeps the same chats in view",
@@ -1318,7 +1345,7 @@
         await assert(
           () =>
             $("list").querySelectorAll(".chat").length === 100 &&
-            $("page-info").textContent === "Page 1 of 2" &&
+            pageInfo() === "Page 1 of 2" &&
             ui.querySelector(".list-caption")?.textContent ===
               "Showing 1–100 of 105 chats · max 100 per page",
           "100 chats per page renders 100 rows",
@@ -1514,7 +1541,7 @@
             visible:
               bounds.top >= viewport.top - 1 &&
               bounds.bottom <= viewport.bottom + 1,
-            page: $("page-info").textContent,
+            page: pageInfo(),
           });
           assertNow(
             active.dataset.state === "deleting",

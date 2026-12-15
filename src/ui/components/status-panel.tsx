@@ -3,36 +3,31 @@ import { Card } from "@/components/ui/card";
 import { briefStatus, isProblemStatus } from "@/lib/brief-status";
 import type { PanelStore } from "@/lib/panel-store";
 
-function wavePath(period: number, periods: number) {
-  let path = `M0 4 Q${period / 4} 1 ${period / 2} 4`;
-  for (let half = 2; half <= periods * 2; half++)
-    path += ` T${(half * period) / 2} 4`;
+const WAVE_PERIOD = 20;
+const WAVE_PERIODS = 22;
+const WAVE_WIDTH = WAVE_PERIOD * WAVE_PERIODS;
+
+function wavePath() {
+  let path = `M0 4 Q${WAVE_PERIOD / 4} 1 ${WAVE_PERIOD / 2} 4`;
+  for (let half = 2; half <= WAVE_PERIODS * 2; half++)
+    path += ` T${(half * WAVE_PERIOD) / 2} 4`;
   return `${path} V12 H0 Z`;
 }
 
-const waves = [
-  { className: "wave wave-back", period: 28, periods: 16 },
-  { className: "wave wave-front", period: 20, periods: 22 },
-];
-
-function DeletionWaves() {
-  return waves.map(({ className, period, periods }) => (
+function DeletionWave() {
+  return (
     <svg
-      key={className}
-      className={className}
-      width={period * periods}
+      className="wave"
+      width={WAVE_WIDTH}
       height="12"
-      viewBox={`0 0 ${period * periods} 12`}
+      viewBox={`0 0 ${WAVE_WIDTH} 12`}
       style={
-        {
-          "--period": `${period}px`,
-          width: period * periods,
-        } as CSSProperties
+        { "--period": `${WAVE_PERIOD}px`, width: WAVE_WIDTH } as CSSProperties
       }
     >
-      <path d={wavePath(period, periods)} />
+      <path d={wavePath()} />
     </svg>
-  ));
+  );
 }
 
 export function StatusPanel({ store }: { store: PanelStore }) {
@@ -83,13 +78,6 @@ export function StatusPanel({ store }: { store: PanelStore }) {
           <Card aria-atomic="true">
             <dt id="selection-metric-label">
               {deletion ? "Deleted" : "Selected"}
-              {deletion && (
-                <span className="progress-dots" aria-hidden="true">
-                  <i />
-                  <i />
-                  <i />
-                </span>
-              )}
             </dt>
             <dd id="selection">
               {deletion
@@ -108,7 +96,7 @@ export function StatusPanel({ store }: { store: PanelStore }) {
                   } as CSSProperties
                 }
               >
-                <DeletionWaves />
+                <DeletionWave />
               </span>
             )}
           </Card>

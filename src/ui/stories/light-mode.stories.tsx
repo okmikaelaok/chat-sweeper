@@ -39,7 +39,6 @@ const groups: Record<string, Record<string, string>> = {
     "--protected-card-bg": "Protected card background",
     "--protected-card-number": "Protected number",
     "--deletion-progress-bar": "Deletion progress waves",
-    "--deletion-progress-dots": "Deletion progress dots",
   },
   Buttons: {
     "--scan-bg": "Load more background",

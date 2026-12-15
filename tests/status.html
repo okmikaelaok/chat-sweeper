@@ -111,15 +111,15 @@
           "Status empties again when no chat is protected",
         );
         const fieldHeight = $("filter").getBoundingClientRect().height;
-        const scanHeight = $("scan").getBoundingClientRect().height;
+        const selectAllHeight = $("all").getBoundingClientRect().height;
         await assert(
           () =>
             $("status-label").getBoundingClientRect().height <
               fieldHeight * 0.6 &&
             getComputedStyle($("status-label")).backgroundColor ===
               "rgba(0, 0, 0, 0)" &&
-            $("status").getBoundingClientRect().height === scanHeight,
-          "Status label is compact text without a background, and the empty message line is as tall as Load more chats",
+            $("status").getBoundingClientRect().height === selectAllHeight,
+          "Status label is compact text without a background, and the empty message line is as tall as Select all",
         );
         await assert(() => {
           const shown = (id) =>
@@ -172,7 +172,7 @@
           const center = (box) => box.left + box.width / 2;
           return (
             label.bottom <= message.top &&
-            message.height === scanHeight &&
+            message.height === selectAllHeight &&
             Math.abs(panel.height - emptyStatusHeight) < 1 &&
             Math.abs(center(label) - center(panel)) < 1 &&
             getComputedStyle($("status")).textAlign === "center" &&

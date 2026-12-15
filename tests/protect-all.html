@@ -90,7 +90,13 @@
             ["protect-all", "page-info", "next-page"].every(
               (id) => Math.abs(middle(id) - middle("all")) <= 2,
             ) &&
-            $("page-info").textContent === "Page 1 of 1",
+            $("page-info").querySelector(".page-short")?.textContent ===
+              "pg 1 of 1" &&
+            $("page-info")
+              .querySelector(".page-short")
+              .getAttribute("aria-hidden") === "true" &&
+            $("page-info").querySelector(".sr-only")?.textContent ===
+              "Page 1 of 1",
           "Select all and Protect all are icon buttons on one row with the page label",
         );
         await assert(() => {

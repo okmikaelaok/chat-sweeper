@@ -337,7 +337,6 @@ dialog::backdrop {
   --bulk-protected-border: light-dark(#27871a, var(--chat-protected-border));
   --bulk-protected-text: light-dark(#0b3d14, var(--protected-card-number));
   --deletion-progress-bar: var(--selected-card-number);
-  --deletion-progress-dots: var(--selected-card-number);
   --protected-card-bg: light-dark(#d6ffdc, var(--success-bg));
   --protected-card-number: light-dark(#0f6e33, var(--success));
   --list-caption-color: var(--muted-foreground);
@@ -1426,7 +1425,7 @@ fieldset.setting legend {
   overflow: visible;
   overflow-wrap: break-word;
   text-align: center;
-  min-height: var(--field-height);
+  min-height: var(--page-control-size);
 }
 
 .status-counts {
@@ -1485,21 +1484,10 @@ fieldset.setting legend {
 .deletion-progress .wave {
   position: absolute;
   left: 0;
+  bottom: -2px;
   max-width: none;
   height: 12px;
   fill: var(--deletion-progress-bar);
-}
-
-.deletion-progress .wave-back {
-  bottom: 1px;
-  opacity: 0.4;
-  animation:
-    wave-flow 2.6s linear infinite reverse,
-    wave-bob 1.9s ease-in-out infinite alternate;
-}
-
-.deletion-progress .wave-front {
-  bottom: -2px;
   animation:
     wave-flow 1.8s linear infinite,
     wave-bob 1.4s ease-in-out infinite alternate-reverse;
@@ -1514,41 +1502,6 @@ fieldset.setting legend {
 @keyframes wave-bob {
   to {
     translate: 0 1.5px;
-  }
-}
-
-.progress-dots {
-  display: inline-flex;
-  gap: 3px;
-  margin-left: 6px;
-  vertical-align: middle;
-}
-
-.progress-dots i {
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: var(--deletion-progress-dots);
-  animation: progress-dot 1s ease-in-out infinite;
-}
-
-.progress-dots i:nth-child(2) {
-  animation-delay: 0.15s;
-}
-
-.progress-dots i:nth-child(3) {
-  animation-delay: 0.3s;
-}
-
-@keyframes progress-dot {
-  0%,
-  100% {
-    opacity: 0.25;
-    transform: translateY(0);
-  }
-  40% {
-    opacity: 1;
-    transform: translateY(-2px);
   }
 }
 
@@ -1711,8 +1664,8 @@ dialog a {
 
 #about-close,
 #settings-close {
-  width: 38px;
-  height: 38px;
+  width: var(--header-control-size);
+  height: var(--header-control-size);
   flex-shrink: 0;
 }
 

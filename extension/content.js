@@ -15,6 +15,7 @@
   const chats = new Map();
   const deletedChats = new Map();
   const filterNews = new Set();
+  const newlyProtected = new Set();
   const selected = new Set();
   const savingProtection = new Set();
   let pageSize = 50;
@@ -225,7 +226,11 @@
     );
     const deletedView = !deletionRun && panel.get().view.filter === "deleted";
     panel.setDeletedNote(deletedView && deletedChats.size > 0);
-    panel.setFilterDots([...filterNews]);
+    for (const id of newlyProtected)
+      if (!protection.has(id)) newlyProtected.delete(id);
+    panel.setFilterDots(
+      newlyProtected.size ? [...filterNews, "protected"] : [...filterNews],
+    );
     panel.setClearList(
       deletedView ? { disabled: busy || !deletedChats.size } : null,
     );
@@ -363,6 +368,10 @@
   function addFilterNews(filter) {
     if (panel.get().view.filter !== filter) filterNews.add(filter);
   }
+  function noteProtected(ids) {
+    if (panel.get().view.filter === "protected") return;
+    for (const id of ids) newlyProtected.add(id);
+  }
   async function setProtection(id, protect) {
     if (busy || deletionRun || !protection.ready || savingProtection.has(id))
       return;
@@ -371,7 +380,7 @@
     render();
     try {
       await protection.set(id, protect);
-      if (protect) addFilterNews("protected");
+      if (protect) noteProtected([id]);
     } catch (e) {
       protectionError(e);
     } finally {
@@ -396,7 +405,7 @@
     render();
     try {
       await protection.setMany(changed, protect);
-      if (protect) addFilterNews("protected");
+      if (protect) noteProtected(changed);
       status(
         (protect ? "Protected " : "Unprotected ") +
           changed.length +
@@ -466,6 +475,7 @@
     changeView: (change) => {
       panel.setView(change);
       if (change.filter) filterNews.delete(change.filter);
+      if (change.filter === "protected") newlyProtected.clear();
       currentPage = 0;
       status("", "sort");
       if ("sort" in change) discover();
