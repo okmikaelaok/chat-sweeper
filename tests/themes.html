@@ -135,6 +135,36 @@
           () => root.querySelectorAll("svg.lucide").length >= 10,
           "Bundled Lucide icons present",
         );
+        const hoverRulesFor = (element) => {
+          const found = [];
+          const walk = (rules) => {
+            for (const rule of rules) {
+              if (rule.cssRules) walk(rule.cssRules);
+              for (const selector of rule.selectorText?.split(",") ?? [])
+                if (selector.includes(":hover"))
+                  try {
+                    if (element.matches(selector.replace(/:hover/g, "")))
+                      found.push(selector.trim());
+                  } catch {}
+            }
+          };
+          for (const sheet of [...root.styleSheets, ...root.adoptedStyleSheets])
+            walk(sheet.cssRules);
+          return found;
+        };
+        await assert(
+          () =>
+            hoverRulesFor(root.getElementById("panel").querySelector("button"))
+              .length > 0 &&
+            hoverRulesFor(root.getElementById("launch")).length === 0,
+          "The closed ChatSweeper button has no hover effect",
+        );
+        await assert(() => {
+          const logo = root
+            .querySelector("#launch .brand-icon")
+            .getBoundingClientRect();
+          return logo.width === 28 && logo.height === 28;
+        }, "The closed ChatSweeper button shows a 28px logo");
         await click(root.getElementById("launch"));
         await assert(
           () =>

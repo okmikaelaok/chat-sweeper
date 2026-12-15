@@ -84,7 +84,9 @@
             $("all").textContent === "Select all" &&
             $("all").querySelector("svg") &&
             $("protect-all").textContent === "Protect all" &&
-            $("protect-all").querySelector("svg") &&
+            $("protect-all")
+              .querySelector("svg")
+              ?.classList.contains("lucide-shield-check") &&
             $("protect-all").getBoundingClientRect().left >=
               $("all").getBoundingClientRect().right &&
             ["protect-all", "page-info", "next-page"].every(
@@ -149,6 +151,9 @@
             $("selection").textContent === "0" &&
             $("status").textContent === "Protected 4 chats." &&
             $("protect-all").textContent === "Unprotect all" &&
+            $("protect-all")
+              .querySelector("svg")
+              ?.classList.contains("lucide-shield-minus") &&
             $("protect-all").dataset.allProtected === "true",
           "Protect all protects every chat on the page in one save and clears their selection",
         );

@@ -34,6 +34,21 @@
         await settle();
         await assert(
           () =>
+            [...document.querySelectorAll(".feature-strip span")]
+              .find((item) => item.textContent === "Protect chats")
+              ?.querySelector("svg")
+              ?.classList.contains("lucide-shield-check"),
+          "The Protect chats feature uses the check shield",
+        );
+        await assert(
+          () =>
+            [...document.querySelectorAll("svg.lucide")].every(
+              (icon) => getComputedStyle(icon).strokeWidth === "3px",
+            ),
+          "Every icon on the start page has a stroke width of 3",
+        );
+        await assert(
+          () =>
             slides().length === 13 &&
             slides().every((slide) => {
               const image = slide.querySelector("img");

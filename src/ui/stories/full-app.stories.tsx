@@ -85,6 +85,7 @@ const groups: Record<string, Record<string, string>> = {
     "--chat-shield-bg": "Pressed shield background",
     "--chat-shield-border": "Pressed shield border",
     "--chat-shield-icon": "Pressed shield icon",
+    "--chat-shield-fill": "Pressed shield inside",
     "--chat-shield-hover-bg": "Shield hover background",
     "--chat-shield-hover-border": "Shield hover border",
     "--chat-shield-hover-icon": "Shield hover icon",

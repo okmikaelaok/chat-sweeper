@@ -575,8 +575,39 @@
           "Clicking a chat title selects and unselects the chat",
         );
         $("panel").scrollTop = panelScroll;
+        const shieldIcon = $("list").querySelector(".lock svg");
+        await assert(
+          () =>
+            shieldIcon.classList.contains("lucide-shield-check") &&
+            getComputedStyle(shieldIcon).fill === "none",
+          "The chat row shield is a check shield with an empty inside",
+        );
+        await assert(
+          () =>
+            $("filter")
+              .querySelector(`option[value="protected"] svg`)
+              ?.classList.contains("lucide-shield-check") &&
+            $("filter")
+              .querySelector(`option[value="unprotected"] svg`)
+              ?.classList.contains("lucide-shield-minus"),
+          "The Show menu uses the check shield for Protected and the minus shield for Unprotected",
+        );
+        await assert(() => {
+          const icons = [...ui.querySelectorAll("svg.lucide")];
+          return (
+            icons.length > 10 &&
+            icons.every((icon) => getComputedStyle(icon).strokeWidth === "3px")
+          );
+        }, "Every icon in the panel has a stroke width of 3");
         await click($("list").querySelector(".lock"));
         await wait(() => $("list").getAttribute("aria-busy") === "false");
+        const pressedShield = $("list").querySelector(".lock svg");
+        await assert(
+          () =>
+            getComputedStyle(pressedShield).fill ===
+            tokenColor("--chat-shield-fill"),
+          "A pressed shield fills its inside with --chat-shield-fill",
+        );
         const protectedCheck = $("list").querySelector("input"),
           protectedTitle = $("list").querySelector(".chat-label"),
           protectedSelection = $("selection").textContent,
@@ -1040,6 +1071,7 @@
           "Verified deletion removes the deleted row and points to the Deleted view",
         );
         const deleteBox = $("delete").getBoundingClientRect();
+        const stopRight = $("stop").getBoundingClientRect().right;
         const deleteBorder = getComputedStyle($("delete")).borderTopWidth;
         await assert(
           () =>
@@ -1086,12 +1118,13 @@
             near(text.right, row.right - 2) &&
             getComputedStyle(note).backgroundColor === "rgba(0, 0, 0, 0)" &&
             near(clear.left, deleteBox.left) &&
-            near(clear.right, deleteBox.right) &&
+            near(clear.right, stopRight) &&
+            !$("stop") &&
             near(clear.top, deleteBox.top) &&
             near(clear.height, deleteBox.height) &&
             getComputedStyle(clearButton).borderTopWidth === deleteBorder
           );
-        }, "In the Deleted view Clear list takes the Delete button's place in the footer and the note scrolls with the list above the Showing line");
+        }, "In the Deleted view Clear list fills the footer without Stop, and the note scrolls with the list above the Showing line");
         await assert(
           () =>
             $("protect-all").disabled &&

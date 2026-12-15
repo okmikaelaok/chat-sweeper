@@ -46,7 +46,6 @@ export function DeleteFooter({ site, store, buttonRef }: DeleteFooterProps) {
           <Eraser />
           Clear list
         </Button>
-        <StopButton store={store} />
       </footer>
     );
 

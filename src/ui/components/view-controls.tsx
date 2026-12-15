@@ -5,7 +5,7 @@ import {
   ListChecks,
   Search,
   ShieldCheck,
-  ShieldOff,
+  ShieldMinus,
   SquareCheck,
   Trash2,
   type LucideIcon,
@@ -30,7 +30,7 @@ export const filterOptions: {
   { value: "all", label: "All chats", icon: Layers },
   { value: "selected", label: "Selected", icon: SquareCheck },
   { value: "protected", label: "Protected", icon: ShieldCheck },
-  { value: "unprotected", label: "Unprotected", icon: ShieldOff },
+  { value: "unprotected", label: "Unprotected", icon: ShieldMinus },
   { value: "deleted", label: "Deleted", icon: Trash2 },
 ];
 

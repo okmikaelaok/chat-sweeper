@@ -4,7 +4,7 @@ import {
   ListChecks,
   ListX,
   ShieldCheck,
-  ShieldOff,
+  ShieldMinus,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { usePanelState, type PanelStore } from "@/lib/panel-store";
@@ -61,7 +61,7 @@ export function SelectionBar({ store }: { store: PanelStore }) {
           }
           onClick={() => store.actions.protectAll()}
         >
-          {allProtected ? <ShieldOff /> : <ShieldCheck />}
+          {allProtected ? <ShieldMinus /> : <ShieldCheck />}
           <BulkLabel
             text={allProtected ? "Unprotect all" : "Protect all"}
             other={allProtected ? "Protect all" : "Unprotect all"}
