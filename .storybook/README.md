@@ -3,7 +3,7 @@
 ### New to Storybook? The [Storybook docs](https://storybook.js.org/docs) explain how to install Storybook, stories, args and controls.
 
 > [!NOTE]
-> Storybook is **experimental and a work in progress**. It has one story for now, **Experimental > Light Mode > Full App**, and it covers light mode only.
+> Storybook is **experimental and a work in progress**. It has one story for now, **Experimental > Full App**, with light and dark mode in the same story.
 
 ## UI development with Storybook
 
@@ -23,20 +23,26 @@ After changing the extension's code, run `npm run build` again and reload the st
 
 ## Using the Full App story
 
-Open **Experimental > Light Mode > Full App**. The demo site works like a real chat site:
+Open **Experimental > Full App**. The demo site works like a real chat site:
 
 - Open the panel with the launcher at the bottom right or the ChatSweeper icon at the top.
 - Load, select, protect, view and delete demo chats. Deleting goes through the site's own row menu and "Delete chat?" dialog, as on a real site.
 - Scroll the site's sidebar or use **Load more chats** to load older chats.
 - The first-run tips appear once. Everything resets when you reload.
 
+## Light and dark mode
+
+The **Theme** control at the top of the Controls tab switches the panel between Light, Dark and System (follows your computer). It writes the same setting as **Settings > Theme** in the panel, so changing the theme in the panel moves the control too. The demo site turns dark with the panel.
+
 ## Colors
 
-The **Controls** tab lists every light theme color, grouped into Base, Feedback, Status panel, Buttons, Select all and Protect all, and Chat list. Each control shows:
+The **Controls** tab lists the colors of the theme you are looking at: **Light theme colors** in light mode, **Dark theme colors** in dark mode, and both in System. Each set is grouped into Base, Feedback, Status panel, Buttons, Select all and Protect all, Show menu, and Chat list. Each control shows:
 
 - **Description**: the CSS variable it changes, such as `--scan-bg`.
 - **Default**: the value in `src/ui/styles.css`. A `var(...)` value means the token points to a shared one, such as `var(--info-bg)`.
 - **Control**: pre-filled with the value the app uses today.
+
+The two sets are separate: a light color you change stays in light mode, and a dark color stays in dark mode. Under the hood every token in `styles.css` is written as `light-dark(light value, dark value)`; the story writes your change into the matching half and keeps the other half as it is.
 
 Only the colors you change are applied, so tokens that point to a shared one still follow it: change **Primary purple** and the selected rows, checkboxes and Deselect all follow, unless you changed those too.
 
@@ -49,5 +55,5 @@ Controls are a sketchpad: changes reset when you reload. To keep a color, copy i
 - `.storybook/main.ts`: where the story lives, Tailwind (to read `styles.css`), and the folders Storybook serves: `extension/` at `/extension` and `live-app/` at `/live-app`
 - `.storybook/preview.ts`: shows the story full-screen
 - `.storybook/live-app/`: the demo chat site. `fake-site.js` fakes the chat list, the row menus, the delete dialog, the page address and the `chrome` APIs; `index.html` then loads the built extension scripts.
-- `src/ui/stories/light-mode.stories.tsx`: the story. It shows the demo site in a frame and sets the colors you change on the panel's `#chatsweeper-root` element.
-- `src/ui/stories/app-tokens.ts`: reads the light theme values from `styles.css` to fill in the controls.
+- `src/ui/stories/full-app.stories.tsx`: the story. It shows the demo site in a frame, sets the theme through the demo site's `chrome.storage`, and sets the colors you change on the panel's `#chatsweeper-root` element as `light-dark()` values.
+- `src/ui/stories/app-tokens.ts`: reads the light and dark values from `styles.css` to fill in the controls.

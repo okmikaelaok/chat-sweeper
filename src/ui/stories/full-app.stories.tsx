@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import type { ArgTypes, Meta, StoryObj } from "@storybook/react-vite";
+import { useArgs } from "storybook/preview-api";
 import { appTokens } from "./app-tokens";
 
 const groups: Record<string, Record<string, string>> = {
@@ -98,58 +99,127 @@ const groups: Record<string, Record<string, string>> = {
   },
 };
 
-const light = appTokens.light;
+type Theme = "light" | "dark" | "system";
+type Values = Record<string, unknown>;
+type DemoWindow = Window & { chrome?: typeof chrome };
+
+const THEME_KEY = "chatsweeper:theme";
+
 const argName = (variable: string) =>
   variable
     .slice(2)
     .replace(/-(\w)/g, (_, letter: string) => letter.toUpperCase());
 
-const variables: Record<string, string> = {};
-const args: Record<string, string> = {};
-const argTypes: ArgTypes = {};
-for (const [subcategory, tokens] of Object.entries(groups))
-  for (const [variable, label] of Object.entries(tokens)) {
-    const key = argName(variable);
-    if (!light.value[variable])
-      throw new Error(`Token ${variable} is missing from styles.css`);
-    variables[key] = variable;
-    args[key] = light.value[variable];
-    argTypes[key] = {
-      name: label,
-      control: "color",
-      description: `CSS variable: ${variable}`,
-      table: {
-        category: "Light theme colors",
-        subcategory,
-        defaultValue: { summary: light.source[variable] },
-      },
-    };
+const themes = [
+  { theme: "light", suffix: "", category: "Light theme colors", hide: "dark" },
+  {
+    theme: "dark",
+    suffix: "Dark",
+    category: "Dark theme colors",
+    hide: "light",
+  },
+] as const;
+
+const tokens: { variable: string; lightKey: string; darkKey: string }[] = [];
+const args: Record<string, string> = { theme: "light" };
+const argTypes: ArgTypes = {
+  theme: {
+    name: "Theme",
+    control: "inline-radio",
+    options: ["light", "dark", "system"],
+    labels: { light: "Light", dark: "Dark", system: "System" },
+    description: `Storage key: ${THEME_KEY}, the same setting as Settings > Theme in the panel. System follows your computer.`,
+    table: { category: "Theme", defaultValue: { summary: "light" } },
+  },
+};
+
+for (const [subcategory, group] of Object.entries(groups))
+  for (const [variable, label] of Object.entries(group)) {
+    const base = argName(variable);
+    tokens.push({ variable, lightKey: base, darkKey: `${base}Dark` });
+    for (const { theme, suffix, category, hide } of themes) {
+      const { value, source } = appTokens[theme];
+      if (!value[variable])
+        throw new Error(`Token ${variable} is missing from styles.css`);
+      args[base + suffix] = value[variable];
+      argTypes[base + suffix] = {
+        name: label,
+        control: "color",
+        description: `CSS variable: ${variable}`,
+        if: { arg: "theme", neq: hide },
+        table: {
+          category,
+          subcategory,
+          defaultValue: { summary: source[variable] },
+        },
+      };
+    }
   }
 
-function applyColors(frame: HTMLIFrameElement | null, values: object) {
-  const host = frame?.contentDocument?.getElementById("chatsweeper-root");
-  if (!host) return false;
-  for (const [key, value] of Object.entries(values)) {
-    const variable = variables[key];
-    if (!variable) continue;
-    if (value && value !== args[key]) host.style.setProperty(variable, value);
-    else host.style.removeProperty(variable);
-  }
-  return true;
+function changed(values: Values, key: string) {
+  const value = values[key];
+  return typeof value === "string" && value && value !== args[key]
+    ? value
+    : null;
 }
 
-function LiveApp({ values }: { values: object }) {
+function applyColors(host: HTMLElement, values: Values) {
+  for (const { variable, lightKey, darkKey } of tokens) {
+    const light = changed(values, lightKey);
+    const dark = changed(values, darkKey);
+    if (!light && !dark) host.style.removeProperty(variable);
+    else
+      host.style.setProperty(
+        variable,
+        `light-dark(${light ?? appTokens.light.source[variable]}, ${dark ?? appTokens.dark.source[variable]})`,
+      );
+  }
+}
+
+function LiveApp({
+  values,
+  onTheme,
+}: {
+  values: Values;
+  onTheme: (theme: Theme) => void;
+}) {
   const frame = useRef<HTMLIFrameElement>(null);
   const latest = useRef(values);
+  const stored = useRef<unknown>(undefined);
+  const themeChanged = useRef(onTheme);
   latest.current = values;
+  themeChanged.current = onTheme;
+
+  const sync = () => {
+    const demo = frame.current?.contentWindow as DemoWindow | null | undefined;
+    const host =
+      frame.current?.contentDocument?.getElementById("chatsweeper-root");
+    if (!demo?.chrome || !host) return null;
+    applyColors(host, latest.current);
+    const theme = latest.current.theme;
+    if (theme !== stored.current) {
+      stored.current = theme;
+      void demo.chrome.storage.local.set({ [THEME_KEY]: theme });
+    }
+    return demo.chrome;
+  };
 
   useEffect(() => {
-    applyColors(frame.current, values);
+    sync();
   }, [values]);
 
   useEffect(() => {
     const timer = setInterval(() => {
-      if (applyColors(frame.current, latest.current)) clearInterval(timer);
+      const demoChrome = sync();
+      if (!demoChrome) return;
+      clearInterval(timer);
+      demoChrome.storage.onChanged.addListener((changes) => {
+        const change = changes[THEME_KEY];
+        if (!change) return;
+        stored.current = change.newValue;
+        if (change.newValue !== latest.current.theme)
+          themeChanged.current(change.newValue as Theme);
+      });
     }, 100);
     return () => clearInterval(timer);
   }, []);
@@ -165,15 +235,35 @@ function LiveApp({ values }: { values: object }) {
 }
 
 const meta = {
-  title: "Experimental/Light Mode",
+  title: "Experimental/Full App",
   parameters: { controls: { expanded: true } },
   args,
   argTypes,
-  render: (values) => <LiveApp values={values} />,
+  render: function Render(values) {
+    const [, updateArgs] = useArgs();
+    return (
+      <LiveApp values={values} onTheme={(theme) => updateArgs({ theme })} />
+    );
+  },
 } satisfies Meta<typeof args>;
 
 export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const FullApp: Story = {};
+export const FullApp: Story = {
+  args: {
+    protectedCardNumber: "#1b5400",
+    bulkProtectedBg: "#258e18",
+    bulkProtectedBorder: "#258e18",
+    bulkProtectedText: "#ffffff",
+    filterDotProtected: "#1e8610",
+    chatProtectedBg: "#f1ffec",
+    chatProtectedBorder: "#258e18",
+    chatShieldBorder: "#258e18",
+    chatShieldIcon: "#ffffff",
+    chatShieldHoverBg: "transparent",
+    chatShieldBg: "#258e18",
+    protectedCardBg: "#e0ffd6",
+  },
+};

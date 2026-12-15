@@ -2,6 +2,12 @@
   const data = { "chatsweeper:theme": "light" };
   const storageListeners = [];
   let messageListener = null;
+  const showDemoTheme = () => {
+    const theme = data["chatsweeper:theme"];
+    document.documentElement.style.colorScheme =
+      theme === "light" || theme === "dark" ? theme : "light dark";
+  };
+  showDemoTheme();
 
   const pick = (keys) => {
     if (keys == null) return { ...data };
@@ -36,6 +42,7 @@
             changes[key] = { oldValue: data[key], newValue: value };
             data[key] = value;
           }
+          showDemoTheme();
           notify(changes);
         },
         async remove(keys) {
@@ -45,6 +52,7 @@
               changes[key] = { oldValue: data[key] };
               delete data[key];
             }
+          showDemoTheme();
           notify(changes);
         },
       },
