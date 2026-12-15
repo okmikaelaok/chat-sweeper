@@ -26,9 +26,13 @@ for (const [name, file, query] of [
   ["chatgpt", "integration.html", "?site=chatgpt"],
   ["chatgpt-keyboard", "integration.html", "?site=chatgpt&menu=keyboard"],
   ["gemini", "integration.html", "?site=gemini"],
+  ["claude", "integration.html", "?site=claude"],
   ["themes", "themes.html", ""],
   ["new-chatgpt", "discovery.html", "?site=chatgpt"],
   ["new-gemini", "discovery.html", "?site=gemini"],
+  ["new-claude", "discovery.html", "?site=claude"],
+  ["claude-history", "claude-history.html", ""],
+  ["claude-select", "claude-select.html", ""],
   ["start", "start.html", ""],
 ]) {
   const profile = await mkdtemp(path.resolve(".tools/test-profile-"));
@@ -95,7 +99,8 @@ for (const [size, file] of Object.entries(manifest.icons)) {
     throw new Error("Incorrect PNG icon size: " + file);
 }
 if (
-  manifest.content_scripts[0].matches.length !== 3 ||
+  manifest.content_scripts[0].matches.join() !==
+    "https://gemini.google.com/*,https://chatgpt.com/*,https://chat.openai.com/*,https://claude.ai/*" ||
   manifest.permissions.join() !== "activeTab,storage"
 )
   throw new Error("Permissions changed unexpectedly");

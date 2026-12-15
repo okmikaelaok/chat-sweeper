@@ -10,6 +10,7 @@ globalThis.ChatSites = (() => {
         'nav, aside, mat-sidenav, bard-sidenav, .sidenav, conversations-list, .chat-history-list, .conversation-items-container, [data-test-id="conversation"], .conversation, .conversation-item',
       row: '.conversation-items-container, [data-test-id="conversation"], .conversation, .conversation-item, [role="listitem"]',
       title: '.conversation-title, [data-test-id="conversation-title"]',
+      sections: "Recent chats",
     },
     "chatgpt.com": {
       name: "ChatGPT",
@@ -19,6 +20,31 @@ globalThis.ChatSites = (() => {
         'nav, aside, #history, #history-list, #history-sidebar, #stage-slideover-sidebar, [data-testid="left-sidebar"]',
       row: '[data-testid^="history-item-"], [data-sidebar-item], li, [role="listitem"]',
       title: '[data-testid="conversation-title"], .truncate',
+      chatPath: "/c/",
+      projects: true,
+      sections: "Recent chats",
+    },
+    "claude.ai": {
+      name: "Claude",
+      home: "https://claude.ai/new",
+      path: /^\/chat\/([\w-]+)\/?$/,
+      chatPath: "/chat/",
+      sidebar: 'nav, aside, [data-testid="sidebar"]',
+      lists: "[data-history-panel]",
+      bulk: {
+        rows: "tr[data-history-row]",
+        name: "[data-row-name]",
+        checkbox: '[role="checkbox"]',
+        enter: '[data-testid="select-for-bulk-trigger"]',
+        toolbar: '[role="group"][aria-label="Actions for the selection"]',
+        remove: 'button[aria-label="Delete"]',
+        exit: 'button[aria-label="Exit selection"]',
+      },
+      listHint:
+        "Claude’s sidebar only shows recent chats. Open View all in the sidebar to list every chat, then use Load more chats.",
+      row: 'tr[data-history-row], li[data-row-key^="chat:"], [data-row], li, [role="listitem"]',
+      title: '[data-row-name], span[dir="auto"]',
+      sections: "Recents",
     },
   };
   configs["chat.openai.com"] = configs["chatgpt.com"];
@@ -79,14 +105,25 @@ globalThis.ChatSites = (() => {
         (!el.closest('main, [role="main"]') || !!el.closest(explicitSidebar))
       );
     }
+    function inList(el) {
+      return !!config.lists && !!el.closest(config.lists);
+    }
     function candidates(container = document) {
       return [...container.querySelectorAll(targets)];
     }
-    function links() {
-      const found = new Map();
+    function linksBySource() {
+      const sidebar = new Map(),
+        list = new Map();
       for (const el of candidates()) {
         const key = id(el);
-        if (!key || !inSidebar(el)) continue;
+        const found = !key
+          ? null
+          : inList(el)
+            ? list
+            : inSidebar(el)
+              ? sidebar
+              : null;
+        if (!found) continue;
         const previous = found.get(key);
         if (
           !previous ||
@@ -94,12 +131,21 @@ globalThis.ChatSites = (() => {
         )
           found.set(key, el);
       }
-      return [...found.values()];
+      return list.size
+        ? { source: "list", links: [...list.values()] }
+        : { source: "sidebar", links: [...sidebar.values()] };
+    }
+    function links() {
+      return linksBySource().links;
+    }
+    function listSource() {
+      return linksBySource().source;
     }
     function urlForId(key) {
       const account = gemini ? loc.pathname.match(/^\/u\/\d+/)?.[0] || "" : "";
       return new URL(
-        (gemini ? account + "/app/" : "/c/") + encodeURIComponent(key),
+        (gemini ? account + "/app/" : config.chatPath) +
+          encodeURIComponent(key),
         origin,
       ).href;
     }
@@ -121,7 +167,7 @@ globalThis.ChatSites = (() => {
         : el;
     }
     function projectId(el) {
-      if (gemini) return null;
+      if (!config.projects) return null;
       try {
         const parsed = new URL(el.href, origin);
         return parsed.origin === origin
@@ -134,7 +180,7 @@ globalThis.ChatSites = (() => {
       }
     }
     function closedProjects() {
-      if (gemini) return 0;
+      if (!config.projects) return 0;
       const folders = new Set(),
         opened = new Set();
       for (const link of document.querySelectorAll("a[href]")) {
@@ -187,8 +233,9 @@ globalThis.ChatSites = (() => {
       return (
         "No chats detected. Expand " +
         config.name +
-        "’s sidebar and Recent chats" +
-        (gemini ? "" : ", plus Projects and each project folder") +
+        "’s sidebar and " +
+        config.sections +
+        (config.projects ? ", plus Projects and each project folder" : "") +
         ", then try Load more chats. Refresh the page after updating ChatSweeper."
       );
     }
@@ -197,19 +244,22 @@ globalThis.ChatSites = (() => {
         record.target.nodeType === Node.ELEMENT_NODE
           ? record.target
           : record.target.parentElement;
-      if (element && inSidebar(element)) return true;
+      if (element && (inSidebar(element) || inList(element))) return true;
       if (record.type !== "childList") return false;
       return [...record.addedNodes, ...record.removedNodes].some(
         (node) =>
           node.nodeType === Node.ELEMENT_NODE &&
           (inSidebar(node) ||
-            [...node.querySelectorAll(config.sidebar)].some(inSidebar)),
+            inList(node) ||
+            [...node.querySelectorAll(config.sidebar)].some(inSidebar) ||
+            (!!config.lists && !!node.querySelector(config.lists))),
       );
     }
     return {
       ...config,
       id,
       links,
+      listSource,
       row,
       menu,
       label,

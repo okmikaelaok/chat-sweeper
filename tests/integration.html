@@ -44,23 +44,57 @@
     const menuOpensOn =
       new URLSearchParams(location.search).get("menu") ||
       (provider === "gemini" ? "click" : "pointerdown");
-    const origin =
-      provider === "gemini"
-        ? "https://gemini.google.com"
-        : "https://chatgpt.com";
-    const path = provider === "gemini" ? "/app/" : "/c/";
+    const [origin, path] = {
+      chatgpt: ["https://chatgpt.com", "/c/"],
+      gemini: ["https://gemini.google.com", "/app/"],
+      claude: ["https://claude.ai", "/chat/"],
+    }[provider];
     const url = (id) => origin + path + id;
+    const claude = provider === "claude";
+    const withShortcut = (item, text, key) => {
+      const label = document.createElement("span");
+      label.textContent = text;
+      const badge = document.createElement("span");
+      badge.setAttribute("aria-hidden", "true");
+      badge.innerHTML = `<kbd>${key}</kbd>`;
+      item.append(label, badge);
+    };
+    const claudeButton = (text) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.innerHTML = `<span aria-hidden="true"><span data-cds-part="paint"></span></span><span>${text}</span>`;
+      return button;
+    };
     let deleted = [],
       menusOpened = [],
       confirmations = 0;
     let onChatDialog = null;
+    const toasts = document.createElement("div");
+    if (claude) {
+      toasts.dataset.toasts = "true";
+      toasts.setAttribute("role", "region");
+      toasts.setAttribute("aria-label", "Notifications");
+      document.body.append(toasts);
+    }
     function fixture(id, title) {
-      const row = document.createElement("div");
-      row.className =
-        provider === "gemini" ? "conversation-items-container" : "conversation";
-      row.dataset.testid = "history-item-" + id;
+      const row = document.createElement(claude ? "li" : "div");
+      if (claude) row.dataset.rowKey = "chat:" + id;
+      else {
+        row.className =
+          provider === "gemini"
+            ? "conversation-items-container"
+            : "conversation";
+        row.dataset.testid = "history-item-" + id;
+      }
       const a = document.createElement(provider === "gemini" ? "div" : "a");
-      if (provider === "gemini") {
+      if (claude) {
+        a.href = url(id);
+        a.setAttribute("data-row-main-button", "true");
+        const text = document.createElement("span");
+        text.dir = "auto";
+        text.textContent = title;
+        a.append(text);
+      } else if (provider === "gemini") {
         a.className = "conversation";
         a.setAttribute("data-test-id", "conversation");
         a.setAttribute("role", "button");
@@ -83,47 +117,75 @@
         menu.removeAttribute("aria-haspopup");
         menu.setAttribute("data-test-id", "actions-menu-button");
       }
+      if (claude) {
+        menu.setAttribute("aria-label", "More options for " + title);
+        menu.setAttribute("data-action", "row");
+      }
       const openMenu = () => {
         menusOpened.push(id);
         const popup = document.createElement("div");
         popup.setAttribute("role", "menu");
         popup.id = "menu-" + id;
         menu.setAttribute("aria-controls", popup.id);
-        const archive = document.createElement("button");
+        const archive = document.createElement(claude ? "div" : "button");
         archive.setAttribute("role", "menuitem");
-        archive.textContent = "Archive";
+        if (claude) withShortcut(archive, "Archive", "A");
+        else archive.textContent = "Archive";
         archive.onclick = () => {
           throw new Error("Archive must never be used");
         };
-        const remove = document.createElement("button");
+        const remove = document.createElement(claude ? "div" : "button");
         remove.setAttribute("role", "menuitem");
-        remove.textContent = "Delete";
+        if (claude) {
+          remove.dataset.testid = "delete-chat-trigger";
+          withShortcut(remove, "Delete", "D");
+        } else remove.textContent = "Delete";
         if (provider === "gemini") {
           const icon = document.createElement("mat-icon");
           icon.textContent = "delete";
           remove.prepend(icon);
         }
         remove.onclick = () => {
-          popup.remove();
+          if (claude) {
+            popup.setAttribute("data-ending-style", "");
+            setTimeout(() => popup.remove(), 1500);
+          } else popup.remove();
           const dialog = document.createElement("div");
           dialog.setAttribute(
             "role",
             provider === "gemini" ? "dialog" : "alertdialog",
           );
           const title = document.createElement("h2");
-          title.textContent = "Delete chat?";
-          const cancel = document.createElement("button");
-          cancel.textContent = "Cancel";
+          title.textContent = claude ? "Delete session?" : "Delete chat?";
+          const cancel = claude
+            ? claudeButton("Cancel")
+            : document.createElement("button");
+          if (!claude) cancel.textContent = "Cancel";
           cancel.onclick = () => dialog.remove();
-          const confirm = document.createElement("button");
-          confirm.textContent = "Delete";
+          const confirm = claude
+            ? claudeButton("Delete")
+            : document.createElement("button");
+          if (!claude) confirm.textContent = "Delete";
           confirm.onclick = () => {
             confirmations++;
+            if (claude) {
+              const toast = document.createElement("div");
+              toast.setAttribute("role", "dialog");
+              toast.setAttribute("aria-modal", "false");
+              toast.textContent = "Session deleted";
+              toasts.append(toast);
+              setTimeout(() => toast.remove(), 5000);
+            }
             deleted.push(id);
             row.remove();
             dialog.remove();
           };
-          dialog.append(title, cancel, confirm);
+          if (claude) {
+            const description = document.createElement("p");
+            description.textContent =
+              "This session will be permanently deleted. This can’t be undone.";
+            dialog.append(title, description, cancel, confirm);
+          } else dialog.append(title, cancel, confirm);
           document.body.append(dialog);
           if (onChatDialog) onChatDialog();
         };
@@ -235,6 +297,29 @@
             "abc",
           "Gemini account path",
         );
+        const claudeSite = original(new URL("https://claude.ai"));
+        await assert(
+          () =>
+            claudeSite.name === "Claude" &&
+            claudeSite.home === "https://claude.ai/new" &&
+            claudeSite.id({ href: "https://claude.ai/chat/abc-123" }) ===
+              "abc-123" &&
+            claudeSite.urlForId("abc-123") === "https://claude.ai/chat/abc-123",
+          "Claude chat ID and URL",
+        );
+        await assert(
+          () =>
+            [
+              "/chats",
+              "/new",
+              "/project/abc",
+              "/recents",
+              "/cowork/projects",
+            ].every(
+              (href) => !claudeSite.id({ href: "https://claude.ai" + href }),
+            ),
+          "Claude pages that are not chats are excluded",
+        );
         await assert(
           () => adapter.links().length === 3,
           "Only sidebar chats discovered",
@@ -317,8 +402,10 @@
           if ($("all").textContent !== "Deselect all") await click($("all"));
           if ($("all").textContent === "Deselect all") await click($("all"));
         };
+        const idleStatus =
+          provider === "claude" ? "Recent only. Open View all." : "";
         await click($("launch"));
-        await wait(() => $("status").textContent === "");
+        await wait(() => $("status").textContent === idleStatus);
         await assert(
           () =>
             $("panel").getAttribute("aria-label") ===
@@ -556,10 +643,11 @@
           () =>
             !supportedLine?.closest(".about-explanation") &&
             supportedLine.textContent.replace(/\s+/g, " ").trim() ===
-              "Supported: ChatGPT, Gemini" &&
+              "Supported: ChatGPT, Claude, Gemini" &&
             JSON.stringify(siteLinks) ===
               JSON.stringify([
                 ["ChatGPT", "chatgpt.com"],
+                ["Claude", "claude.ai"],
                 ["Gemini", "gemini.google.com"],
               ]),
           "About lists the supported sites in one line with links",
@@ -682,6 +770,18 @@
             ) < 1
           );
         }, "Settings lines up with About: same edges and width, centered in the panel, below its button, close buttons in line even when About scrolls");
+        $("settings-dialog").dispatchEvent(new Event("close"));
+        await assert(
+          () => $("settings-dialog").open,
+          "A late close event from an earlier close leaves the reopened dialog open",
+        );
+        $("settings-close").click();
+        await assert(
+          () => !$("settings-dialog").open,
+          "Settings closes with its button",
+        );
+        $("settings").click();
+        await assert(() => $("settings-dialog").open, "Settings reopens");
         await click(confirmToggle);
         await wait(
           () => storageFixture.data[settingsKey]?.confirmDelete === false,
@@ -964,7 +1064,8 @@
         await assert(
           () =>
             deleted.length === 2 &&
-            $("status").textContent.includes("Close the open"),
+            $("status").textContent.includes("Close the open") &&
+            $("status").title.includes("“Unrelated menu”"),
           "Existing menu blocks deletion",
         );
         await assert(
@@ -1208,7 +1309,9 @@
         const longTitle = "Hello ".repeat(24) + "needle-only-in-full-title";
         (provider === "gemini"
           ? longLink.querySelector(".conversation-title")
-          : longLink
+          : claude
+            ? longLink.querySelector('span[dir="auto"]')
+            : longLink
         ).textContent = longTitle;
         await change("sort", "sidebar");
         await change("search", "needle-only-in-full-title");
@@ -1503,6 +1606,19 @@
         await assert(
           () => toolbarCalls.at(-1).join() === "message,3,toggle-manager",
           "Toolbar recognises legacy ChatGPT",
+        );
+        await toolbarHandler({ id: 6, url: "https://claude.ai/chat/abc" });
+        await assert(
+          () => toolbarCalls.at(-1).join() === "message,6,toggle-manager",
+          "Toolbar recognises Claude",
+        );
+        await toolbarHandler({
+          id: 7,
+          url: "https://claude.ai.evil.example/chat/abc",
+        });
+        await assert(
+          () => toolbarCalls.at(-1)[0] === "create",
+          "Toolbar rejects Claude lookalike hosts",
         );
         await toolbarHandler({ id: 4, url: "https://example.com/" });
         await assert(

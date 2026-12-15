@@ -16,22 +16,30 @@
     globalThis.chrome = { runtime: { onMessage: { addListener() {} } } };
     const provider =
       new URLSearchParams(location.search).get("site") || "chatgpt";
-    const origin =
-      provider === "gemini"
-        ? "https://gemini.google.com"
-        : "https://chatgpt.com";
-    const chatUrl = (id) =>
-      origin + (provider === "gemini" ? "/app/" : "/c/") + id;
+    const [origin, chatPath] = {
+      chatgpt: ["https://chatgpt.com", "/c/"],
+      gemini: ["https://gemini.google.com", "/app/"],
+      claude: ["https://claude.ai", "/chat/"],
+    }[provider];
+    const chatUrl = (id) => origin + chatPath + id;
     function entry(id, title, { first = false, attach = true } = {}) {
-      const wrap = document.createElement("div");
+      const wrap = document.createElement(provider === "claude" ? "li" : "div");
       wrap.style.minHeight = "42px";
-      wrap.className =
-        provider === "gemini" ? "conversation-items-container" : "conversation";
-      wrap.setAttribute("data-testid", "history-item-" + id);
+      wrap.dataset.fixtureId = id;
+      if (provider === "claude") wrap.dataset.rowKey = "chat:" + id;
+      else {
+        wrap.className =
+          provider === "gemini"
+            ? "conversation-items-container"
+            : "conversation";
+        wrap.setAttribute("data-testid", "history-item-" + id);
+      }
       const item = document.createElement(provider === "gemini" ? "div" : "a");
       const text = document.createElement("span");
-      text.className =
-        provider === "gemini" ? "conversation-title" : "truncate";
+      if (provider === "claude") text.dir = "auto";
+      else
+        text.className =
+          provider === "gemini" ? "conversation-title" : "truncate";
       text.textContent = title;
       item.append(text);
       if (provider === "gemini") {
@@ -164,7 +172,7 @@
           "Reopening refreshes current sidebar entries",
         );
         const siteRow = (id) =>
-          document.querySelector(`[data-testid="history-item-${id}"]`);
+          document.querySelector(`[data-fixture-id="${id}"]`);
         const middle = entry("deleted-middle", "Chat deleted in the middle", {
           attach: false,
         });
@@ -364,13 +372,14 @@
         let routedTo = null;
         const route = (event) => {
           event.preventDefault();
-          routedTo = event.target.closest("[data-testid]")?.dataset.testid;
+          routedTo =
+            event.target.closest("[data-fixture-id]")?.dataset.fixtureId;
         };
         rows.addEventListener("click", route);
         await click(chatRow("third").querySelector(".open-chat"));
         rows.removeEventListener("click", route);
         await assert(
-          () => routedTo === "history-item-third" && !$("panel").hidden,
+          () => routedTo === "third" && !$("panel").hidden,
           "Opening a chat uses the site's own link and keeps the panel open",
         );
         navigate("third");
@@ -403,10 +412,11 @@
           "Opening a chat clicks the sidebar's real link, even inside a wrapper row, without reloading",
         );
         const siteRoute = (event) => {
-          const testId = event.target.closest("[data-testid]")?.dataset.testid;
-          if (!testId) return;
+          const fixtureId =
+            event.target.closest("[data-fixture-id]")?.dataset.fixtureId;
+          if (!fixtureId) return;
           event.preventDefault();
-          navigate(testId.replace("history-item-", ""));
+          navigate(fixtureId);
         };
         rows.addEventListener("click", siteRoute);
         await click(chatRow("third").querySelector(".open-chat"));
@@ -456,7 +466,9 @@
           () => $("status").textContent !== "Open sidebar to update list.",
         );
         await assert(
-          () => $("status").textContent === "",
+          () =>
+            $("status").textContent ===
+            (provider === "claude" ? "Recent only. Open View all." : ""),
           "Reopening the sidebar clears the sidebar notice",
         );
         if (provider === "chatgpt") {

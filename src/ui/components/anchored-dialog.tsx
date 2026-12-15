@@ -5,7 +5,10 @@ import {
   type RefObject,
 } from "react";
 import { followAnchor } from "@/lib/position-dialog";
-import { useScrollbarWidth } from "@/lib/use-scrollbar-width";
+import {
+  measureScrollbarWidth,
+  useScrollbarWidth,
+} from "@/lib/use-scrollbar-width";
 
 export type DialogPlacement = {
   open: boolean;
@@ -33,6 +36,7 @@ export function AnchoredDialog({ placement, ...props }: AnchoredDialogProps) {
       return;
     }
     if (!dialog.open) dialog.showModal();
+    measureScrollbarWidth(dialog);
     const stopFollowing = anchor?.current
       ? followAnchor(dialog, anchor.current, bounds?.current ?? null)
       : undefined;
@@ -41,5 +45,13 @@ export function AnchoredDialog({ placement, ...props }: AnchoredDialogProps) {
     return stopFollowing;
   }, [open, anchor, bounds]);
 
-  return <dialog ref={dialogRef} onClose={placement?.onClose} {...props} />;
+  return (
+    <dialog
+      ref={dialogRef}
+      onClose={(event) => {
+        if (!event.currentTarget.open) placement?.onClose();
+      }}
+      {...props}
+    />
+  );
 }

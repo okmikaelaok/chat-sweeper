@@ -6,6 +6,7 @@ const summaries: [RegExp, string][] = [
   [/^No chats detected/i, "No chats found. Check sidebar."],
   [/^Sidebar hidden/i, "Open sidebar to update list."],
   [/^Closed project folders/i, "Open project folders to list."],
+  [/only shows recent chats/i, "Recent only. Open View all."],
   [/^Sidebar closed during deletion/i, "Sidebar closed. Deletion stopped."],
   [/^Sidebar closed;/i, "Open sidebar to delete."],
   [/is protected, so it can't be selected/i, "Unprotect chat to select it."],

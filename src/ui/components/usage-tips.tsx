@@ -2,11 +2,10 @@ export function UsageTips() {
   return (
     <div className="usage-tips">
       <p>
-        <strong>View:</strong> Open the site’s sidebar and expand all sections
-        with chats. For example, on ChatGPT, expand <strong>Recents</strong> and{" "}
-        <strong>Projects</strong>. ChatSweeper can only load and list chats that
-        are shown in the sidebar. Use <strong>Load more chats</strong> for older
-        ones.
+        <strong>View all:</strong> Ensure all the chats are loaded. Expand all
+        sections. For example, on ChatGPT, expand <strong>Recents</strong> and{" "}
+        <strong>Projects</strong>. On Claude, press <strong>View all</strong>.
+        On Gemini, set the filter to <strong>All</strong>.
       </p>
       <p>
         <strong>Keep:</strong> Click the shield on a chat to protect it.

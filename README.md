@@ -1,9 +1,9 @@
 <div align="center">
   <img src="extension/assets/icon-128.png" width="64" height="64" alt="ChatSweeper icon">
   <h1>ChatSweeper</h1>
-  <p><strong>v0.5.0</strong> · Early release</p>
+  <p><strong>v0.6.0</strong> · Early release</p>
   <p><strong>Select. Manage. Keep or Sweep.</strong></p>
-  <p>Find, organise and delete Gemini and ChatGPT chats from one panel.</p>
+  <p>Find, organise and delete ChatGPT, Claude and Gemini chats from one panel.</p>
   <p><a href="#gallery">Gallery</a> · <a href="#install">Install</a> · <a href="docs/USAGE.md">Usage</a> · <a href="docs/DEVELOPMENT.md">Development</a> · <a href=".storybook/README.md">Storybook</a> · <a href="LICENSE">GPLv3</a></p>
 </div>
 
@@ -11,7 +11,7 @@
 
 Dark mode and the main chat management features are ready for this early release. Light mode works fully, but its appearance is still being refined.
 
-- **Detect:** recognises ChatGPT or Gemini automatically. Open ChatSweeper in a tab for each site and switch between them; each tab manages its own site's chats.
+- **Detect:** recognises ChatGPT, Claude or Gemini automatically. Open ChatSweeper in a tab for each site and switch between them; each tab manages its own site's chats.
 - **Discover:** count sidebar chats and check for new entries before loading older history. View 25, 50 or 100 chats per page.
 - **Select:** choose individual chats or the whole current page. Selections carry across pages.
 - **Open:** the eye button opens a chat like the site's own sidebar, and the open chat is highlighted.
@@ -82,7 +82,7 @@ No build step or API key is needed.
 
    <img src="docs/images/load-chatsweeper.png" width="563" alt="Chrome's Extensions page: click Load unpacked, then select the extracted chatsweeper-extension folder in the file picker">
 
-5. Refresh [Gemini](https://gemini.google.com/app) or [ChatGPT](https://chatgpt.com/), sign in and expand the chat sidebar.
+5. Refresh [ChatGPT](https://chatgpt.com/), [Claude](https://claude.ai/new) or [Gemini](https://gemini.google.com/app), sign in and expand the chat sidebar.
 6. Open ChatSweeper with the purple **ChatSweeper** button in the bottom-right corner, or the browser's extension icon.
 
    <img src="docs/images/floating-action-button.png" width="450" alt="The purple ChatSweeper button in the bottom-right corner of ChatGPT">
@@ -91,12 +91,13 @@ No build step or API key is needed.
 
 To update, extract the new zip and copy its files into the folder you loaded before (replace them), click **Reload** on the extension card, then refresh your chat tabs. Don't remove the extension: that deletes your protected chats and settings.
 
-**Browsers:** Chrome is locally tested; other desktop Chromium browsers are expected to work. Firefox is unsupported. Access is limited to Gemini, ChatGPT and ChatGPT's legacy hostname, with `activeTab` and `storage` permissions.
+**Browsers:** Chrome is locally tested; other desktop Chromium browsers are expected to work. Firefox is unsupported. Access is limited to ChatGPT (and its legacy hostname), Claude and Gemini, with `activeTab` and `storage` permissions.
 
 ## Limitations
 
 - **Works through the page, not an API.** ChatSweeper presses the site's own sidebar menus, confirms the site's own Delete dialog and waits for the chat to disappear. It uses no private APIs. If a site changes its layout or wording (English only), ChatSweeper stops rather than guessing. Server-side deletion is not independently confirmed.
 - **Only lists what the sidebar shows.** Discovery reads chat links on the page, so counts cover chats discovered in the current tab. Collapsed sections (Recents, ChatGPT Projects and project folders), searches, archived chats and unloaded older history limit what it finds; **Load more chats** scrolls to load more. Chats deleted on the site leave the list; a chat missing from the end of the loaded list stays, since it may only be unloaded.
+- **On Claude, use View all.** Claude's sidebar only shows recent chats. Open **View all** in the sidebar (`claude.ai/chats`) and ChatSweeper lists the full list instead, including older chats loaded with **Load more chats**. On other Claude pages, Status suggests opening View all. Claude support is new: it follows the same steps as the other sites (the chat's **…** menu, **Delete**, then Claude's own confirmation), built from Claude's current page layout. Try it on a disposable chat first.
 - **Protection is local and ChatSweeper-only.** Protected chat IDs are stored per site in the browser's extension storage, checked before each deletion and again right before confirming. A change in another tab stops the run. Protection does not block manual deletion on the site.
 - **Deletion needs the tab in front.** Chats are deleted one at a time in the active tab. Chrome slows down background tabs, so a run stops if you switch away; interacting with that tab during a run can also interfere. Expect roughly 2 to 4 seconds per chat.
 - **The Deleted list is per tab and in memory only**; it clears on reload.

@@ -1,0 +1,178 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>ChatSweeper Claude select mode tests</title>
+
+<body>
+  <pre id="result">RUNNING</pre>
+  <aside aria-label="Sidebar">
+    <nav aria-label="Navigation"><ul id="recents"></ul></nav>
+  </aside>
+  <main role="main" id="main"></main>
+  <script>
+    globalThis.chrome = { runtime: { onMessage: { addListener() {} } } };
+    const origin = "https://claude.ai";
+  </script>
+  <script src="claude-view-all.js"></script>
+  <script>
+    ClaudeViewAll.setup({
+      titles: [1, 2, 3, 4, 5, 6].map((n) => ["s-" + n, "Chat " + n]),
+    });
+  </script>
+  <script src="storage.js"></script>
+  <script>
+    storageFixture.data["chatsweeper:tips-seen"] = true;
+  </script>
+  <script src="user-actions.js"></script>
+  <script src="../extension/sites.js"></script>
+  <script>
+    const forLocation = ChatSites.forLocation;
+    const adapter = forLocation(new URL(origin + "/chats"));
+    ChatSites.forLocation = () => adapter;
+  </script>
+  <script src="../extension/protection.js"></script>
+  <script src="../extension/ui.js"></script>
+  <script src="../extension/content.js"></script>
+  <script>
+    (async () => {
+      let checks = 0;
+      const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+      const assert = async (check, message, tries = 100) => {
+        await settle();
+        for (let attempt = 0; !check(); attempt++) {
+          if (attempt === tries) throw new Error(message);
+          await pause(20);
+        }
+        checks++;
+      };
+      const wait = (check, message) => assert(check, message, 500);
+      const fixture = ClaudeViewAll;
+      try {
+        await settle();
+        const root = document.getElementById("chatsweeper-root").shadowRoot,
+          $ = (id) => root.getElementById(id);
+        const row = (id) =>
+          $("list").querySelector(`.chat[data-chat-id="${id}"]`);
+        const select = async (...ids) => {
+          for (const id of ids) await click(row(id).querySelector("input"));
+        };
+        const deleteSelected = async () => {
+          await click($("delete"));
+          await wait(
+            () => $("delete-dialog").open,
+            "ChatSweeper asks before deleting several chats",
+          );
+          await click($("delete-confirm"));
+        };
+        await click($("launch"));
+        await wait(() => $("count").textContent === "6", "Six chats listed");
+        await click(row("s-1").querySelector(".lock"));
+        await wait(
+          () => row("s-1").classList.contains("protected"),
+          "Chat 1 is protected",
+        );
+
+        fixture.options.wrongCount = true;
+        await select("s-2", "s-3");
+        await deleteSelected();
+        await wait(
+          () => $("status").title.includes("Unrecognised confirmation"),
+          "A confirm box with the wrong count stops the run",
+        );
+        await assert(
+          () =>
+            !fixture.deleted.length &&
+            !fixture.bulkConfirms.length &&
+            !fixture.selecting &&
+            !document.querySelector('[role="alertdialog"]') &&
+            $("count").textContent === "6",
+          "Nothing is deleted, Claude's box is cancelled and select mode ends",
+        );
+        fixture.options.wrongCount = false;
+
+        await select("s-4");
+        await assert(
+          () => $("selection").textContent === "3",
+          "Chats 2, 3 and 4 are selected",
+        );
+        await deleteSelected();
+        await wait(
+          () =>
+            $("count").textContent === "3" &&
+            $("status").title.startsWith("Deleted 3 chats."),
+          "Three chats are deleted together",
+        );
+        await assert(
+          () =>
+            fixture.deleted.join() === "s-2,s-3,s-4" &&
+            fixture.bulkConfirms.join() === "3" &&
+            !fixture.perChatDeletes.length &&
+            fixture.menusOpened.join() === "s-2,s-2" &&
+            !fixture.selecting,
+          "Claude's select mode deletes them with one confirmation",
+        );
+        await assert(
+          () => !fixture.everChecked.has("s-1"),
+          "The protected chat is never ticked in Claude's select mode",
+        );
+
+        fixture.rename("s-5", "Chat 1");
+        await wait(
+          () =>
+            [...$("list").querySelectorAll(".chat-title")].filter(
+              (title) => title.textContent === "Chat 1",
+            ).length === 2,
+          "Chat 5 now shares its title with the protected chat",
+        );
+        await select("s-5", "s-6");
+        await deleteSelected();
+        await wait(
+          () =>
+            $("count").textContent === "1" &&
+            $("status").title.startsWith("Deleted 2 chats."),
+          "Both chats are deleted",
+        );
+        await assert(
+          () =>
+            fixture.perChatDeletes.join() === "s-5,s-6" &&
+            fixture.selectEntered === 2 &&
+            fixture.bulkConfirms.join() === "3" &&
+            !fixture.everChecked.has("s-1") &&
+            !fixture.deleted.includes("s-1"),
+          "A shared title makes ChatSweeper delete chat by chat instead",
+        );
+
+        for (const n of [7, 8, 9]) fixture.add("s-" + n, "Chat " + n);
+        await wait(() => $("count").textContent === "4", "Three more chats");
+        fixture.options.reorderOnSelect = true;
+        const exitsBefore = fixture.exits;
+        await select("s-7", "s-8");
+        await deleteSelected();
+        await wait(
+          () =>
+            $("count").textContent === "2" &&
+            $("status").title.startsWith("Deleted 2 chats."),
+          "Both reordered chats are deleted",
+        );
+        await assert(
+          () =>
+            fixture.selectEntered === 3 &&
+            fixture.exits === exitsBefore + 1 &&
+            fixture.perChatDeletes.join() === "s-5,s-6,s-7,s-8" &&
+            fixture.bulkConfirms.join() === "3" &&
+            !fixture.selecting,
+          "A list that moves in select mode makes ChatSweeper leave it and delete chat by chat",
+        );
+        await assert(
+          () =>
+            !fixture.deleted.includes("s-1") &&
+            !fixture.deleted.includes("s-9"),
+          "Only the chosen chats were ever deleted",
+        );
+        document.getElementById("result").textContent =
+          `PASS: ${checks} Claude select mode checks`;
+      } catch (error) {
+        document.getElementById("result").textContent = "FAIL: " + error.stack;
+      }
+    })();
+  </script>
+</body>

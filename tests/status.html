@@ -61,6 +61,17 @@
             storageFixture.data["chatsweeper:tips-seen"] === true,
           "Tips open the first time the panel opens",
         );
+        await assert(() => {
+          const view = $("tips-dialog")
+            .querySelector(".usage-tips p")
+            .textContent.replace(/\s+/g, " ");
+          return (
+            view.startsWith("View all: Ensure all the chats are loaded.") &&
+            view.includes("on ChatGPT, expand Recents and Projects") &&
+            view.includes("On Claude, press View all") &&
+            view.includes("On Gemini, set the filter to All")
+          );
+        }, "The View all tip explains loading every chat on each site");
         const gotIt = $("tips-close").getBoundingClientRect(),
           tipsText = $("tips-dialog")
             .querySelector(".usage-tips")

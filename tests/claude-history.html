@@ -1,0 +1,120 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>ChatSweeper Claude View all tests</title>
+
+<body>
+  <pre id="result">RUNNING</pre>
+  <aside aria-label="Sidebar">
+    <nav aria-label="Navigation"><ul id="recents"></ul></nav>
+  </aside>
+  <main role="main" id="main"></main>
+  <script>
+    globalThis.chrome = { runtime: { onMessage: { addListener() {} } } };
+    const origin = "https://claude.ai";
+  </script>
+  <script src="claude-view-all.js"></script>
+  <script>
+    const chat = (n) => ["h-" + n, "History chat " + n];
+    ClaudeViewAll.setup({
+      titles: [1, 2, 3, 4, 5, 6].map(chat),
+      older: [7, 8, 9].map(chat),
+      sidebar: [1, 2].map(chat),
+    });
+    const { deleted, menusOpened } = ClaudeViewAll;
+  </script>
+  <script src="storage.js"></script>
+  <script>
+    storageFixture.data["chatsweeper:tips-seen"] = true;
+  </script>
+  <script src="user-actions.js"></script>
+  <script src="../extension/sites.js"></script>
+  <script>
+    const forLocation = ChatSites.forLocation;
+    const adapter = forLocation(new URL(origin + "/chats"));
+    ChatSites.forLocation = () => adapter;
+  </script>
+  <script src="../extension/protection.js"></script>
+  <script src="../extension/ui.js"></script>
+  <script src="../extension/content.js"></script>
+  <script>
+    (async () => {
+      let checks = 0;
+      const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+      const assert = async (check, message, tries = 100) => {
+        await settle();
+        for (let attempt = 0; !check(); attempt++) {
+          if (attempt === tries) throw new Error(message);
+          await pause(20);
+        }
+        checks++;
+      };
+      const wait = (check, message) => assert(check, message, 700);
+      try {
+        await settle();
+        const root = document.getElementById("chatsweeper-root").shadowRoot,
+          $ = (id) => root.getElementById(id);
+        const titles = () =>
+          [...$("list").querySelectorAll(".chat-title")].map(
+            (title) => title.textContent,
+          );
+        const status = () => $("status").textContent;
+        await assert(
+          () =>
+            adapter.links().length === 6 &&
+            adapter.links().every((link) => link.closest("main")),
+          "On View all, chats come from the full list, not the sidebar copy",
+        );
+        await click($("launch"));
+        await wait(
+          () => $("count").textContent === "6",
+          "The panel lists every chat on View all",
+        );
+        await assert(
+          () =>
+            titles().join() ===
+            [1, 2, 3, 4, 5, 6].map((n) => "History chat " + n).join(),
+          "Titles come from the chat name, without New reply or times",
+        );
+        await click($("scan"));
+        await wait(
+          () =>
+            $("count").textContent === "9" && status() === "Found 3 new chats.",
+          "Load more chats scrolls View all until older chats load",
+        );
+        const third = [...$("list").querySelectorAll(".chat")].find(
+          (row) => row.dataset.chatId === "h-3",
+        );
+        await click(third.querySelector("input"));
+        await click($("delete"));
+        await wait(
+          () => deleted.join() === "h-3" && $("count").textContent === "8",
+          "A chat is deleted from View all through its own menu",
+        );
+        await assert(
+          () => menusOpened.join() === "h-3",
+          "Only the chosen chat's menu was opened",
+        );
+        ClaudeViewAll.hide();
+        await wait(
+          () => $("status").title.includes("Open View all"),
+          "Leaving View all suggests opening it to list every chat",
+        );
+        await assert(
+          () =>
+            $("count").textContent === "8" &&
+            status() === "Recent only. Open View all.",
+          "Leaving View all keeps the chats already listed",
+        );
+        ClaudeViewAll.show();
+        await wait(
+          () => !$("status").title.includes("Open View all"),
+          "Returning to View all clears the suggestion",
+        );
+        document.getElementById("result").textContent =
+          `PASS: ${checks} Claude View all checks`;
+      } catch (error) {
+        document.getElementById("result").textContent = "FAIL: " + error.stack;
+      }
+    })();
+  </script>
+</body>

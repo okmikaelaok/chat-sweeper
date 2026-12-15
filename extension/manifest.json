@@ -2,8 +2,8 @@
   "manifest_version": 3,
   "name": "ChatSweeper",
   "short_name": "ChatSweeper",
-  "version": "0.5.0",
-  "description": "Select. Manage. Keep or Sweep. Find, protect and delete Gemini and ChatGPT chats with visible progress.",
+  "version": "0.6.0",
+  "description": "Select. Manage. Keep or Sweep. Find, protect and delete ChatGPT, Claude and Gemini chats with visible progress.",
   "author": "Mikaela Marie Punzalan",
   "homepage_url": "https://github.com/okmikaelaok/chat-sweeper",
   "permissions": ["activeTab", "storage"],
@@ -28,7 +28,8 @@
       "matches": [
         "https://gemini.google.com/*",
         "https://chatgpt.com/*",
-        "https://chat.openai.com/*"
+        "https://chat.openai.com/*",
+        "https://claude.ai/*"
       ],
       "js": [
         "sites.js",

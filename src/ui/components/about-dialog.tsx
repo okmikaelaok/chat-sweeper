@@ -75,8 +75,8 @@ export function AboutDialog({ placement }: { placement: DialogPlacement }) {
         <h3>Limitations</h3>
         <div className="limitations">
           <p>
-            <strong>Login required:</strong> Log in to ChatGPT / Gemini to show
-            your chats. Doesn’t work in ChatGPT’s temporary chat mode.
+            <strong>Login required:</strong> Log in to ChatGPT, Claude or Gemini
+            to show your chats. Doesn’t work in ChatGPT’s temporary chat mode.
           </p>
           <p>
             <strong>Protection:</strong> If you delete a chat on the site, it’ll

@@ -7,10 +7,12 @@
 1. Download `chatsweeper-extension-vX.Y.Z.zip` from the [latest release](https://github.com/okmikaelaok/chat-sweeper/releases/latest) and extract it (on Windows: right-click → **Extract All**).
 2. Open `chrome://extensions` and enable **Developer mode**.
 3. Click **Load unpacked** and select the extracted **`chatsweeper-extension-vX.Y.Z`** folder, the one containing `manifest.json`. From the source code, select the **`extension/`** folder instead.
-4. Refresh Gemini or ChatGPT, expand the chat sidebar, and click **ChatSweeper**.
+4. Refresh ChatGPT, Claude or Gemini, expand the chat sidebar, and click **ChatSweeper**.
 5. To update, copy the new zip's files into the folder already loaded by Chrome, click **Reload** on its extension card, then refresh the chat tabs. Do not remove/reinstall if you want to keep protected chats and settings.
 
-The toolbar opens a site chooser on unrelated pages. Supported sites are `gemini.google.com`, `chatgpt.com` and the legacy `chat.openai.com` hostname.
+The toolbar opens a site chooser on unrelated pages. Supported sites are `chatgpt.com` (plus the legacy `chat.openai.com` hostname), `claude.ai` and `gemini.google.com`.
+
+On Claude, the sidebar only shows recent chats. Open **View all** in Claude's sidebar (`claude.ai/chats`) to list every chat; ChatSweeper then reads that full list instead of the sidebar, and **Load more chats** scrolls it to load older chats. On other Claude pages, Status shows "Recent only. Open View all."
 
 ## Find and select chats
 
@@ -57,7 +59,7 @@ After a run, Status shows how many chats were deleted. Choose **Show → Deleted
 The **gear** button beside About opens Settings. Changes save immediately, stay across reloads and apply to every supported tab.
 
 - **Confirm before deleting** (on by default): asks for confirmation before deleting 2 or more chats. Switch it off to start deletion straight away.
-- **Open panel on load** (off by default): opens the ChatSweeper panel whenever Gemini or ChatGPT loads. Switching it on doesn't open the panel in tabs that are already loaded; it applies from their next load.
+- **Open panel on load** (off by default): opens the ChatSweeper panel whenever ChatGPT, Claude or Gemini loads. Switching it on doesn't open the panel in tabs that are already loaded; it applies from their next load.
 - **Chats per page**: 25, 50 (default) or 100. Changing it keeps the chats you were viewing on screen, and Select all and the page buttons follow the new size.
 
 ## Appearance and About

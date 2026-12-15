@@ -26,7 +26,9 @@
   const REOPEN_KEY = "chatsweeper:reopen-panel";
   let openRequestedAt = 0;
   let sidebarShown = null,
-    closedFolders = 0;
+    closedFolders = 0,
+    listSource = null,
+    discoveredFrom = null;
   const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   const visible = (el) => !!el && el.getClientRects().length > 0;
   const status = (message, source = null, detail = message) =>
@@ -88,19 +90,22 @@
       anchored = true;
     }
   }
+  function titleOf(link) {
+    return (
+      link.querySelector(site.title)?.textContent ||
+      link.getAttribute("title") ||
+      link.textContent ||
+      link.getAttribute("aria-label") ||
+      ""
+    ).trim();
+  }
   function discover({ prioritizeTop = false } = {}) {
     const seen = [];
     const present = new Set();
     for (const link of links()) {
       const id = chatId(link);
       present.add(id);
-      const title = (
-        link.querySelector(site.title)?.textContent ||
-        link.getAttribute("title") ||
-        link.textContent ||
-        link.getAttribute("aria-label") ||
-        ""
-      ).trim();
+      const title = titleOf(link);
       if (!title) continue;
       const previous = chats.get(id);
       if (previous?.unresolved) chats.delete(id); // Restore actual sidebar order when a saved ID is discovered.
@@ -108,7 +113,10 @@
       seen.push(id);
     }
     const sidebarVisible = links().some(visible);
-    if (sidebarVisible) forgetChatsDeletedOnSite(present);
+    const source = site.listSource();
+    if (sidebarVisible && source === discoveredFrom)
+      forgetChatsDeletedOnSite(present);
+    if (sidebarVisible) discoveredFrom = source;
     if (prioritizeTop && sidebarVisible && seen.length) {
       const container = scroller();
       if (!container || container.scrollTop <= 4) {
@@ -124,9 +132,16 @@
   function updateSidebarNotice() {
     const shown = links().some(visible);
     const closed = shown ? site.closedProjects() : 0;
-    if (shown === sidebarShown && closed === closedFolders) return;
+    const source = site.listSource();
+    if (
+      shown === sidebarShown &&
+      closed === closedFolders &&
+      source === listSource
+    )
+      return;
     sidebarShown = shown;
     closedFolders = closed;
+    listSource = source;
     if (busy || deletionRun) return;
     if (!shown)
       status(
@@ -144,6 +159,8 @@
           "’s sidebar to list them.",
         "sidebar",
       );
+    else if (site.listHint && source === "sidebar")
+      status(site.listHint, "sidebar");
     else if (panel.get().status.source === "sidebar")
       panel.setStatusSource("protection");
   }
@@ -611,6 +628,9 @@
   const label = site.label;
   const menuSelector = '[role="menu"], .mat-mdc-menu-panel';
   const dialogSelector = '[role="dialog"], [role="alertdialog"], dialog[open]';
+  const notificationArea =
+    '[data-toasts], [data-sonner-toaster], [role="region"][aria-label="Notifications" i]';
+  const isSitePopup = (el) => visible(el) && !el.closest(notificationArea);
   async function assertUnprotected(chat) {
     await protection.refresh();
     if (protection.has(chat.id))
@@ -618,15 +638,22 @@
         `“${shortTitle(chat.title)}” is protected. Deletion stopped.`,
       );
   }
-  function assertNoSitePopup() {
-    if (
-      [...document.querySelectorAll(dialogSelector + ", " + menuSelector)].some(
-        visible,
-      )
-    )
-      throw new Error(
-        `Close the open ${site.name} dialog or menu before deleting.`,
-      );
+  function openSitePopups() {
+    return [
+      ...document.querySelectorAll(dialogSelector + ", " + menuSelector),
+    ].filter(isSitePopup);
+  }
+  async function waitForNoSitePopup() {
+    if (await poll(() => !openSitePopups().length, 3000)) return;
+    const popup = openSitePopups()[0];
+    const kind = popup?.matches(menuSelector) ? "menu" : "dialog";
+    const name = (popup?.getAttribute("aria-label") || popup?.textContent || "")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 60);
+    throw new Error(
+      `Close the open ${site.name} ${kind}${name ? ` (“${name}”)` : ""} before deleting.`,
+    );
   }
   const menuPresses = [
     (button) => button.click(),
@@ -702,18 +729,18 @@
     remove.click();
     const dialog = await waitFor(() => {
       const dialogs = [...document.querySelectorAll(dialogSelector)].filter(
-        visible,
+        isSitePopup,
       );
       return dialogs.length === 1 ? dialogs[0] : null;
     });
-    const pattern = /delete\s+(?:this\s+)?(?:chat|conversation)/i;
+    const pattern = /delete\s+(?:this\s+)?(?:chat|conversation|session)/i;
     if (!pattern.test(dialog.textContent))
       throw new Error("Unrecognised confirmation dialog. Deletion stopped.");
     return dialog;
   }
   async function deleteChat(chat) {
     await assertUnprotected(chat);
-    assertNoSitePopup();
+    await waitForNoSitePopup();
     let link = links().find((a) => chatId(a) === chat.id && visible(a));
     if (!link) {
       const container = scroller();
@@ -774,6 +801,187 @@
     render();
     panel.revealRow(id);
   }
+  const bulk = site.bulk;
+  function bulkRows() {
+    const list = bulk && document.querySelector(site.lists);
+    return list ? [...list.querySelectorAll(bulk.rows)] : [];
+  }
+  const rowTitle = (row) =>
+    (row.querySelector(bulk.name)?.textContent || "").trim();
+  const rowBox = (row) => row.querySelector(bulk.checkbox);
+  const ticked = (row) => rowBox(row)?.getAttribute("aria-checked") === "true";
+  const inSelection = () => !!document.querySelector(bulk.toolbar);
+  async function closeSiteMenu(popup) {
+    for (const target of [popup, document.activeElement, document])
+      target?.dispatchEvent(
+        new KeyboardEvent("keydown", {
+          key: "Escape",
+          code: "Escape",
+          bubbles: true,
+          cancelable: true,
+          composed: true,
+        }),
+      );
+    await poll(() => !visible(popup), 1000);
+  }
+  async function leaveSelection() {
+    if (!inSelection()) return;
+    const exit = [...document.querySelectorAll(bulk.exit)].find(visible);
+    exit?.click();
+    await poll(() => !inSelection(), 3000);
+  }
+  async function cancelSiteDialog(dialog) {
+    [...dialog.querySelectorAll("button")]
+      .find((b) => /^cancel$/i.test(label(b)))
+      ?.click();
+    await poll(() => !visible(dialog), 2000);
+    await leaveSelection();
+  }
+  async function sweepWithSiteSelection(run, queue) {
+    if (!bulk || site.listSource() !== "list") return false;
+    const targets = new Set(
+      queue.filter((c) => !protection.has(c.id)).map((c) => c.id),
+    );
+    if (targets.size < 2) return false;
+    const listed = links().map((link) => ({
+      id: chatId(link),
+      title: titleOf(link),
+    }));
+    if (listed.length !== bulkRows().length) return false;
+    if (![...targets].every((id) => listed.some((chat) => chat.id === id)))
+      return false;
+    const shared = (title) =>
+      listed.filter((chat) => chat.title === title).length > 1;
+    if (listed.some((chat) => targets.has(chat.id) && shared(chat.title)))
+      return false;
+    await waitForNoSitePopup();
+    const first = links().find((link) => targets.has(chatId(link)));
+    first.scrollIntoView({ block: "nearest" });
+    const menu = site.menu(first);
+    if (!menu) return false;
+    const popup = await openSiteMenu(menu);
+    const enter = await poll(
+      () =>
+        [...popup.querySelectorAll('[role="menuitem"], button')].find(
+          (el) => visible(el) && el.matches(bulk.enter),
+        ),
+      2000,
+    );
+    if (!enter) {
+      await closeSiteMenu(popup);
+      return false;
+    }
+    enter.click();
+    if (!(await poll(() => inSelection() && bulkRows().length, 3000))) {
+      await leaveSelection();
+      return false;
+    }
+    const sameList = () => {
+      const rows = bulkRows();
+      return (
+        rows.length === listed.length &&
+        rows.every((row, i) => rowTitle(row) === listed[i].title)
+      );
+    };
+    const exact = () =>
+      sameList() &&
+      bulkRows().every((row, i) => ticked(row) === targets.has(listed[i].id));
+    if (!sameList()) {
+      await leaveSelection();
+      return false;
+    }
+    for (let i = 0; i < listed.length; i++) {
+      const want = targets.has(listed[i].id);
+      if (ticked(bulkRows()[i]) === want) continue;
+      rowBox(bulkRows()[i])?.click();
+      await poll(() => ticked(bulkRows()[i]) === want, 1000);
+    }
+    await protection.refresh();
+    if (!exact() || stopped || [...targets].some((id) => protection.has(id))) {
+      await leaveSelection();
+      return false;
+    }
+    const remove = [
+      ...(document.querySelector(bulk.toolbar)?.querySelectorAll(bulk.remove) ||
+        []),
+    ].find((b) => visible(b) && !b.disabled);
+    if (!remove) {
+      await leaveSelection();
+      return false;
+    }
+    remove.click();
+    const dialog = await poll(() => {
+      const dialogs = [...document.querySelectorAll(dialogSelector)].filter(
+        isSitePopup,
+      );
+      return dialogs.length === 1 ? dialogs[0] : null;
+    }, 5000);
+    if (!dialog) {
+      await leaveSelection();
+      throw missingControl();
+    }
+    const text = dialog.textContent.replace(/\s+/g, " ");
+    const count = text.match(
+      /(\d+)\s+(?:chats?|sessions?|conversations?)\s+will be deleted/i,
+    );
+    if (
+      !/delete\s+selected/i.test(text) ||
+      Number(count?.[1]) !== targets.size
+    ) {
+      await cancelSiteDialog(dialog);
+      throw new Error("Unrecognised confirmation dialog. Deletion stopped.");
+    }
+    const confirmations = [...dialog.querySelectorAll("button")].filter(
+      (b) => /^delete$/i.test(label(b)) && !b.disabled && visible(b),
+    );
+    if (confirmations.length !== 1) {
+      await cancelSiteDialog(dialog);
+      throw new Error(`Could not identify ${site.name}’s Delete confirmation.`);
+    }
+    await protection.refresh();
+    if (stopped || !exact() || [...targets].some((id) => protection.has(id))) {
+      await cancelSiteDialog(dialog);
+      if (stopped)
+        throw new Error(
+          "Deletion stopped before confirmation; nothing was deleted.",
+        );
+      return false;
+    }
+    for (const id of targets) run.states.set(id, "deleting");
+    status("Deleting…", "deletion");
+    render();
+    confirmations[0].click();
+    const titles = new Set(
+      listed.filter((chat) => targets.has(chat.id)).map((chat) => chat.title),
+    );
+    await waitFor(
+      () =>
+        !visible(dialog) &&
+        !bulkRows().some((row) =>
+          titles.has(inSelection() ? rowTitle(row) : titleOf(row)),
+        ),
+      15000,
+    );
+    await leaveSelection();
+    for (const chat of queue) {
+      if (!targets.has(chat.id)) {
+        selected.delete(chat.id);
+        run.states.set(chat.id, "protected");
+        continue;
+      }
+      chats.delete(chat.id);
+      deletedChats.set(chat.id, {
+        id: chat.id,
+        title: chat.title,
+        url: chat.url,
+      });
+      selected.delete(chat.id);
+      run.done++;
+      run.states.set(chat.id, "deleted");
+    }
+    render();
+    return true;
+  }
   const deleteChats = async (confirmed = false) => {
     if (busy || savingProtection.size || dialogOpen()) return;
     if (!protection.ready) return;
@@ -817,7 +1025,8 @@
     render();
     try {
       await protection.refresh();
-      for (const chat of queue) {
+      const swept = await sweepWithSiteSelection(run, queue);
+      for (const chat of swept ? [] : queue) {
         if (stopped) break;
         if (protection.has(chat.id)) {
           selected.delete(chat.id);

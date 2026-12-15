@@ -1,6 +1,6 @@
 chrome.action.onClicked.addListener(async (tab) => {
   if (
-    /^https:\/\/(?:gemini\.google\.com|chatgpt\.com|chat\.openai\.com)\//.test(
+    /^https:\/\/(?:gemini\.google\.com|chatgpt\.com|chat\.openai\.com|claude\.ai)\//.test(
       tab.url || "",
     )
   ) {
