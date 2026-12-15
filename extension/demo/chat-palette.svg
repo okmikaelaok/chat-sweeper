@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" font-family="system-ui, sans-serif">
+  <rect width="640" height="360" fill="#f8f7fb"/>
+  <g>
+    <rect x="40" y="60" width="104" height="200" rx="14" fill="#1e3a8a"/>
+    <rect x="152" y="60" width="104" height="200" rx="14" fill="#2563eb"/>
+    <rect x="264" y="60" width="104" height="200" rx="14" fill="#7c3aed"/>
+    <rect x="376" y="60" width="104" height="200" rx="14" fill="#f59e0b"/>
+    <rect x="488" y="60" width="104" height="200" rx="14" fill="#fde68a"/>
+  </g>
+  <g font-size="30" font-weight="700" text-anchor="middle">
+    <text x="92" y="150" fill="#ffffff">Aa</text>
+    <text x="204" y="150" fill="#ffffff">Aa</text>
+    <text x="316" y="150" fill="#ffffff">Aa</text>
+    <text x="428" y="150" fill="#ffffff">Aa</text>
+    <text x="540" y="150" fill="#1f2937">Aa</text>
+  </g>
+  <g font-size="15" font-weight="600" text-anchor="middle">
+    <rect x="56" y="196" width="72" height="30" rx="15" fill="#dcfce7"/>
+    <text x="92" y="216" fill="#166534">10.4 ✓</text>
+    <rect x="168" y="196" width="72" height="30" rx="15" fill="#dcfce7"/>
+    <text x="204" y="216" fill="#166534">5.2 ✓</text>
+    <rect x="280" y="196" width="72" height="30" rx="15" fill="#dcfce7"/>
+    <text x="316" y="216" fill="#166534">5.7 ✓</text>
+    <rect x="392" y="196" width="72" height="30" rx="15" fill="#fee2e2"/>
+    <text x="428" y="216" fill="#991b1b">2.1 ✗</text>
+    <rect x="504" y="196" width="72" height="30" rx="15" fill="#dcfce7"/>
+    <text x="540" y="216" fill="#166534">11.8 ✓</text>
+  </g>
+  <text x="40" y="306" font-size="16" fill="#4b5563">Text contrast on each swatch: normal text needs 4.5:1</text>
+</svg>

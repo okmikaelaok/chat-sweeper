@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>ChatSweeper live demo</title>
+    <link rel="stylesheet" href="demo.css" />
+  </head>
+  <body>
+    <div class="browser-bar">
+      <span class="address" id="address">https://chatgpt.com/</span>
+      <span class="demo-label">Demo chat site · runs the real extension</span>
+      <button
+        id="extension-button"
+        type="button"
+        title="ChatSweeper (like the toolbar icon in Chrome)"
+      >
+        <img src="../assets/icon-16.png" alt="ChatSweeper" />
+      </button>
+    </div>
+    <div class="site">
+      <aside id="site-sidebar">
+        <h2>Recent chats</h2>
+        <nav aria-label="Chat history" id="site-history"></nav>
+      </aside>
+      <main>
+        <h1 id="chat-heading">Pick a chat</h1>
+        <p>
+          A stand-in chat site for trying ChatSweeper. Open the panel with the
+          button at the bottom right or the toolbar icon above. Scroll the
+          sidebar or use Load more chats to load older chats. Everything resets
+          when you reload.
+        </p>
+      </main>
+    </div>
+    <script src="fake-site.js"></script>
+    <script src="../protection.js"></script>
+    <script src="../sites.js"></script>
+    <script src="demo-site.js"></script>
+    <script src="../ui.js"></script>
+    <script src="../content.js"></script>
+  </body>
+</html>

@@ -1,7 +1,6 @@
 export type ThemeMode = "system" | "light" | "dark";
 
 export const PANEL_THEME_KEY = "chatsweeper:theme";
-export const START_THEME_KEY = "chatsweeper:start-theme";
 
 type ThemeStoreOptions = {
   key?: string;

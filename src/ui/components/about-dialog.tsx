@@ -33,8 +33,8 @@ export function AboutDialog({ placement }: { placement: DialogPlacement }) {
       </div>
       <p className="about-tagline">Select. Manage. Keep or Sweep.</p>
       <p>
-        Created by <strong>Mikaela Marie Punzalan</strong>
-        <br />© 2026 Mikaela Marie Punzalan
+        Created by <strong>okmikaelaok</strong>
+        <br />© 2026 okmikaelaok
       </p>
       <p>
         Open source:{" "}

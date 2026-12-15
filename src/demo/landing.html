@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="en" data-demo-theme="system" data-demo-open="(min-width: 1280px)">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ChatSweeper: clean up your AI chats</title>
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="32x32"
+      href="../assets/icon-32.png"
+    />
+    <link rel="stylesheet" href="demo.css" />
+    <link rel="stylesheet" href="landing.css" />
+  </head>
+  <body class="landing-demo">
+    <header class="browser-bar landing-bar">
+      <div class="bar-start">
+        <a class="landing-brand" href="#overview">
+          <img src="../assets/icon-48.png" alt="" width="28" height="28" />
+          ChatSweeper
+        </a>
+        <ul class="landing-badges" aria-label="At a glance">
+          <li>Free</li>
+          <li>Open source (GPLv3)</li>
+          <li>No API calls</li>
+          <li>No subscription</li>
+        </ul>
+      </div>
+      <p
+        class="live-badge"
+        title="This page runs the real ChatSweeper extension on a pretend chat site"
+      >
+        <span class="on-air-dot" aria-hidden="true"></span>
+        <span class="live-word">Live</span>
+        <span class="demo-word">demo</span>
+      </p>
+      <div class="theme-switch" role="group" aria-label="Theme">
+        <button
+          type="button"
+          data-theme-choice="system"
+          title="System theme"
+          aria-pressed="true"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect width="20" height="14" x="2" y="3" rx="2" />
+            <line x1="8" x2="16" y1="21" y2="21" />
+            <line x1="12" x2="12" y1="17" y2="21" />
+          </svg>
+          <span class="theme-label">System</span>
+        </button>
+        <button
+          type="button"
+          data-theme-choice="light"
+          title="Light theme"
+          aria-pressed="false"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path
+              d="M12 2v2M12 20v2m-7.07-17.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"
+            />
+          </svg>
+          <span class="theme-label">Light</span>
+        </button>
+        <button
+          type="button"
+          data-theme-choice="dark"
+          title="Dark theme"
+          aria-pressed="false"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"
+            />
+          </svg>
+          <span class="theme-label">Dark</span>
+        </button>
+      </div>
+    </header>
+    <div class="site">
+      <aside id="site-sidebar">
+        <nav class="landing-nav" aria-label="ChatSweeper">
+          <a href="#overview" aria-current="location">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" />
+              <path
+                d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"
+              />
+            </svg>
+            Overview
+          </a>
+          <a href="#download">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M12 15V3m9 12v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4m4-5 5 5 5-5"
+              />
+            </svg>
+            Download
+            <span class="nav-version">v__APP_VERSION__</span>
+          </a>
+          <a href="#sites">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <path
+                d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20"
+              />
+            </svg>
+            Supported sites
+          </a>
+          <a href="#how">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M13 5h8M13 12h8M13 19h8m-18-2 2 2 4-4M3 7l2 2 4-4" />
+            </svg>
+            How it works
+          </a>
+          <a href="#roadmap">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0zM15 5.764v15M9 3.236v15"
+              />
+            </svg>
+            Roadmap
+          </a>
+          <a
+            class="nav-split"
+            href="https://github.com/okmikaelaok/chat-sweeper"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m18 16 4-4-4-4M6 8l-4 4 4 4m8.5-12-5 16" />
+            </svg>
+            Source code on GitHub
+          </a>
+        </nav>
+        <h2>Recent chats</h2>
+        <nav aria-label="Chat history" id="site-history"></nav>
+      </aside>
+      <main class="chat-view">
+        <div class="chat-title-bar">
+          <h1 id="chat-heading">Meet ChatSweeper</h1>
+        </div>
+        <div class="thread" id="landing-thread">
+          <section class="turn" id="overview" aria-label="Hello">
+            <div class="answer">
+              <img
+                class="answer-avatar"
+                src="../assets/icon-48.png"
+                alt=""
+                width="32"
+                height="32"
+              />
+              <div class="answer-body">
+                <p class="answer-greeting">
+                  Hello! I'm ChatSweeper, made by
+                  <a href="https://github.com/okmikaelaok">okmikaelaok</a>.
+                </p>
+                <p>
+                  ChatSweeper adds a panel to ChatGPT, Claude and Gemini so you
+                  can search, protect, keep or sweep chats in bulk, right inside
+                  the page you already use.
+                </p>
+                <div class="answer-actions">
+                  <button type="button" class="action-primary" id="try-now">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path
+                        d="M14 4.1 12 6M5.1 8l-2.9-.8M6 12l-1.9 2M7.2 2.2 8 5.1M9.037 9.69a.498.498 0 0 1 .653-.653l11 4.5a.5.5 0 0 1-.074.949l-4.349 1.041a1 1 0 0 0-.74.739l-1.04 4.35a.5.5 0 0 1-.95.074z"
+                      />
+                    </svg>
+                    Try it now
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="turn" id="download" aria-labelledby="ask-download">
+            <p class="ask" id="ask-download">Cool, where can I get it?</p>
+            <div class="answer">
+              <img
+                class="answer-avatar"
+                src="../assets/icon-48.png"
+                alt=""
+                width="32"
+                height="32"
+              />
+              <div class="answer-body">
+                <p>You can get it from:</p>
+                <ul class="answer-stores">
+                  <li>
+                    <a
+                      class="action-primary"
+                      href="https://github.com/okmikaelaok/chat-sweeper/releases/latest"
+                    >
+                      GitHub
+                      <span class="version-chip">v__APP_VERSION__</span>
+                    </a>
+                  </li>
+                  <li>
+                    <span class="store-soon">
+                      Chrome Web Store
+                      <span class="soon-chip">Coming soon</span>
+                    </span>
+                  </li>
+                  <li>
+                    <span class="store-soon">
+                      Edge Add-ons
+                      <span class="soon-chip">Coming soon</span>
+                    </span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </section>
+
+          <section class="turn" id="sites" aria-labelledby="ask-sites">
+            <p class="ask" id="ask-sites">Which sites does it work on?</p>
+            <div class="answer">
+              <img
+                class="answer-avatar"
+                src="../assets/icon-48.png"
+                alt=""
+                width="32"
+                height="32"
+              />
+              <div class="answer-body">
+                <p>
+                  Three of them. Open the site's sidebar, then click the
+                  <strong>ChatSweeper</strong> button in the bottom corner.
+                </p>
+                <ul class="answer-sites">
+                  <li>
+                    <a href="https://chatgpt.com/">
+                      <strong>ChatGPT</strong>
+                      <span>Make room for your next idea.</span>
+                      <span class="open-site">Open ChatGPT →</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="https://claude.ai/new">
+                      <strong>Claude</strong>
+                      <span>Keep your best threads, sweep the rest.</span>
+                      <span class="open-site">Open Claude →</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="https://gemini.google.com/app">
+                      <strong>Gemini</strong>
+                      <span>Give your chat history a fresh start.</span>
+                      <span class="open-site">Open Gemini →</span>
+                    </a>
+                  </li>
+                </ul>
+                <p class="answer-note">
+                  ChatSweeper is designed for desktop browsing and works mostly
+                  in Chromium browsers, such as Chrome and Edge. Phones,
+                  tablets, Firefox and Safari aren't supported yet; they're on
+                  the <a href="#roadmap">roadmap</a>.
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <section class="turn" id="how" aria-labelledby="ask-how">
+            <p class="ask" id="ask-how">
+              Does it have a subscription, and how does it work?
+            </p>
+            <div class="answer">
+              <img
+                class="answer-avatar"
+                src="../assets/icon-48.png"
+                alt=""
+                width="32"
+                height="32"
+              />
+              <div class="answer-body">
+                <p class="perks-lead">Nope! ChatSweeper is:</p>
+                <ul class="answer-perks">
+                  <li class="perk perk-free">
+                    <span class="perk-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24">
+                        <rect x="3" y="7" width="18" height="4" rx="1" />
+                        <path
+                          d="M12 7v14m8-10v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8M7.5 7a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5 1 1 0 0 1 0 5"
+                        />
+                      </svg>
+                    </span>
+                    <strong>Free</strong>
+                    <span>Free to use, with every feature included.</span>
+                  </li>
+                  <li class="perk perk-open">
+                    <span class="perk-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24">
+                        <path d="m18 16 4-4-4-4M6 8l-4 4 4 4m8.5-12-5 16" />
+                      </svg>
+                    </span>
+                    <strong>Open source</strong>
+                    <span>
+                      GPLv3. Read every line
+                      <a href="https://github.com/okmikaelaok/chat-sweeper"
+                        >on GitHub</a
+                      >.
+                    </span>
+                  </li>
+                  <li class="perk perk-account">
+                    <span class="perk-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24">
+                        <circle cx="10" cy="8" r="5" />
+                        <path
+                          d="M2 21a8 8 0 0 1 11.531-7.18m2.969 2.68 5 5m0-5-5 5"
+                        />
+                      </svg>
+                    </span>
+                    <strong>No subscription</strong>
+                    <span>No account or registration required.</span>
+                  </li>
+                </ul>
+                <p class="perks-note">
+                  It runs locally in your browser. You just log in to ChatGPT,
+                  Claude or Gemini as usual, because ChatSweeper is designed for
+                  regular users of those sites.
+                </p>
+                <p>You can use it in three steps, all from the panel:</p>
+                <ol class="answer-steps">
+                  <li>
+                    <span class="step-badge" aria-hidden="true">1</span>
+                    <div>
+                      <h3>Search and find</h3>
+                      <p class="try">
+                        Try it: type “plan” in Search chat titles.
+                      </p>
+                    </div>
+                  </li>
+                  <li>
+                    <span class="step-badge" aria-hidden="true">2</span>
+                    <div>
+                      <h3>Protect and keep</h3>
+                      <p class="try">Try it: click the shield on any chat.</p>
+                    </div>
+                  </li>
+                  <li>
+                    <span class="step-badge" aria-hidden="true">3</span>
+                    <div>
+                      <h3>Sweep and delete</h3>
+                      <p class="try">
+                        Try it: tick a few chats, then press Delete selected
+                        chats.
+                      </p>
+                    </div>
+                  </li>
+                </ol>
+              </div>
+            </div>
+          </section>
+
+          <section class="turn" id="roadmap" aria-labelledby="ask-roadmap">
+            <p class="ask" id="ask-roadmap">What's coming next?</p>
+            <div class="answer">
+              <img
+                class="answer-avatar"
+                src="../assets/icon-48.png"
+                alt=""
+                width="32"
+                height="32"
+              />
+              <div class="answer-body">
+                <p>These are on the roadmap. They're plans, not dates:</p>
+                <ul class="answer-roadmap">
+                  <li>
+                    <strong>Mobile and small screens</strong>
+                    ChatSweeper is designed for desktop browsing today. Phones,
+                    tablets and narrow windows come later.
+                  </li>
+                  <li>
+                    <strong>Firefox</strong>
+                    A version of ChatSweeper for Firefox.
+                  </li>
+                  <li>
+                    <strong>Safari</strong>
+                    A version of ChatSweeper for Safari.
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </section>
+        </div>
+        <div class="thread" id="chat-thread" hidden></div>
+        <div class="composer" aria-hidden="true">
+          <span>Ask anything</span>
+          <span class="composer-send"></span>
+        </div>
+        <p class="landing-footnote">
+          ChatSweeper v__APP_VERSION__ · Select. Manage. Keep or Sweep.
+        </p>
+      </main>
+    </div>
+    <script src="fake-site.js"></script>
+    <script src="../protection.js"></script>
+    <script src="../sites.js"></script>
+    <script src="demo-site.js"></script>
+    <script src="../ui.js"></script>
+    <script src="../content.js"></script>
+    <script src="landing-chats.js"></script>
+    <script src="landing.js"></script>
+  </body>
+</html>

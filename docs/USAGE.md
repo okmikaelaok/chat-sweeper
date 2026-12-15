@@ -10,7 +10,7 @@
 4. Refresh ChatGPT, Claude or Gemini, expand the chat sidebar, and click **ChatSweeper**.
 5. To update, copy the new zip's files into the folder already loaded by Chrome, click **Reload** on its extension card, then refresh the chat tabs. Do not remove/reinstall if you want to keep protected chats and settings.
 
-The toolbar opens a site chooser on unrelated pages. Supported sites are `chatgpt.com` (plus the legacy `chat.openai.com` hostname), `claude.ai` and `gemini.google.com`.
+On other pages, the toolbar icon opens the ChatSweeper landing page, a live demo with links to every supported site. Supported sites are `chatgpt.com` (plus the legacy `chat.openai.com` hostname), `claude.ai` and `gemini.google.com`.
 
 On Claude, the sidebar only shows recent chats. Open **View all** in Claude's sidebar (`claude.ai/chats`) to list every chat; ChatSweeper then reads that full list instead of the sidebar, and **Load more chats** scrolls it to load older chats. On other Claude pages, Status shows "Recent only. Open View all."
 

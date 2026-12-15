@@ -1,5 +1,12 @@
 (() => {
-  const data = { "chatsweeper:theme": "light" };
+  const page = document.documentElement;
+  const openWhen = page.getAttribute("data-demo-open");
+  const startsOpen =
+    new URLSearchParams(location.search).has("open") ||
+    openWhen === "" ||
+    (!!openWhen && matchMedia(openWhen).matches);
+  const data = { "chatsweeper:theme": page.dataset.demoTheme || "light" };
+  if (startsOpen || openWhen !== null) data["chatsweeper:tips-seen"] = true;
   const storageListeners = [];
   let messageListener = null;
   const showDemoTheme = () => {
@@ -68,7 +75,7 @@
           messageListener = listener;
         },
       },
-      getURL: (file) => "../extension/" + file,
+      getURL: (file) => "../" + file,
     },
   };
 
@@ -121,6 +128,7 @@
 
   const site = document.getElementById("site-history");
   const heading = document.getElementById("chat-heading");
+  const homeTitle = heading.textContent;
   const address = document.getElementById("address");
   const home = "https://chatgpt.com/";
   const url = (id) => home + "c/" + id;
@@ -191,11 +199,17 @@
     for (const link of site.querySelectorAll("a"))
       link.toggleAttribute("aria-current", link.dataset.liveId === id && !!id);
     const row = id && site.querySelector(`[data-live-id="${id}"]`);
-    heading.textContent = row ? row.textContent : "Pick a chat";
+    heading.textContent = row ? row.textContent : homeTitle;
     demoLocation.href = id ? url(id) : home;
-    address.textContent = demoLocation.href;
+    if (address) address.textContent = demoLocation.href;
     history.replaceState(null, "", location.href);
+    dispatchEvent(
+      new CustomEvent("live-demo-chat", {
+        detail: { title: row ? row.textContent : null },
+      }),
+    );
   }
+  globalThis.liveDemoShowChat = showChat;
 
   function addRow(index) {
     const id = "demo-" + String(index + 1).padStart(2, "0");
@@ -262,6 +276,20 @@
       closePopups();
   });
 
-  document.getElementById("extension-button").onclick = () =>
-    messageListener?.({ type: "toggle-manager" });
+  const extensionButton = document.getElementById("extension-button");
+  if (extensionButton)
+    extensionButton.onclick = () =>
+      messageListener?.({ type: "toggle-manager" });
+
+  addEventListener("message", (event) => {
+    const theme = event.data?.chatsweeperDemoTheme;
+    if (event.source !== parent || !["light", "dark", "system"].includes(theme))
+      return;
+    globalThis.chrome.storage.local.set({ "chatsweeper:theme": theme });
+  });
+
+  if (startsOpen)
+    addEventListener("load", () =>
+      messageListener?.({ type: "toggle-manager" }),
+    );
 })();

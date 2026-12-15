@@ -732,9 +732,10 @@
         await assert(
           () =>
             $("about-dialog").open &&
-            $("about-dialog").textContent.includes("Mikaela Marie Punzalan") &&
+            $("about-dialog").textContent.includes("okmikaelaok") &&
+            !$("about-dialog").textContent.includes("Mikaela Marie Punzalan") &&
             $("about-dialog").textContent.includes("GPLv3"),
-          "About dialog exposes author and license",
+          "About dialog shows the GitHub handle and license",
         );
         const aboutSections = [
           ...$("about-dialog").querySelectorAll(".about-explanation"),
@@ -1838,8 +1839,8 @@
         await assert(
           () =>
             toolbarCalls.at(-1).join() ===
-            "create,chrome-extension://fixture/start.html",
-          "Toolbar offers a provider choice on other sites",
+            "create,chrome-extension://fixture/demo/landing.html",
+          "Toolbar opens the landing demo on other sites",
         );
         await toolbarHandler({
           id: 5,

@@ -3,7 +3,7 @@
 ### New to Storybook? The [Storybook docs](https://storybook.js.org/docs) explain how to install Storybook, stories, args and controls.
 
 > [!NOTE]
-> Storybook is **experimental and a work in progress**. It has one story for now, **Experimental > Full App**, with light and dark mode in the same story.
+> Storybook is **experimental and a work in progress**. It has two stories for now: **Experimental > Full App**, with light and dark mode in the same story, and **Experimental > Landing Demo**, the landing page that the toolbar icon opens, built from the demo.
 
 ## UI development with Storybook
 
@@ -52,8 +52,8 @@ Controls are a sketchpad: changes reset when you reload. To keep a color, copy i
 
 ## How it works
 
-- `.storybook/main.ts`: where the story lives, Tailwind (to read `styles.css`), and the folders Storybook serves: `extension/` at `/extension` and `live-app/` at `/live-app`
+- `.storybook/main.ts`: where the story lives, Tailwind (to read `styles.css`), and the folder Storybook serves: `extension/` at `/extension`
 - `.storybook/preview.ts`: shows the story full-screen
-- `.storybook/live-app/`: the demo chat site. `fake-site.js` fakes the chat list, the row menus, the delete dialog, the page address and the `chrome` APIs; `index.html` then loads the built extension scripts.
+- `src/demo/`: the demo chat site, copied into `extension/demo/` by `npm run build`. `landing.html` is the landing page that the toolbar icon opens: the same demo site, working as both the live preview and the landing page: a nav menu in the sidebar, badges and a theme switch in the top bar (`landing.js`), and the ChatSweeper story told as a chat conversation in the main area. `fake-site.js` fakes the chat list, the row menus, the delete dialog, the page address and the `chrome` APIs; `index.html` then loads the built extension scripts.
 - `src/ui/stories/full-app.stories.tsx`: the story. It shows the demo site in a frame, sets the theme through the demo site's `chrome.storage`, and sets the colors you change on the panel's `#chatsweeper-root` element as `light-dark()` values.
 - `src/ui/stories/app-tokens.ts`: reads the light and dark values from `styles.css` to fill in the controls.

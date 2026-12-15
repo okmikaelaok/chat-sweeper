@@ -1,7 +1,7 @@
 <div align="center">
   <img src="extension/assets/icon-128.png" width="64" height="64" alt="ChatSweeper icon">
   <h1>ChatSweeper</h1>
-  <p><strong>v0.7.11</strong> · Early release</p>
+  <p><strong>v0.15.0</strong> · Early release</p>
   <p><strong>Select. Manage. Keep or Sweep.</strong></p>
   <p>Find, organise and delete ChatGPT, Claude and Gemini chats from one panel.</p>
   <p><a href="#gallery">Gallery</a> · <a href="#install">Install</a> · <a href="docs/USAGE.md">Usage</a> · <a href="docs/DEVELOPMENT.md">Development</a> · <a href=".storybook/README.md">Storybook</a> · <a href="LICENSE">GPLv3</a></p>
@@ -118,7 +118,7 @@ npm test
 npm run package
 ```
 
-React, shadcn/ui components, Tailwind CSS and Lucide icons are bundled locally at build time; the panel and welcome page render with React in the browser. `npm run storybook` runs the built extension on a demo chat site in Storybook, with a control for every light theme color; it is experimental and a work in progress ([Storybook guide →](.storybook/README.md)). [Development details →](docs/DEVELOPMENT.md)
+React, shadcn/ui components, Tailwind CSS and Lucide icons are bundled locally at build time; the panel renders with React in the browser. Clicking the toolbar icon on any other site opens the landing page, which is a live demo of the panel on a pretend chat site. `npm run storybook` runs the same demo in Storybook, with a light and a dark control for every theme color; it is experimental and a work in progress ([Storybook guide →](.storybook/README.md)). [Development details →](docs/DEVELOPMENT.md)
 
 ## License & Credits
 

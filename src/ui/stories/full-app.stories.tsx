@@ -229,7 +229,7 @@ function LiveApp({
     <iframe
       ref={frame}
       title="ChatSweeper running on a demo chat site"
-      src="live-app/index.html"
+      src="extension/demo/index.html"
       style={{ display: "block", width: "100%", height: "100vh", border: 0 }}
     />
   );
@@ -252,19 +252,4 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const FullApp: Story = {
-  args: {
-    protectedCardNumber: "#1b5400",
-    bulkProtectedBg: "#258e18",
-    bulkProtectedBorder: "#258e18",
-    bulkProtectedText: "#ffffff",
-    filterDotProtected: "#1e8610",
-    chatProtectedBg: "#f1ffec",
-    chatProtectedBorder: "#258e18",
-    chatShieldBorder: "#258e18",
-    chatShieldIcon: "#ffffff",
-    chatShieldHoverBg: "transparent",
-    chatShieldBg: "#258e18",
-    protectedCardBg: "#e0ffd6",
-  },
-};
+export const FullApp: Story = {};

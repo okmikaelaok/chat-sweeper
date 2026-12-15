@@ -13,21 +13,6 @@ import { Resvg } from "@resvg/resvg-js";
 await import("./notices.mjs");
 await mkdir(".tools", { recursive: true });
 await mkdir("extension/assets", { recursive: true });
-await mkdir("extension/assets/previews", { recursive: true });
-const previewSource = "docs/images/v0.2.1";
-const previewFiles = (await readdir(previewSource)).filter((file) =>
-  file.endsWith(".png"),
-);
-for (const file of await readdir("extension/assets/previews")) {
-  if (file.endsWith(".png") && !previewFiles.includes(file))
-    await rm(path.join("extension/assets/previews", file));
-}
-for (const file of previewFiles) {
-  await copyFile(
-    path.join(previewSource, file),
-    path.join("extension/assets/previews", file),
-  );
-}
 const sourceIcon = await readFile("extension/assets/chat-sweeper-icon.png");
 if (
   !sourceIcon
@@ -60,19 +45,6 @@ const css = spawnSync(
   { stdio: "inherit" },
 );
 if (css.status !== 0) process.exit(css.status || 1);
-const startCss = spawnSync(
-  process.execPath,
-  [
-    cli,
-    "-i",
-    "src/ui/start.css",
-    "-o",
-    "extension/assets/start.css",
-    "--minify",
-  ],
-  { stdio: "inherit" },
-);
-if (startCss.status !== 0) process.exit(startCss.status || 1);
 const browserBundle = {
   bundle: true,
   platform: "browser",
@@ -94,17 +66,16 @@ await build({
   outfile: ".tools/preview.js",
 });
 const { version } = JSON.parse(await readFile("package.json", "utf8"));
-await build({
-  ...browserBundle,
-  entryPoints: ["src/ui/start/main.tsx"],
-  outfile: "extension/start.js",
-  define: {
-    ...browserBundle.define,
-    APP_VERSION: JSON.stringify(version),
-  },
-});
-for (const file of ["dates.js", "theme.js", "dialogs.js"])
-  await rm("extension/" + file, { force: true });
+for (const file of [
+  "dates.js",
+  "theme.js",
+  "dialogs.js",
+  "start.html",
+  "start.js",
+  "assets/start.css",
+  "assets/previews",
+])
+  await rm("extension/" + file, { force: true, recursive: true });
 for (const file of [
   "background.js",
   "content.js",
@@ -113,10 +84,15 @@ for (const file of [
 ]) {
   await writeFile("extension/" + file, await readFile("src/" + file, "utf8"));
 }
-await writeFile(
-  "extension/start.html",
-  '<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ChatSweeper</title><link rel="icon" type="image/png" sizes="32x32" href="assets/icon-32.png"><link rel="stylesheet" href="assets/start.css"></head><body><div id="root"></div><script src="start.js"></script></body></html>',
-);
+await mkdir("extension/demo", { recursive: true });
+for (const file of await readdir("src/demo"))
+  await writeFile(
+    path.join("extension/demo", file),
+    (await readFile(path.join("src/demo", file), "utf8")).replaceAll(
+      "__APP_VERSION__",
+      version,
+    ),
+  );
 for (const file of ["LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md"])
   await copyFile(file, "extension/" + file);
 await mkdir("extension/licenses", { recursive: true });

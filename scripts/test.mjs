@@ -33,7 +33,6 @@ for (const [name, file, query] of [
   ["new-claude", "discovery.html", "?site=claude"],
   ["claude-history", "claude-history.html", ""],
   ["claude-select", "claude-select.html", ""],
-  ["start", "start.html", ""],
 ]) {
   const profile = await mkdtemp(path.resolve(".tools/test-profile-"));
   const url = pathToFileURL(path.resolve("tests/" + file)).href + query;
@@ -114,7 +113,10 @@ for (const file of [
   "background.js",
   "sites.js",
   "protection.js",
-  "start.js",
+  "demo/fake-site.js",
+  "demo/demo-site.js",
+  "demo/landing.js",
+  "demo/landing-chats.js",
 ]) {
   const text = await readFile("extension/" + file, "utf8");
   if (/\bfetch\s*\(|XMLHttpRequest|\beval\s*\(/.test(text))
@@ -128,25 +130,81 @@ if (
 const license = await readFile("LICENSE", "utf8");
 if (!license.includes("Version 3, 29 June 2007") || license.length < 30000)
   throw new Error("Missing full GPLv3 license");
-const fallbackHtml = await readFile("extension/start.html", "utf8");
-const fallbackStyles = await readFile("extension/assets/start.css", "utf8");
-const panelStyles = await readFile("extension/assets/styles.css", "utf8");
+const backgroundSource = await readFile("extension/background.js", "utf8");
+if (
+  !backgroundSource.includes('getURL("demo/landing.html")') ||
+  [
+    "extension/start.html",
+    "extension/start.js",
+    "extension/assets/start.css",
+    "extension/assets/previews",
+  ].some((file) => existsSync(file))
+)
+  throw new Error(
+    "The toolbar must open the landing demo, not the old start page",
+  );
 const uiSource = await readFile("extension/ui.js", "utf8");
+if (!uiSource.includes("--list-message-foreground"))
+  throw new Error("Panel must embed its stylesheet");
+const landingDemo = await readFile("extension/demo/landing.html", "utf8");
 if (
-  !fallbackHtml.includes('href="assets/start.css"') ||
-  fallbackHtml.includes('href="assets/styles.css"')
+  ["demo/index.html", "demo/landing.html"].some(
+    (page) => !manifest.sandbox?.pages?.includes(page),
+  ) ||
+  landingDemo.includes("__APP_VERSION__") ||
+  !landingDemo.includes(`v${packageInfo.version}`) ||
+  ![
+    "https://chatgpt.com/",
+    "https://claude.ai/new",
+    "https://gemini.google.com/app",
+    "https://github.com/okmikaelaok/chat-sweeper/releases/latest",
+  ].every((url) => landingDemo.includes(`href="${url}"`)) ||
+  !["#overview", "#download", "#sites", "#how", "#roadmap"].every(
+    (hash) =>
+      landingDemo.includes(`href="${hash}"`) &&
+      landingDemo.includes(`id="${hash.slice(1)}"`),
+  ) ||
+  !landingDemo.includes(`id="chat-thread"`) ||
+  landingDemo.includes(`id="privacy"`) ||
+  landingDemo.includes(`href="#privacy"`) ||
+  !landingDemo.includes(`class="answer-perks"`) ||
+  !landingDemo.includes(`id="try-now"`) ||
+  !landingDemo.includes(`class="live-badge"`) ||
+  !landingDemo.includes(`data-demo-open="(min-width: 1280px)"`) ||
+  !landingDemo.includes(`id="landing-thread"`) ||
+  !["system", "light", "dark"].every((theme) =>
+    landingDemo.includes(`data-theme-choice="${theme}"`),
+  ) ||
+  !["Free", "Open source (GPLv3)", "No API calls", "No subscription"].every(
+    (badge) => landingDemo.includes(`<li>${badge}</li>`),
+  ) ||
+  !/fake-site\.js[\s\S]*\.\.\/ui\.js[\s\S]*\.\.\/content\.js[\s\S]*landing-chats\.js[\s\S]*landing\.js/.test(
+    landingDemo,
+  )
 )
-  throw new Error("Fallback must load its own stylesheet");
+  throw new Error("The landing demo page is incomplete or not sandboxed");
+const demoTitles = [
+  ...(
+    (await readFile("extension/demo/fake-site.js", "utf8")).match(
+      /const titles = \[([\s\S]*?)\];/,
+    )?.[1] ?? ""
+  ).matchAll(/"([^"]+)"/g),
+].map((match) => match[1]);
+const landingChats = existsSync("extension/demo/landing-chats.js")
+  ? await readFile("extension/demo/landing-chats.js", "utf8")
+  : "";
+const chatImages = [...landingChats.matchAll(/image: "([^"]+)"/g)].map(
+  (match) => match[1],
+);
 if (
-  !uiSource.includes("--list-message-foreground") ||
-  /\.welcome-hero\b|\.carousel-slide\b/.test(uiSource)
+  demoTitles.length !== 40 ||
+  !demoTitles.every((title) =>
+    landingChats.includes(JSON.stringify(title) + ":"),
+  ) ||
+  chatImages.length < 4 ||
+  !chatImages.every((image) => existsSync("extension/demo/" + image))
 )
-  throw new Error("Panel must embed only its own stylesheet");
-if (
-  /\.welcome-hero\b|\.carousel-slide\b/.test(panelStyles) ||
-  /#panel\b/.test(fallbackStyles)
-)
-  throw new Error("Panel and fallback stylesheet rules are mixed");
+  throw new Error("Every demo chat needs a conversation, with its pictures");
 console.log(
   `${checks} browser checks; manifest, asset paths and permission checks passed.`,
 );

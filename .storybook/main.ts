@@ -9,10 +9,7 @@ if (/^[a-z]:/.test(workingDirectory))
 const config: StorybookConfig = {
   framework: "@storybook/react-vite",
   stories: ["../src/ui/stories/*.stories.tsx"],
-  staticDirs: [
-    { from: "../extension", to: "/extension" },
-    { from: "./live-app", to: "/live-app" },
-  ],
+  staticDirs: [{ from: "../extension", to: "/extension" }],
   core: { disableTelemetry: true },
   viteFinal: (viteConfig) =>
     mergeConfig(viteConfig, { plugins: [tailwindcss()] }),

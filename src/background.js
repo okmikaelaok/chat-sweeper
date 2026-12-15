@@ -10,6 +10,8 @@ chrome.action.onClicked.addListener(async (tab) => {
       await chrome.tabs.reload(tab.id);
     }
   } else {
-    await chrome.tabs.create({ url: chrome.runtime.getURL("start.html") });
+    await chrome.tabs.create({
+      url: chrome.runtime.getURL("demo/landing.html"),
+    });
   }
 });
