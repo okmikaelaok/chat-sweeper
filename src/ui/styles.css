@@ -302,7 +302,7 @@ dialog::backdrop {
     "Segoe UI", sans-serif;
   --control-font-size: 15px;
   --field-height: 44px;
-  --header-control-size: 36px;
+  --header-control-size: var(--page-control-size);
   --icon-control-size: var(--page-control-size);
   --page-control-size: 32px;
   --radius-card: 10px;
@@ -323,7 +323,7 @@ dialog::backdrop {
     var(--muted-foreground),
     var(--foreground)
   );
-  --status-label-bg: light-dark(#ffe18f, #5a341c);
+  --status-rule-color: var(--control-border);
   --status-card-label-size: 13px;
   --status-card-number-size: 22px;
   --discovered-card-bg: light-dark(#d8eaff, var(--info-bg));
@@ -333,15 +333,28 @@ dialog::backdrop {
   --bulk-selected-bg: light-dark(#7c3aed, var(--selected-card-bg));
   --bulk-selected-border: var(--primary);
   --bulk-selected-text: light-dark(#ffffff, var(--selected-card-number));
-  --bulk-protected-bg: light-dark(#27871a, var(--protected-card-bg));
-  --bulk-protected-border: var(--chat-protected-border);
-  --bulk-protected-text: light-dark(#ffffff, var(--protected-card-number));
+  --bulk-protected-bg: light-dark(#2fbe1d, var(--protected-card-bg));
+  --bulk-protected-border: light-dark(#27871a, var(--chat-protected-border));
+  --bulk-protected-text: light-dark(#0b3d14, var(--protected-card-number));
   --deletion-progress-bar: var(--selected-card-number);
   --deletion-progress-dots: var(--selected-card-number);
   --protected-card-bg: light-dark(#d6ffdc, var(--success-bg));
   --protected-card-number: light-dark(#0f6e33, var(--success));
   --list-caption-color: var(--muted-foreground);
   --list-caption-size: 13px;
+  --deleted-note-color: var(--foreground);
+  --scan-bg: var(--info-bg);
+  --scan-text: var(--info);
+  --scan-border: var(--info-border);
+  --stop-bg: var(--danger-bg);
+  --stop-text: var(--danger);
+  --stop-border: var(--danger-border);
+  --delete-bg: var(--danger-bg);
+  --delete-text: var(--danger);
+  --delete-border: var(--danger-border);
+  --clear-deleted-bg: var(--warning-bg);
+  --clear-deleted-text: var(--warning);
+  --clear-deleted-border: var(--warning-border);
   --chat-row-bg: var(--background);
   --chat-row-border: var(--border);
   --chat-title-color: var(--foreground);
@@ -353,11 +366,12 @@ dialog::backdrop {
   --chat-selected-bg: var(--accent);
   --chat-selected-border: var(--primary);
   --chat-current-outline: var(--foreground);
+  --chat-protected-bg: var(--chat-row-bg);
   --chat-protected-border: light-dark(#2fbe1d, var(--success));
   --chat-protected-state: light-dark(#258e18, var(--success));
-  --chat-shield-bg: light-dark(#27871a, #154124);
-  --chat-shield-icon: light-dark(#d6ffdc, var(--success));
-  --chat-shield-border: light-dark(#2fbe1d, var(--success));
+  --chat-shield-bg: light-dark(#2fbe1d, #154124);
+  --chat-shield-icon: light-dark(#0b3d14, var(--success));
+  --chat-shield-border: light-dark(#27871a, var(--success));
   --chat-shield-hover-bg: var(--background);
   --chat-shield-hover-icon: var(--primary);
   --chat-shield-hover-border: var(--primary);
@@ -365,6 +379,8 @@ dialog::backdrop {
   --chat-deleted-border: var(--danger-border);
   --chat-deleted-state: var(--danger);
   --chat-deleted-title: var(--muted-foreground);
+  --filter-dot-protected: var(--success);
+  --filter-dot-deleted: var(--danger);
   --chat-deleting-border: var(--danger);
   --chat-stopped-bg: var(--warning-bg);
   --chat-stopped-border: var(--warning-border);
@@ -487,8 +503,8 @@ dialog button:enabled:hover {
 
 #close {
   margin-left: auto;
-  width: 40px;
-  height: 40px;
+  width: var(--header-control-size);
+  height: var(--header-control-size);
   background: var(--background);
 }
 
@@ -583,12 +599,6 @@ dialog button svg {
   gap: 6px;
 }
 
-.field > span {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--foreground);
-}
-
 .field select {
   width: 100%;
   color: var(--foreground);
@@ -622,6 +632,43 @@ dialog button svg {
     align-items: center;
     justify-content: space-between;
     gap: 12px;
+  }
+
+  #panel .select-button,
+  #panel .select-button:enabled:hover {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+  }
+
+  .select-label {
+    flex-shrink: 0;
+    color: var(--muted-foreground);
+  }
+
+  .select-button selectedcontent {
+    display: flex;
+    min-width: 0;
+  }
+
+  .select-button selectedcontent svg,
+  .select-button selectedcontent .option-dot,
+  .select-button selectedcontent .sr-only {
+    display: none;
+  }
+
+  .select-button selectedcontent span {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
   }
 
   .ui-select::picker-icon {
@@ -679,6 +726,22 @@ dialog button svg {
 
   .ui-select option:focus-visible {
     outline: none;
+  }
+
+  .ui-select .option-dot {
+    flex-shrink: 0;
+    width: 8px;
+    height: 8px;
+    margin-left: -4px;
+    border-radius: 50%;
+  }
+
+  #filter option[value="protected"] .option-dot {
+    background: var(--filter-dot-protected);
+  }
+
+  #filter option[value="deleted"] .option-dot {
+    background: var(--filter-dot-deleted);
   }
 
   .ui-select option:checked svg {
@@ -937,26 +1000,36 @@ fieldset.setting legend {
 }
 
 .deleted-note {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 10px var(--panel-inline-padding) 0;
-  padding: 10px 12px;
-  border: 1px solid var(--danger-border);
-  border-radius: var(--radius-card);
-  background: var(--danger-bg);
+  padding: 0 2px 8px;
 }
 
 .deleted-note p {
-  flex: 1;
   margin: 0;
-  color: var(--foreground);
+  color: var(--deleted-note-color);
   font-size: 13px;
   line-height: 1.45;
 }
 
-.deleted-note[hidden] {
-  display: none;
+#panel #clear-deleted {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  height: var(--field-height);
+  border-width: 2px;
+  color: var(--clear-deleted-text);
+  background: var(--clear-deleted-bg);
+  border-color: var(--clear-deleted-border);
+}
+
+#panel #clear-deleted:enabled:hover {
+  filter: none;
+  color: var(--clear-deleted-text);
+  background: color-mix(
+    in srgb,
+    var(--clear-deleted-bg) 82%,
+    var(--clear-deleted-text)
+  );
+  border-color: var(--clear-deleted-text);
 }
 
 #list > p {
@@ -1087,6 +1160,24 @@ fieldset.setting legend {
   animation: shake 0.3s ease-in-out;
 }
 
+.chat[data-leaving="true"] {
+  interpolate-size: allow-keywords;
+  overflow: hidden;
+  pointer-events: none;
+  animation: chat-leave 0.35s ease-in forwards;
+}
+
+@keyframes chat-leave {
+  to {
+    opacity: 0;
+    transform: translateY(-8px);
+    height: 0;
+    padding-block: 0;
+    margin-block: 0;
+    border-width: 0;
+  }
+}
+
 @keyframes shake {
   0%,
   100% {
@@ -1138,7 +1229,7 @@ fieldset.setting legend {
 
 .delete-tip {
   left: 50%;
-  bottom: calc(100% - 4px);
+  bottom: calc(100% + 6px);
   transform: translateX(-50%);
 }
 
@@ -1215,6 +1306,9 @@ fieldset.setting legend {
 
 #panel > footer {
   position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
   padding: 10px var(--panel-inline-padding);
   padding-bottom: 12px;
   flex-shrink: 0;
@@ -1255,6 +1349,17 @@ fieldset.setting legend {
   height: var(--field-height);
 }
 
+.delete-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+#stop {
+  flex-shrink: 0;
+  height: var(--field-height);
+}
+
 .status-panel {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -1281,22 +1386,26 @@ fieldset.setting legend {
 
 .status-heading {
   display: flex;
+  flex-direction: column;
   min-width: 0;
-  min-height: var(--field-height);
+}
+
+.status-title {
+  display: flex;
   align-items: center;
-  flex-wrap: nowrap;
-  gap: 8px;
+  gap: 10px;
+}
+
+.status-title::before,
+.status-title::after {
+  content: "";
+  flex: 1;
+  height: 1.5px;
+  background: var(--status-rule-color);
 }
 
 #status-label {
-  display: inline-flex;
-  align-items: center;
   flex-shrink: 0;
-  min-height: var(--field-height);
-  box-sizing: border-box;
-  padding: 8px 10px;
-  border-radius: 9px;
-  background: var(--status-label-bg);
   color: var(--foreground);
   font-size: var(--control-font-size);
   font-weight: 600;
@@ -1304,6 +1413,9 @@ fieldset.setting legend {
 }
 
 #status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   margin: 0;
   font-size: var(--control-font-size);
   font-weight: 500;
@@ -1313,6 +1425,8 @@ fieldset.setting legend {
   white-space: normal;
   overflow: visible;
   overflow-wrap: break-word;
+  text-align: center;
+  min-height: var(--field-height);
 }
 
 .status-counts {
@@ -1652,6 +1766,19 @@ dialog a {
   height: 16px;
 }
 
+.bulk-label {
+  display: inline-flex;
+  flex-direction: column;
+  text-align: start;
+}
+
+.bulk-label::after {
+  content: attr(data-sizer);
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+
 #panel .bulk-action:enabled:hover {
   background: var(--background);
 }
@@ -1717,6 +1844,7 @@ dialog a {
   }
 
   & .chat.protected {
+    background: var(--chat-protected-bg);
     border-color: var(--chat-protected-border);
   }
 
@@ -1733,33 +1861,39 @@ dialog a {
   }
 
   & #panel #scan {
-    color: var(--info);
-    background: var(--info-bg);
-    border-color: var(--info-border);
+    color: var(--scan-text);
+    background: var(--scan-bg);
+    border-color: var(--scan-border);
   }
 
   & #panel #stop {
-    color: var(--danger);
-    background: var(--danger-bg);
-    border-color: var(--danger-border);
+    color: var(--stop-text);
+    background: var(--stop-bg);
+    border-color: var(--stop-border);
   }
 
   & #panel #delete:not([data-action="return"]) {
-    color: var(--danger);
-    background: var(--danger-bg);
-    border-color: var(--danger-border);
+    color: var(--delete-text);
+    background: var(--delete-bg);
+    border-color: var(--delete-border);
   }
 
   & #panel #scan:enabled:hover {
-    background: color-mix(in srgb, var(--info-bg) 82%, var(--info));
-    border-color: var(--info);
+    background: color-mix(in srgb, var(--scan-bg) 82%, var(--scan-text));
+    border-color: var(--scan-text);
   }
 
-  & #panel #stop:enabled:hover,
+  & #panel #stop:enabled:hover {
+    background: color-mix(in srgb, var(--stop-bg) 82%, var(--stop-text));
+    border-color: var(--stop-text);
+    color: var(--stop-text);
+    filter: none;
+  }
+
   & #panel #delete:not([data-action="return"]):enabled:hover {
-    background: color-mix(in srgb, var(--danger-bg) 82%, var(--danger));
-    border-color: var(--danger);
-    color: var(--danger);
+    background: color-mix(in srgb, var(--delete-bg) 82%, var(--delete-text));
+    border-color: var(--delete-text);
+    color: var(--delete-text);
     filter: none;
   }
 
@@ -1852,10 +1986,6 @@ dialog a {
   .status-panel {
     margin-bottom: 16px;
   }
-}
-
-#status:empty {
-  display: none;
 }
 
 @media (max-height: 600px) {

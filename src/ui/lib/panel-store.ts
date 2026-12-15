@@ -47,6 +47,7 @@ export type ChatRowModel = {
   gone: boolean;
   state: RowState;
   inDeletion: boolean;
+  leaving: boolean;
   locked: boolean;
   ready: boolean;
 };
@@ -91,6 +92,8 @@ export type PanelState = {
   running: boolean;
   confirmCount: number | null;
   deleteNudge: number;
+  filterNudge: number;
+  filterDots: ViewFilter[];
   view: View;
   viewLocked: boolean;
   list: ChatListModel | null;
@@ -102,7 +105,10 @@ export type PanelState = {
   protectAll: ProtectAll;
   scan: ScanControls;
   deletedNote: boolean;
+  clearList: ClearList | null;
 };
+
+export type ClearList = { disabled: boolean };
 
 export type PanelActions = {
   delete: () => void;
@@ -156,6 +162,8 @@ export function createPanelStore(initialState: Partial<PanelState> = {}) {
     running: false,
     confirmCount: null,
     deleteNudge: 0,
+    filterNudge: 0,
+    filterDots: [],
     view: { query: "", filter: "all", sort: "sidebar" },
     viewLocked: false,
     list: null,
@@ -172,6 +180,7 @@ export function createPanelStore(initialState: Partial<PanelState> = {}) {
     protectAll: { protect: true, disabled: false },
     scan: { disabled: false, busy: false },
     deletedNote: false,
+    clearList: null,
     ...initialState,
   };
   const listeners = new Set<() => void>();
@@ -281,6 +290,13 @@ export function createPanelStore(initialState: Partial<PanelState> = {}) {
     nudgeDelete() {
       replace({ ...state, deleteNudge: state.deleteNudge + 1 });
     },
+    nudgeFilter() {
+      replace({ ...state, filterNudge: state.filterNudge + 1 });
+    },
+    setFilterDots(filterDots: ViewFilter[]) {
+      if (filterDots.join() !== state.filterDots.join())
+        replace({ ...state, filterDots });
+    },
     setPageSize(pageSize: number) {
       if (state.pageSize !== pageSize) replace({ ...state, pageSize });
     },
@@ -300,6 +316,13 @@ export function createPanelStore(initialState: Partial<PanelState> = {}) {
     },
     setDeletedNote(deletedNote: boolean) {
       if (state.deletedNote !== deletedNote) replace({ ...state, deletedNote });
+    },
+    setClearList(clearList: ClearList | null) {
+      const same =
+        clearList && state.clearList
+          ? sameFields(state.clearList, clearList)
+          : clearList === state.clearList;
+      if (!same) replace({ ...state, clearList });
     },
   };
 }

@@ -14,6 +14,7 @@
   const dialogOpen = () => panel.get().dialog !== null;
   const chats = new Map();
   const deletedChats = new Map();
+  const filterNews = new Set();
   const selected = new Set();
   const savingProtection = new Set();
   let pageSize = 50;
@@ -222,10 +223,11 @@
       (c) =>
         chats.has(c.id) && !protection.has(c.id) && !savingProtection.has(c.id),
     );
-    panel.setDeletedNote(
-      !deletionRun &&
-        panel.get().view.filter === "deleted" &&
-        deletedChats.size > 0,
+    const deletedView = !deletionRun && panel.get().view.filter === "deleted";
+    panel.setDeletedNote(deletedView && deletedChats.size > 0);
+    panel.setFilterDots([...filterNews]);
+    panel.setClearList(
+      deletedView ? { disabled: busy || !deletedChats.size } : null,
     );
     const navigatingLocked = busy || dialogOpen();
     const locked = navigatingLocked || !!deletionRun;
@@ -261,7 +263,8 @@
     });
     const protectable = visibleRows.filter((c) => chats.has(c.id));
     panel.setProtectAll({
-      protect: !protectable.every((c) => protection.has(c.id)),
+      protect:
+        !protectable.length || !protectable.every((c) => protection.has(c.id)),
       disabled:
         locked ||
         !protection.ready ||
@@ -351,10 +354,14 @@
         gone: !deletionRun && !chats.has(chat.id),
         state: rowState(chat),
         inDeletion: !!deletionRun,
+        leaving: !!deletionRun?.leaving.has(chat.id),
         locked,
         ready: protection.ready,
       })),
     });
+  }
+  function addFilterNews(filter) {
+    if (panel.get().view.filter !== filter) filterNews.add(filter);
   }
   async function setProtection(id, protect) {
     if (busy || deletionRun || !protection.ready || savingProtection.has(id))
@@ -364,6 +371,7 @@
     render();
     try {
       await protection.set(id, protect);
+      if (protect) addFilterNews("protected");
     } catch (e) {
       protectionError(e);
     } finally {
@@ -388,6 +396,7 @@
     render();
     try {
       await protection.setMany(changed, protect);
+      if (protect) addFilterNews("protected");
       status(
         (protect ? "Protected " : "Unprotected ") +
           changed.length +
@@ -456,6 +465,7 @@
     },
     changeView: (change) => {
       panel.setView(change);
+      if (change.filter) filterNews.delete(change.filter);
       currentPage = 0;
       status("", "sort");
       if ("sort" in change) discover();
@@ -794,6 +804,22 @@
       url: chat.url,
     });
     selected.delete(chat.id);
+    addFilterNews("deleted");
+  }
+  const ROW_LEAVE_MS = 350;
+  async function retireDeleted(run, keepId = null) {
+    const ids = run.rows
+      .filter((c) => c.id !== keepId && run.states.get(c.id) === "deleted")
+      .map((c) => c.id);
+    if (!ids.length) return;
+    for (const id of ids) run.leaving.add(id);
+    render();
+    panel.nudgeFilter();
+    await sleep(ROW_LEAVE_MS);
+    run.rows = run.rows.filter((c) => !ids.includes(c.id));
+    for (const id of ids) run.leaving.delete(id);
+    if (keepId && deletionRun === run) followDeletion(keepId);
+    else render();
   }
   function followDeletion(id) {
     const index = deletionRun.rows.findIndex((chat) => chat.id === id);
@@ -976,6 +1002,7 @@
         url: chat.url,
       });
       selected.delete(chat.id);
+      addFilterNews("deleted");
       run.done++;
       run.states.set(chat.id, "deleted");
     }
@@ -1017,6 +1044,7 @@
       total: queue.length,
       done: 0,
       activeId: null,
+      leaving: new Set(),
     };
     deletionRun = run;
     busy = true;
@@ -1046,7 +1074,7 @@
         run.states.set(chat.id, "deleted");
         run.activeId = null;
         render();
-        await sleep(400);
+        await Promise.all([sleep(400), retireDeleted(run, chat.id)]);
       }
       status(
         stopped
@@ -1064,6 +1092,7 @@
         );
       status(e.message, "deletion");
     } finally {
+      await retireDeleted(run);
       busy = false;
       deletionRun = null;
       render();

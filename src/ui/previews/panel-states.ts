@@ -43,6 +43,7 @@ function chatRows({ selected = [], deleted = [], locked = false }: RowOptions) {
         gone: false,
         state: isProtected ? "protected" : "",
         inDeletion: false,
+        leaving: false,
         locked,
         ready: true,
       };
@@ -133,6 +134,38 @@ export const panelStates = {
     selectAll: { checked: false, indeterminate: false, disabled: false },
     list: {
       rows: chatRows({ deleted: ["preview-0"] }),
+      empty: null,
+      busy: false,
+    },
+  },
+  deleted: {
+    ...opened,
+    status: {
+      message: deletedMessage,
+      source: "deletion",
+      detail: deletedMessage,
+    },
+    counts: { discovered: 11, protected: 2, selected: 0, deletion: null },
+    deleteControls: { disabled: true, busy: true, deleting: false },
+    selectAll: { checked: false, indeterminate: false, disabled: true },
+    deletedNote: true,
+    clearList: { disabled: false },
+    view: { query: "", filter: "deleted", sort: "sidebar" },
+    pager: {
+      label: "Page 1 of 1",
+      caption: "Showing 1–1 of 1 chat · max 50 per page",
+      previousDisabled: true,
+      nextDisabled: true,
+    },
+    list: {
+      rows: chatRows({})
+        .slice(0, 1)
+        .map((row) => ({
+          ...row,
+          gone: true,
+          state: "deleted" as const,
+          locked: true,
+        })),
       empty: null,
       busy: false,
     },

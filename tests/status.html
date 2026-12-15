@@ -111,17 +111,81 @@
           "Status empties again when no chat is protected",
         );
         const fieldHeight = $("filter").getBoundingClientRect().height;
+        const scanHeight = $("scan").getBoundingClientRect().height;
         await assert(
           () =>
-            $("status-label").getBoundingClientRect().height === fieldHeight,
-          "Status label matches dropdown height",
+            $("status-label").getBoundingClientRect().height <
+              fieldHeight * 0.6 &&
+            getComputedStyle($("status-label")).backgroundColor ===
+              "rgba(0, 0, 0, 0)" &&
+            $("status").getBoundingClientRect().height === scanHeight,
+          "Status label is compact text without a background, and the empty message line is as tall as Load more chats",
         );
+        await assert(() => {
+          const shown = (id) =>
+            [
+              $(id).querySelector(".select-label")?.innerText,
+              $(id).querySelector("selectedcontent")?.innerText,
+            ].join(" ");
+          const height = (id) => $(id).getBoundingClientRect().height;
+          const fits = (id) => {
+            const button = $(id).querySelector("button");
+            const style = getComputedStyle(button);
+            return (
+              button.scrollWidth <= button.clientWidth + 1 &&
+              style.borderTopWidth === "0px" &&
+              style.backgroundColor === "rgba(0, 0, 0, 0)"
+            );
+          };
+          return (
+            !root.querySelector(".field > span") &&
+            shown("filter") === "Show: All chats" &&
+            shown("sort") === "Sort: Discovery order" &&
+            $("filter").getAttribute("aria-label") === "Show" &&
+            $("sort").getAttribute("aria-label") === "Sort by" &&
+            fits("filter") &&
+            fits("sort") &&
+            height("filter") === fieldHeight &&
+            ["theme", "settings", "about", "close"].every(
+              (id) => height(id) === height("all"),
+            )
+          );
+        }, "Show and Sort labels sit inside their dropdowns, and the header buttons are as tall as Select all");
         await assert(
           () =>
             root.querySelector(".status-heading").getBoundingClientRect()
               .height >= fieldHeight,
           "Status row is at least as tall as dropdowns",
         );
+        const emptyStatusHeight =
+          $("system-status").getBoundingClientRect().height;
+        await click($("list").querySelector(".lock"));
+        await wait(
+          () => $("status").textContent === "Protected chats excluded.",
+        );
+        await assert(() => {
+          const label = $("status-label").getBoundingClientRect();
+          const message = $("status").getBoundingClientRect();
+          const panel = $("system-status").getBoundingClientRect();
+          const title = $("status-label").parentElement;
+          const rule = (side) => getComputedStyle(title, side);
+          const center = (box) => box.left + box.width / 2;
+          return (
+            label.bottom <= message.top &&
+            message.height === scanHeight &&
+            Math.abs(panel.height - emptyStatusHeight) < 1 &&
+            Math.abs(center(label) - center(panel)) < 1 &&
+            getComputedStyle($("status")).textAlign === "center" &&
+            ["::before", "::after"].every(
+              (side) =>
+                rule(side).content !== "none" &&
+                parseFloat(rule(side).width) > 20 &&
+                parseFloat(rule(side).height) > 0,
+            )
+          );
+        }, "Status label sits centered on top between two lines, with the message below, and the area keeps its height when the message is empty");
+        await click($("list").querySelector(".lock"));
+        await wait(() => $("status").textContent === "");
         const cases = [
           [
             "Protection changed; review selection.",
@@ -232,9 +296,10 @@
         reportStatus("");
         await assert(
           () =>
-            $("status").hidden ||
-            getComputedStyle($("status")).display === "none",
-          "Empty status does not reserve text space",
+            !$("status").hidden &&
+            getComputedStyle($("status")).display !== "none" &&
+            $("status").getBoundingClientRect().height > 0,
+          "Empty status keeps its line so the controls below do not jump",
         );
         await assert(
           () =>

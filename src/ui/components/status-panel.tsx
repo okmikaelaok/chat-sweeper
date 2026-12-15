@@ -53,7 +53,9 @@ export function StatusPanel({ store }: { store: PanelStore }) {
         aria-atomic="false"
       >
         <div className="status-heading">
-          <strong id="status-label">Status</strong>
+          <div className="status-title">
+            <strong id="status-label">Status</strong>
+          </div>
           <p
             id="status"
             title={status.detail ?? undefined}

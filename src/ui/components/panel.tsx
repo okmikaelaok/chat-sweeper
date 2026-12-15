@@ -5,11 +5,7 @@ import { AboutDialog } from "@/components/about-dialog";
 import { BrandIcon } from "@/components/brand-icon";
 import { ChatList } from "@/components/chat-list";
 import { DeletedNote } from "@/components/deleted-note";
-import {
-  DeleteDialog,
-  DeleteFooter,
-  StopButton,
-} from "@/components/deletion-controls";
+import { DeleteDialog, DeleteFooter } from "@/components/deletion-controls";
 import { ScanButton } from "@/components/scan-button";
 import { SelectionBar } from "@/components/selection-bar";
 import { SettingsDialog } from "@/components/settings-dialog";
@@ -129,15 +125,15 @@ export function Panel({ site, settings, theme, panelStore }: PanelProps) {
             <ViewControls store={panelStore} />
             <div className="scan-row">
               <ScanButton store={panelStore} />
-              <StopButton store={panelStore} />
             </div>
           </div>
           <StatusPanel store={panelStore} />
           <SelectionBar store={panelStore} />
         </section>
         <section className="chat-list" aria-label="Chats">
-          <DeletedNote site={site} store={panelStore} />
-          <ChatList store={panelStore} />
+          <ChatList store={panelStore}>
+            <DeletedNote site={site} store={panelStore} />
+          </ChatList>
         </section>
         <DeleteFooter site={site} store={panelStore} buttonRef={deleteRef} />
       </section>

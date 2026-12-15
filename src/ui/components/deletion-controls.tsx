@@ -1,5 +1,5 @@
 import { useState, type RefObject } from "react";
-import { Square, Trash2 } from "lucide-react";
+import { Eraser, Square, Trash2 } from "lucide-react";
 import {
   AnchoredDialog,
   type DialogPlacement,
@@ -20,6 +20,7 @@ type DeleteFooterProps = DeletionProps & {
 
 export function DeleteFooter({ site, store, buttonRef }: DeleteFooterProps) {
   const controls = usePanelState(store, (state) => state.deleteControls);
+  const clearList = usePanelState(store, (state) => state.clearList);
   const nudge = usePanelState(store, (state) => state.deleteNudge);
   const [tipOpen, setTipOpen] = useState(false);
 
@@ -33,38 +34,57 @@ export function DeleteFooter({ site, store, buttonRef }: DeleteFooterProps) {
   };
   const hideTip = () => setTipOpen(false);
 
+  if (clearList)
+    return (
+      <footer>
+        <Button
+          id="clear-deleted"
+          variant="outline"
+          disabled={clearList.disabled}
+          onClick={() => store.actions.clearDeleted()}
+        >
+          <Eraser />
+          Clear list
+        </Button>
+        <StopButton store={store} />
+      </footer>
+    );
+
   return (
     <footer onPointerLeave={hideTip}>
-      <span
-        id="delete-tip"
-        className="tip delete-tip"
-        aria-hidden="true"
-        hidden={!tipOpen}
-      >
-        Open {site}’s sidebar to delete chats.
-      </span>
-      <Button
-        ref={buttonRef}
-        id="delete"
-        variant="destructive"
-        disabled={controls.disabled}
-        aria-disabled={controls.busy}
-        onClick={() => store.actions.delete()}
-        onPointerEnter={showTip}
-        onFocus={showTip}
-        onBlur={hideTip}
-        onKeyDown={(event) => {
-          if (event.key === "Escape") hideTip();
-        }}
-        onAnimationEnd={(event) =>
-          event.currentTarget.classList.remove("shake")
-        }
-      >
-        <Trash2 />
-        <span id="delete-label">
-          {controls.deleting ? "Deleting chats…" : "Delete selected chats"}
+      <div className="delete-wrap">
+        <span
+          id="delete-tip"
+          className="tip delete-tip"
+          aria-hidden="true"
+          hidden={!tipOpen}
+        >
+          Open {site}’s sidebar to delete chats.
         </span>
-      </Button>
+        <Button
+          ref={buttonRef}
+          id="delete"
+          variant="destructive"
+          disabled={controls.disabled}
+          aria-disabled={controls.busy}
+          onClick={() => store.actions.delete()}
+          onPointerEnter={showTip}
+          onFocus={showTip}
+          onBlur={hideTip}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") hideTip();
+          }}
+          onAnimationEnd={(event) =>
+            event.currentTarget.classList.remove("shake")
+          }
+        >
+          <Trash2 />
+          <span id="delete-label">
+            {controls.deleting ? "Deleting chats…" : "Delete selected chats"}
+          </span>
+        </Button>
+      </div>
+      <StopButton store={store} />
     </footer>
   );
 }

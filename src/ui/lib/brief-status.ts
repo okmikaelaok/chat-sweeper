@@ -48,7 +48,7 @@ export function briefStatus(message: string, source: string | null) {
     return fits(summary) ? summary : "Off-page selections. Review.";
   }
   const deletedCount = text.match(/^Deleted (\d+) chats?\./);
-  if (deletedCount) return `${deletedCount[1]} deleted. Show → Deleted.`;
+  if (deletedCount) return `${deletedCount[1]} deleted. Check Show → Deleted.`;
   return (
     summaries.find(([pattern]) => pattern.test(text))?.[1] ||
     (source === "deletion"

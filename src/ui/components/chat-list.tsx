@@ -1,4 +1,4 @@
-import { memo, useRef, useState } from "react";
+import { memo, useRef, useState, type ReactNode } from "react";
 import { Eye, ShieldCheck } from "lucide-react";
 import {
   usePanelState,
@@ -75,6 +75,7 @@ const ChatRow = memo(
         }
         data-chat-id={row.id}
         data-state={row.state}
+        data-leaving={row.leaving ? "true" : undefined}
         aria-current={row.state === "deleting" ? "step" : undefined}
         onPointerLeave={hideTip}
       >
@@ -176,7 +177,13 @@ const ChatRow = memo(
     previous.store === next.store && sameRow(previous.row, next.row),
 );
 
-export function ChatList({ store }: { store: PanelStore }) {
+export function ChatList({
+  store,
+  children,
+}: {
+  store: PanelStore;
+  children?: ReactNode;
+}) {
   const list = usePanelState(store, (state) => state.list);
   const caption = usePanelState(store, (state) => state.pager.caption);
   const reveal = usePanelState(store, (state) => state.rowReveal);
@@ -190,6 +197,7 @@ export function ChatList({ store }: { store: PanelStore }) {
   });
   return (
     <div ref={listRef} id="list" aria-busy={list?.busy}>
+      {children}
       {list?.rows.length ? (
         <>
           {caption && <p className="list-caption">{caption}</p>}

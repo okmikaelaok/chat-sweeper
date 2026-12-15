@@ -398,6 +398,16 @@
         ambiguous.remove();
         const ui = document.getElementById("chatsweeper-root").shadowRoot;
         const $ = (id) => ui.getElementById(id);
+        const filterDot = (value) =>
+          $("filter").querySelector(`option[value="${value}"] .option-dot`);
+        const tokenColor = (name) => {
+          const probe = document.createElement("span");
+          probe.style.background = `var(${name})`;
+          $("panel").append(probe);
+          const color = getComputedStyle(probe).backgroundColor;
+          probe.remove();
+          return color;
+        };
         const deselectAll = async () => {
           if ($("all").textContent !== "Deselect all") await click($("all"));
           if ($("all").textContent === "Deselect all") await click($("all"));
@@ -441,13 +451,24 @@
         });
         const aligned = () => {
           const row = originalRows[0].getBoundingClientRect();
-          return ["search", "system-status", "delete"].every((id) => {
-            const control = $(id).getBoundingClientRect();
-            return (
-              Math.abs(row.left - control.left) < 1 &&
-              Math.abs(row.right - control.right) < 1
-            );
-          });
+          const deleteBox = $("delete").getBoundingClientRect();
+          const stopBox = $("stop").getBoundingClientRect();
+          return (
+            ["search", "system-status", "scan"].every((id) => {
+              const control = $(id).getBoundingClientRect();
+              return (
+                Math.abs(row.left - control.left) < 1 &&
+                Math.abs(row.right - control.right) < 1
+              );
+            }) &&
+            $("stop").closest("footer") === $("delete").closest("footer") &&
+            Math.abs(row.left - deleteBox.left) < 1 &&
+            Math.abs(row.right - stopBox.right) < 1 &&
+            Math.abs(deleteBox.top - stopBox.top) < 1 &&
+            Math.abs(deleteBox.height - stopBox.height) < 1 &&
+            stopBox.left > deleteBox.right &&
+            deleteBox.width > stopBox.width
+          );
         };
         await wait(aligned);
         await assert(
@@ -456,7 +477,7 @@
         );
         await assert(
           () => aligned(),
-          "Chat rows align with search, status and footer controls",
+          "Chat rows align with search, status and Load more, and Stop sits right of Delete in the footer",
         );
         const sparseBounds = originalRows[0].getBoundingClientRect();
         const extraRows = Array.from({ length: 30 }, () =>
@@ -491,6 +512,7 @@
                   $("search"),
                   $("system-status"),
                   $("delete"),
+                  $("stop"),
                   list,
                   ui.querySelector(".controls"),
                 ].map((node) => ({
@@ -614,7 +636,32 @@
         await wait(() => $("list").getAttribute("aria-busy") === "false");
         await change("search", "First");
         $("panel").scrollTop = protectedScroll;
+        await assert(
+          () =>
+            filterDot("protected") &&
+            !filterDot("deleted") &&
+            !filterDot("all") &&
+            $("filter")
+              .querySelector('option[value="protected"]')
+              .textContent.includes("(new)") &&
+            getComputedStyle(filterDot("protected")).backgroundColor ===
+              tokenColor("--success") &&
+            getComputedStyle(filterDot("protected")).width === "8px",
+          "Protecting a chat puts a green dot beside Protected in Show",
+        );
         await change("filter", "protected");
+        await assert(
+          () => !filterDot("protected"),
+          "Opening the Protected view clears its dot",
+        );
+        await assert(
+          () =>
+            [
+              $("filter").querySelector(".select-label")?.innerText,
+              $("filter").querySelector("selectedcontent")?.innerText,
+            ].join(" ") === "Show: Protected",
+          "The Show dropdown names the chosen view after its label",
+        );
         await assert(
           () => listTitles().join() === "First chat" && !$("savedProtection"),
           "Protected chats use the same single list",
@@ -622,6 +669,10 @@
         await click($("list").querySelector(".lock"));
         await wait(() => $("list").getAttribute("aria-busy") === "false");
         await change("filter", "all");
+        await assert(
+          () => !filterDot("protected"),
+          "Unprotecting a chat does not add a dot",
+        );
         await change("search", "");
         await click($("about"));
         await assert(
@@ -952,11 +1003,24 @@
         await assert(
           () =>
             !findRow("first") &&
-            $("status").textContent === "1 deleted. Show → Deleted." &&
+            $("status").textContent === "1 deleted. Check Show → Deleted." &&
             $("status").title.includes("Show → Deleted"),
           "Verified deletion removes the deleted row and points to the Deleted view",
         );
+        const deleteBox = $("delete").getBoundingClientRect();
+        const deleteBorder = getComputedStyle($("delete")).borderTopWidth;
+        await assert(
+          () =>
+            filterDot("deleted") &&
+            getComputedStyle(filterDot("deleted")).backgroundColor ===
+              tokenColor("--danger"),
+          "Deleting a chat puts a red dot beside Deleted in Show",
+        );
         await change("filter", "deleted");
+        await assert(
+          () => !filterDot("deleted"),
+          "Opening the Deleted view clears its dot",
+        );
         const deletedRow = findRow("first");
         await assert(
           () =>
@@ -965,21 +1029,58 @@
             deletedRow.querySelector("input").hidden &&
             deletedRow.querySelector(".open-chat").hidden &&
             deletedRow.querySelector(".lock").hidden &&
-            !$("deleted-note").hidden &&
+            $("deleted-note") &&
             $("deleted-note").textContent.includes("only kept in this tab"),
           "Show → Deleted lists deleted chats without controls and explains where they are",
+        );
+        await assert(() => {
+          const box = (element) => element.getBoundingClientRect();
+          const near = (a, b) => Math.abs(a - b) <= 1;
+          const note = $("deleted-note");
+          const text = box(note.querySelector("p"));
+          const clearButton = $("clear-deleted");
+          const clear = clearButton && box(clearButton);
+          const row = box(deletedRow);
+          const caption = $("list").querySelector(".list-caption");
+          return (
+            !$("delete") &&
+            clearButton?.closest("footer") &&
+            !note.querySelector("button") &&
+            !clearButton.disabled &&
+            note.parentElement === $("list") &&
+            $("list").firstElementChild === note &&
+            box(note).bottom <= box(caption).top &&
+            near(text.left, row.left + 2) &&
+            near(text.right, row.right - 2) &&
+            getComputedStyle(note).backgroundColor === "rgba(0, 0, 0, 0)" &&
+            near(clear.left, deleteBox.left) &&
+            near(clear.right, deleteBox.right) &&
+            near(clear.top, deleteBox.top) &&
+            near(clear.height, deleteBox.height) &&
+            getComputedStyle(clearButton).borderTopWidth === deleteBorder
+          );
+        }, "In the Deleted view Clear list takes the Delete button's place in the footer and the note scrolls with the list above the Showing line");
+        await assert(
+          () =>
+            $("protect-all").disabled &&
+            !$("protect-all").hasAttribute("data-all-protected") &&
+            $("protect-all").textContent === "Protect all",
+          "Protect all is not pressed in the Deleted view, where no chat can be protected",
         );
         await click($("clear-deleted"));
         await assert(
           () =>
             !findRow("first") &&
-            $("deleted-note").hidden &&
-            $("list").textContent.includes("No deleted chats"),
-          "Clear list empties the Deleted view",
+            !$("deleted-note") &&
+            $("list").textContent.includes("No deleted chats") &&
+            $("clear-deleted")?.disabled &&
+            !$("delete"),
+          "Clear list empties the Deleted view and stays in the footer, disabled",
         );
         await change("filter", "all");
         await assert(
           () =>
+            !$("clear-deleted") &&
             $("delete-label").textContent === "Delete selected chats" &&
             $("count").textContent === "2",
           "Completion restores the normal delete action and updates the count",
@@ -995,6 +1096,43 @@
           () => Number($("selection").textContent) >= 2,
           "Two or more chats are selected before deleting without confirmation",
         );
+        const recordMotion = () => {
+          const shakes = [];
+          const leaving = new Map();
+          const observer = new MutationObserver((records) => {
+            const shook = records.some(
+              ({ target, attributeName }) =>
+                target === $("filter") &&
+                attributeName === "class" &&
+                target.classList.contains("shake"),
+            );
+            if (shook)
+              shakes.push(
+                [
+                  ...$("list").querySelectorAll('.chat[data-state="deleted"]'),
+                ].map(
+                  (row) =>
+                    row.dataset.chatId +
+                    (row.dataset.leaving ? ":leaving" : ""),
+                ),
+              );
+            for (const { target } of records) {
+              if (target.dataset?.leaving === "true")
+                leaving.set(
+                  target.dataset.chatId,
+                  getComputedStyle(target).animationName,
+                );
+            }
+          });
+          observer.observe(ui, {
+            attributes: true,
+            attributeOldValue: true,
+            attributeFilter: ["class", "data-leaving"],
+            subtree: true,
+          });
+          return { shakes, leaving, stop: () => observer.disconnect() };
+        };
+        const stopMotion = recordMotion();
         await click($("delete"));
         await assert(
           () => !$("delete-dialog").open && !$("stop").disabled,
@@ -1038,6 +1176,13 @@
         await wait(() => deleted.length === 2);
         await click($("stop"));
         await wait(finished);
+        await assert(
+          () =>
+            stopMotion.shakes.length === 1 &&
+            stopMotion.leaving.get(deleted[1]) === "chat-leave",
+          "When a stopped run ends, its deleted chat slides out of the list and Show shakes",
+        );
+        stopMotion.stop();
         await assert(
           () =>
             !$("selection-metric-label").querySelector(".progress-dots") &&
@@ -1411,6 +1556,7 @@
             $("selection").textContent === "2",
           "Cancel closes the confirmation without deleting anything",
         );
+        const batchMotion = recordMotion();
         await click($("delete"));
         await click($("delete-confirm"));
         await assert(
@@ -1418,6 +1564,14 @@
           "Confirming starts the deletion queue with Stop available",
         );
         await wait(finished);
+        await assert(
+          () =>
+            batchMotion.shakes.length === 2 &&
+            batchMotion.shakes[0].includes(secondTarget) &&
+            batchMotion.leaving.get(secondTarget) === "chat-leave",
+          "The older deleted chat leaves once the next is deleted while the newest stays, the last leaves at the end, and Show shakes each time",
+        );
+        batchMotion.stop();
         onChatDialog = null;
         await assert(
           () =>
@@ -1442,7 +1596,7 @@
           () =>
             $("selection").textContent === "0" &&
             $("selection-metric-label").textContent === "Selected" &&
-            $("status").textContent === "2 deleted. Show → Deleted.",
+            $("status").textContent === "2 deleted. Check Show → Deleted.",
           "Completion restores the selection count and reports success",
         );
         await assert(

@@ -103,6 +103,12 @@
               rows()[0].getBoundingClientRect().top
           );
         }, "The chat list starts with which chats are shown and the page limit");
+        const barBoxes = () =>
+          ["all", "protect-all"].map((id) => {
+            const { left, width } = $(id).getBoundingClientRect();
+            return [Math.round(left), Math.round(width)].join();
+          });
+        const restingBar = barBoxes().join("|");
         await click($("all"));
         await assert(
           () =>
@@ -110,6 +116,10 @@
             $("all").textContent === "Deselect all" &&
             $("all").dataset.allSelected === "true",
           "Select all selects every chat on the page and becomes Deselect all",
+        );
+        await assert(
+          () => barBoxes().join("|") === restingBar,
+          "Select all and Deselect all have the same width, so Protect all does not move",
         );
         await click($("all"));
         await assert(
@@ -135,6 +145,10 @@
             $("protect-all").textContent === "Unprotect all" &&
             $("protect-all").dataset.allProtected === "true",
           "Protect all protects every chat on the page in one save and clears their selection",
+        );
+        await assert(
+          () => barBoxes().join("|") === restingBar,
+          "Protect all and Unprotect all have the same width",
         );
         await click($("protect-all"));
         await wait(() => $("protected-count").textContent === "0");

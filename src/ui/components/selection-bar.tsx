@@ -9,6 +9,14 @@ import {
 import { Button } from "@/components/ui/button";
 import { usePanelState, type PanelStore } from "@/lib/panel-store";
 
+function BulkLabel({ text, other }: { text: string; other: string }) {
+  return (
+    <span className="bulk-label" data-sizer={other}>
+      {text}
+    </span>
+  );
+}
+
 export function SelectionBar({ store }: { store: PanelStore }) {
   const pageSize = usePanelState(store, (state) => state.pageSize);
   const pager = usePanelState(store, (state) => state.pager);
@@ -34,7 +42,10 @@ export function SelectionBar({ store }: { store: PanelStore }) {
           onClick={() => store.actions.selectAll(!allSelected)}
         >
           {allSelected ? <ListX /> : <ListChecks />}
-          {allSelected ? "Deselect all" : "Select all"}
+          <BulkLabel
+            text={allSelected ? "Deselect all" : "Select all"}
+            other={allSelected ? "Select all" : "Deselect all"}
+          />
         </Button>
         <Button
           id="protect-all"
@@ -50,7 +61,10 @@ export function SelectionBar({ store }: { store: PanelStore }) {
           onClick={() => store.actions.protectAll()}
         >
           {allProtected ? <ShieldOff /> : <ShieldCheck />}
-          {allProtected ? "Unprotect all" : "Protect all"}
+          <BulkLabel
+            text={allProtected ? "Unprotect all" : "Protect all"}
+            other={allProtected ? "Protect all" : "Unprotect all"}
+          />
         </Button>
       </div>
       <nav className="pagination" aria-label="Chat pages">
