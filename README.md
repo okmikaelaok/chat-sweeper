@@ -10,7 +10,7 @@
 
 ## Features
 
-Dark mode and the main chat management features are ready for this early release. Light mode works fully, but its appearance is still being refined.
+The main chat management features are ready for this early release, in both light and dark mode.
 
 - **Live demo:** click the extension icon on any other site to open the ChatSweeper landing page, a pretend chat site where you can try the panel without signing in. Nothing you do there touches your real chats.
 - **Detect:** recognizes ChatGPT, Claude or Gemini automatically. Open ChatSweeper in a tab for each site and switch between them; each tab manages its own site's chats.

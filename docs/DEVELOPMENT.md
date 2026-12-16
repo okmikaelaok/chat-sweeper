@@ -41,7 +41,7 @@ Storybook has one experimental story, **Experimental > Full App**, which runs th
 
 The panel uses `src/ui/styles.css`, which builds to `extension/assets/styles.css` and is embedded in `extension/ui.js`. Its dark palette matches the panel screenshots: `#18181F` panel surfaces, `#0B0B10` fields and rows, `#302740` selection backgrounds and `#A78BFA` accents. The published v0.1.0 source had the primary/accent colours reversed; restoring that release alone does not restore the screenshot palette. Browser theme checks guard these colours.
 
-Palette tokens are in `src/ui/styles.css`. Theme choices are `system`, `light`, and `dark`; `system` follows OS changes, manual overrides persist in local extension storage, and changes propagate between tabs. Dark mode is ready; light mode is still being refined. No remote fonts, styles, scripts or icon services are used.
+Palette tokens are in `src/ui/styles.css`. Theme choices are `system`, `light`, and `dark`; `system` follows OS changes, manual overrides persist in local extension storage, and changes propagate between tabs. Both light and dark mode are ready. No remote fonts, styles, scripts or icon services are used.
 
 The brand source is `extension/assets/chat-sweeper-icon.png` (512×512). Builds preserve the artwork and produce 16, 32, 48 and 128-pixel PNGs for the manifest. The original 512-pixel PNG is retained as the only master copy. The supplied icon is also used in the launcher, header, chooser, favicon and README. A white icon tile keeps black lettering visible in both themes. Chrome's [icon guidance](https://developer.chrome.com/docs/extensions/develop/ui/configure-icons) lists the standard sizes; the full wordmark can be hard to read at toolbar scale.
 
