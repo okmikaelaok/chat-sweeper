@@ -480,7 +480,8 @@ button.action-primary {
 
 .answer-steps,
 .answer-sites,
-.answer-roadmap {
+.answer-roadmap,
+.answer-limits {
   margin: 0;
   padding: 0;
   list-style: none;
@@ -565,7 +566,8 @@ button.action-primary {
   white-space: nowrap;
 }
 
-.answer-roadmap li {
+.answer-roadmap li,
+.answer-limits li {
   padding: 14px 16px;
   border: 1px solid var(--landing-line);
   border-radius: 14px;
@@ -575,7 +577,8 @@ button.action-primary {
   line-height: 1.55;
 }
 
-.answer-roadmap strong {
+.answer-roadmap strong,
+.answer-limits strong {
   display: block;
   margin-bottom: 2px;
   color: CanvasText;
@@ -584,6 +587,12 @@ button.action-primary {
 
 .answer-roadmap {
   display: grid;
+  gap: 10px;
+}
+
+.answer-limits {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
   gap: 10px;
 }
 

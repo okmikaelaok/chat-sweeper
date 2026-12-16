@@ -125,10 +125,14 @@
   });
   document.addEventListener("click", (event) => {
     const link = event.target.closest?.("a[href^='#']");
-    if (!link) return;
+    const turn = link && document.querySelector(link.getAttribute("href"));
+    if (!turn) return;
+    event.preventDefault();
     if (!chatThread.hidden) liveDemoShowChat(null);
-    const turn = document.querySelector(link.getAttribute("href"));
-    if (!turn?.classList.contains("turn")) return;
+    turn.scrollIntoView({ block: "start" });
+    if (!turn.hasAttribute("tabindex")) turn.setAttribute("tabindex", "-1");
+    turn.focus({ preventScroll: true });
+    if (!turn.classList.contains("turn")) return;
     document
       .querySelectorAll(".turn.is-highlighted")
       .forEach((lit) => lit.classList.remove("is-highlighted"));

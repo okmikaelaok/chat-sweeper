@@ -202,7 +202,7 @@
     heading.textContent = row ? row.textContent : homeTitle;
     demoLocation.href = id ? url(id) : home;
     if (address) address.textContent = demoLocation.href;
-    history.replaceState(null, "", location.href);
+    dispatchEvent(new PopStateEvent("popstate"));
     dispatchEvent(
       new CustomEvent("live-demo-chat", {
         detail: { title: row ? row.textContent : null },

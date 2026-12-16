@@ -147,6 +147,49 @@ const uiSource = await readFile("extension/ui.js", "utf8");
 if (!uiSource.includes("--list-message-foreground"))
   throw new Error("Panel must embed its stylesheet");
 const landingDemo = await readFile("extension/demo/landing.html", "utf8");
+for (const file of ["demo/fake-site.js", "demo/landing.js"]) {
+  const text = await readFile("extension/" + file, "utf8");
+  if (/history\.(?:push|replace)State|location\.hash\s*=/.test(text))
+    throw new Error(
+      "Demo pages must not change their own history (reload breaks): " + file,
+    );
+}
+const readme = await readFile("README.md", "utf8");
+const readmeRoadmap = readme.split("## Roadmap")[1]?.split("\n## ")[0] ?? "";
+const roadmapItems = [
+  ...(landingDemo.split('class="answer-roadmap"')[1] ?? "")
+    .split("</ul>")[0]
+    .matchAll(/<strong>([^<]+)<\/strong>/g),
+].map((match) => match[1]);
+if (
+  roadmapItems.length < 3 ||
+  !readme.includes('href="#roadmap"') ||
+  roadmapItems.some((item) => !readmeRoadmap.includes(`**${item}:**`))
+)
+  throw new Error(
+    "The README Roadmap must list every landing page roadmap item",
+  );
+const aboutSource = await readFile(
+  "src/ui/components/about-dialog.tsx",
+  "utf8",
+);
+const limitationLabels = [
+  ...(aboutSource.split('className="limitations"')[1] ?? "").matchAll(
+    /<strong>([^<]+)<\/strong>/g,
+  ),
+].map((match) => match[1]);
+if (
+  limitationLabels.length < 6 ||
+  limitationLabels.some(
+    (label) =>
+      !landingDemo.includes(`<strong>${label}</strong>`) ||
+      landingDemo.indexOf(`<strong>${label}</strong>`) <
+        landingDemo.indexOf('id="limitations"'),
+  )
+)
+  throw new Error(
+    "The landing page Limitations must list every limitation from About",
+  );
 if (
   ["demo/index.html", "demo/landing.html"].some(
     (page) => !manifest.sandbox?.pages?.includes(page),
@@ -159,10 +202,22 @@ if (
     "https://gemini.google.com/app",
     "https://github.com/okmikaelaok/chat-sweeper/releases/latest",
   ].every((url) => landingDemo.includes(`href="${url}"`)) ||
-  !["#overview", "#download", "#sites", "#how", "#roadmap"].every(
-    (hash) =>
+  ![
+    "#overview",
+    "#download",
+    "#sites",
+    "#how",
+    "#limitations",
+    "#roadmap",
+  ].every(
+    (hash, index, hashes) =>
       landingDemo.includes(`href="${hash}"`) &&
-      landingDemo.includes(`id="${hash.slice(1)}"`),
+      landingDemo.includes(`id="${hash.slice(1)}"`) &&
+      (index === 0 ||
+        (landingDemo.indexOf(`href="${hash}"`) >
+          landingDemo.indexOf(`href="${hashes[index - 1]}"`) &&
+          landingDemo.indexOf(`id="${hash.slice(1)}"`) >
+            landingDemo.indexOf(`id="${hashes[index - 1].slice(1)}"`))),
   ) ||
   !landingDemo.includes(`id="chat-thread"`) ||
   landingDemo.includes(`id="privacy"`) ||
