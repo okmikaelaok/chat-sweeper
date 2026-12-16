@@ -1,10 +1,16 @@
 <div align="center">
   <img src="extension/assets/icon-128.png" width="64" height="64" alt="ChatSweeper icon">
   <h1>ChatSweeper</h1>
-  <p><strong>v0.16.0</strong> · Early release</p>
+  <p><strong>v0.16.3</strong> · Early release</p>
   <p><strong>Select. Manage. Keep or Sweep.</strong></p>
   <p>Find, organize and delete ChatGPT, Claude and Gemini chats from one panel.</p>
-  <p><strong>Works on:</strong> <a href="https://chatgpt.com/">ChatGPT</a> · <a href="https://claude.ai/new">Claude</a> · <a href="https://gemini.google.com/app">Gemini</a>, in desktop Chromium browsers</p>
+  <p>
+    <a href="https://chatsweeper.com"><img src="docs/images/buttons/live-demo.svg" width="272" height="64" alt="Try the live demo on chatsweeper.com, no install"></a>
+    <a href="#install"><img src="docs/images/buttons/chrome-web-store-soon.svg" width="232" height="64" alt="Chrome Web Store: coming soon"></a>
+    <a href="#install"><img src="docs/images/buttons/edge-add-ons-soon.svg" width="232" height="64" alt="Edge Add-ons: coming soon"></a>
+  </p>
+  <p><strong>Works on:</strong> <a href="https://chatgpt.com/">ChatGPT</a> · <a href="https://claude.ai/new">Claude</a> · <a href="https://gemini.google.com/app">Gemini</a></p>
+  <p><strong>Browsers:</strong> Chrome, Edge, Brave and Opera, and other desktop Chromium browsers. Firefox and Safari are on the <a href="#roadmap">roadmap</a>: plans, not dates.</p>
   <p><a href="#gallery">Gallery</a> · <a href="#install">Install</a> · <a href="#roadmap">Roadmap</a> · <a href="docs/USAGE.md">Usage</a> · <a href="docs/DEVELOPMENT.md">Development</a> · <a href=".storybook/README.md">Storybook</a> · <a href="LICENSE">GPLv3</a></p>
 </div>
 
@@ -70,11 +76,11 @@ The main chat management features are ready for this early release, in both ligh
 
 ## Install
 
-No build step or API key is needed.
+ChatSweeper isn't in the extension stores yet, so install it from GitHub. These steps work in any desktop Chromium browser, such as Chrome, Edge, Brave and Opera. No build step or API key is needed.
 
 1. Download `chatsweeper-extension-vX.Y.Z.zip` from the [latest release](https://github.com/okmikaelaok/chat-sweeper/releases/latest).
 2. Extract it. On Windows, right-click the zip and choose **Extract All**. This creates a `chatsweeper-extension-vX.Y.Z` folder.
-3. Open `chrome://extensions` and switch on **Developer mode** (top right).
+3. Open your browser's extensions page, for example `chrome://extensions` in Chrome or `edge://extensions` in Edge, and switch on **Developer mode** (top right in Chrome, left side in Edge).
 4. Click **Load unpacked** and select the extracted `chatsweeper-extension-vX.Y.Z` folder, the one that contains `manifest.json`.
 
    <img src="docs/images/load-chatsweeper.png" width="563" alt="Chrome's Extensions page: click Load unpacked, then select the extracted chatsweeper-extension folder in the file picker">
@@ -88,7 +94,7 @@ No build step or API key is needed.
 
 To update, extract the new zip and copy its files into the folder you loaded before (replace them), click **Reload** on the extension card, then refresh your chat tabs. Don't remove the extension: that deletes your protected chats and settings.
 
-**Browsers:** ChatSweeper is designed for desktop browsing. Chrome is locally tested; other desktop Chromium browsers are expected to work. Mobile and small screens, Firefox and Safari are on the [roadmap](#roadmap). Access is limited to ChatGPT (and its legacy hostname), Claude and Gemini, with `activeTab` and `storage` permissions.
+**Browsers:** ChatSweeper is designed for desktop Chromium browsers, such as Chrome, Edge, Brave and Opera. Chromium is the open-source engine those browsers share, so ChatSweeper is not Chrome-only. Chrome is locally tested; the others are expected to work. Store listings are coming for the Chrome Web Store and Edge Add-ons, but not every browser will have one. In any Chromium browser, you can load the zip from the [latest release](https://github.com/okmikaelaok/chat-sweeper/releases/latest) instead. Mobile and small screens, Firefox and Safari are on the [roadmap](#roadmap). Access is limited to ChatGPT (and its legacy hostname), Claude and Gemini, with `activeTab` and `storage` permissions.
 
 ## Limitations
 

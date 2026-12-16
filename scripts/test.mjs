@@ -155,6 +155,49 @@ for (const file of ["demo/fake-site.js", "demo/landing.js"]) {
     );
 }
 const readme = await readFile("README.md", "utf8");
+const usageGuide = await readFile("docs/USAGE.md", "utf8");
+if (
+  [readme, usageGuide].some(
+    (text) =>
+      !text.includes("`chrome://extensions`") ||
+      !text.includes("`edge://extensions`") ||
+      !/extensions page, for example/i.test(text),
+  )
+)
+  throw new Error(
+    "README and USAGE must give chrome://extensions and edge://extensions as examples of the browser's extensions page",
+  );
+const landingDownload =
+  landingDemo.split('id="download"')[1]?.split("</section>")[0] ?? "";
+if (
+  !["Chrome, Edge, Brave and Opera", "zip", 'href="#roadmap"'].every((text) =>
+    landingDownload.replace(/\s+/g, " ").includes(text),
+  ) ||
+  !landingDemo
+    .split('id="sites"')[1]
+    ?.split("</section>")[0]
+    .replace(/\s+/g, " ")
+    .includes("Chrome, Edge, Brave and Opera")
+)
+  throw new Error(
+    "The landing page must name the Chromium browsers where it says how to get ChatSweeper and which sites it works on",
+  );
+const readmeHeader = readme.split("</div>")[0];
+if (
+  ![
+    '<a href="https://chatsweeper.com"><img src="docs/images/buttons/live-demo.svg"',
+    '<a href="#install"><img src="docs/images/buttons/chrome-web-store-soon.svg"',
+    '<a href="#install"><img src="docs/images/buttons/edge-add-ons-soon.svg"',
+    "Chrome, Edge, Brave and Opera",
+    "plans, not dates",
+  ].every((text) => readmeHeader.includes(text)) ||
+  !["Brave", "Opera", "zip"].every((text) =>
+    (readme.split("**Browsers:**")[1] ?? "").split("\n")[0].includes(text),
+  )
+)
+  throw new Error(
+    "The README header must show the live demo and store buttons, name the Chromium browsers and point Firefox and Safari to the roadmap",
+  );
 const readmeRoadmap = readme.split("## Roadmap")[1]?.split("\n## ")[0] ?? "";
 const roadmapItems = [
   ...(landingDemo.split('class="answer-roadmap"')[1] ?? "")
@@ -232,9 +275,14 @@ if (
   !["system", "light", "dark"].every((theme) =>
     landingDemo.includes(`data-theme-choice="${theme}"`),
   ) ||
-  !["Free", "Open source (GPLv3)", "No API calls", "No subscription"].every(
-    (badge) => landingDemo.includes(`<li>${badge}</li>`),
-  ) ||
+  [
+    ...(landingDemo.split('class="landing-badges"')[1] ?? "")
+      .split("</ul>")[0]
+      .matchAll(/<li>([^<]+)<\/li>/g),
+  ]
+    .map((match) => match[1])
+    .join(" | ") !==
+    "Free | Local | Open source (GPLv3) | No API calls | No subscription | Chromium browsers" ||
   !/fake-site\.js[\s\S]*\.\.\/ui\.js[\s\S]*\.\.\/content\.js[\s\S]*landing-chats\.js[\s\S]*landing\.js/.test(
     landingDemo,
   )

@@ -5,10 +5,10 @@
 ## Install or update
 
 1. Download `chatsweeper-extension-vX.Y.Z.zip` from the [latest release](https://github.com/okmikaelaok/chat-sweeper/releases/latest) and extract it (on Windows: right-click → **Extract All**).
-2. Open `chrome://extensions` and enable **Developer mode**.
+2. Open your browser's extensions page, for example `chrome://extensions` in Chrome or `edge://extensions` in Edge, and enable **Developer mode**.
 3. Click **Load unpacked** and select the extracted **`chatsweeper-extension-vX.Y.Z`** folder, the one containing `manifest.json`. From the source code, select the **`extension/`** folder instead.
 4. Refresh ChatGPT, Claude or Gemini, expand the chat sidebar, and click **ChatSweeper**.
-5. To update, copy the new zip's files into the folder already loaded by Chrome, click **Reload** on its extension card, then refresh the chat tabs. Do not remove/reinstall if you want to keep protected chats and settings.
+5. To update, copy the new zip's files into the folder your browser already loaded, click **Reload** on its extension card, then refresh the chat tabs. Do not remove/reinstall if you want to keep protected chats and settings.
 
 On other pages, the toolbar icon opens the ChatSweeper landing page, a live demo with links to every supported site. Supported sites are `chatgpt.com` (plus the legacy `chat.openai.com` hostname), `claude.ai` and `gemini.google.com`.
 
@@ -76,7 +76,7 @@ Tests simulate the sites and extension storage. A user has confirmed signed-in c
 
 ## If Gemini shows no chats
 
-Keep Gemini's side panel expanded with the previous chat titles visible, reload ChatSweeper at chrome://extensions, then refresh Gemini. Each tab scans that site's own sidebar; ChatGPT and Gemini are detected independently.
+Keep Gemini's side panel expanded with the previous chat titles visible, reload ChatSweeper on your browser's extensions page (`chrome://extensions` or `edge://extensions`), then refresh Gemini. Each tab scans that site's own sidebar; ChatGPT and Gemini are detected independently.
 
 Gemini can render chat entries as clickable rows rather than links. ChatSweeper now recognises IDs in those rows' metadata, along with regular chat URLs, and preserves account-specific URLs. It never uses a title as an identifier. If rows are present without a reliable ID, the empty-state message explains that the layout needs an update, and those rows are not offered for deletion.
 

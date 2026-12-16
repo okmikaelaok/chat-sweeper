@@ -66,8 +66,8 @@
             .querySelector(".usage-tips p")
             .textContent.replace(/\s+/g, " ");
           return (
-            view.startsWith("View all: Ensure all the chats are loaded.") &&
-            view.includes("on ChatGPT, expand Recents and Projects") &&
+            view.startsWith("View all: Load every chat first.") &&
+            view.includes("On ChatGPT, expand Recents and Projects") &&
             view.includes("On Claude, press View all") &&
             view.includes("On Gemini, set the filter to All")
           );

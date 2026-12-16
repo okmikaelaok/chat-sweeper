@@ -1,6 +1,6 @@
 {
   "name": "chatsweeper",
-  "version": "0.16.0",
+  "version": "0.16.3",
   "private": true,
   "description": "ChatSweeper — Select. Manage. Keep or Sweep. Manage Gemini and ChatGPT chats.",
   "type": "module",

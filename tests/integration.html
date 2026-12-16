@@ -758,6 +758,18 @@
               ]),
           "About lists the supported sites in one line with links",
         );
+        await assert(() => {
+          const browsers = $("about-dialog").querySelector(
+              ".supported-browsers",
+            ),
+            text = browsers?.textContent.replace(/\s+/g, " ").trim() ?? "";
+          return (
+            text.startsWith("Browsers: Chrome, Edge, Brave, Opera") &&
+            text.includes("Chromium") &&
+            browsers.querySelector("a")?.href ===
+              "https://github.com/okmikaelaok/chat-sweeper/releases/latest"
+          );
+        }, "About names the Chromium browsers and links to the GitHub zip");
         await assert(
           () =>
             aboutSections.length === 2 &&
@@ -804,6 +816,10 @@
         await assert(
           () => aboutBounds.bottom <= innerHeight && aboutBounds.left >= 0,
           "About stays within the viewport",
+        );
+        await assert(
+          () => aboutBounds.bottom <= panelBounds.bottom - 7,
+          "About ends inside the ChatSweeper panel, so it is never longer than the panel",
         );
         window.dispatchEvent(new Event("resize"));
         await assert(

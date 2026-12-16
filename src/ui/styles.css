@@ -1680,6 +1680,7 @@ dialog a {
 }
 
 .about-source,
+.about-download,
 .about-privacy {
   display: inline-flex;
   gap: 8px;

@@ -28,24 +28,20 @@ export function positionDialog(
   const left = area
     ? minLeft + (maxRight - minLeft - width) / 2
     : Math.max(minLeft, Math.min(button.right - width, maxRight - width));
-  const anchorTop = Math.max(
-    topEdge + 12,
-    Math.min(button.top, bottomEdge - 12),
+  const minTop = Math.max(topEdge + 12, area ? area.top + 8 : topEdge + 12);
+  const maxBottom = Math.min(
+    bottomEdge - 12,
+    area ? area.bottom - 8 : bottomEdge - 12,
   );
-  const anchorBottom = Math.max(
-    topEdge + 12,
-    Math.min(button.bottom, bottomEdge - 12),
-  );
-  const spaceBelow = bottomEdge - anchorBottom - 20,
-    spaceAbove = anchorTop - topEdge - 20;
+  const anchorTop = Math.max(minTop, Math.min(button.top, maxBottom));
+  const anchorBottom = Math.max(minTop, Math.min(button.bottom, maxBottom));
+  const spaceBelow = maxBottom - anchorBottom - 8,
+    spaceAbove = anchorTop - minTop - 8;
   const below = spaceBelow >= 160 || spaceBelow >= spaceAbove;
   dialog.style.maxHeight = Math.max(1, below ? spaceBelow : spaceAbove) + "px";
   const height = dialog.getBoundingClientRect().height;
   const preferredTop = below ? anchorBottom + 8 : anchorTop - height - 8;
-  const top = Math.max(
-    topEdge + 12,
-    Math.min(preferredTop, bottomEdge - height - 12),
-  );
+  const top = Math.max(minTop, Math.min(preferredTop, maxBottom - height));
   dialog.style.left = left + "px";
   dialog.style.top = top + "px";
 }

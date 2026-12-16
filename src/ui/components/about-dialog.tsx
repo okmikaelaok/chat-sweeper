@@ -33,8 +33,7 @@ export function AboutDialog({ placement }: { placement: DialogPlacement }) {
       </div>
       <p className="about-tagline">Select. Manage. Keep or Sweep.</p>
       <p>
-        Created by <strong>okmikaelaok</strong>
-        <br />© 2026 okmikaelaok
+        Created by <strong>okmikaelaok</strong> © 2026
       </p>
       <p>
         Open source:{" "}
@@ -67,6 +66,18 @@ export function AboutDialog({ placement }: { placement: DialogPlacement }) {
           </Fragment>
         ))}
       </p>
+      <p className="supported-browsers">
+        Browsers: Chrome, Edge, Brave, Opera and other Chromium browsers.{" "}
+        <a
+          className="about-download"
+          href="https://github.com/okmikaelaok/chat-sweeper/releases/latest"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Zip on GitHub
+          <ExternalLink />
+        </a>
+      </p>
       <p>
         Privacy: Nothing leaves your browser.{" "}
         <a
@@ -87,31 +98,24 @@ export function AboutDialog({ placement }: { placement: DialogPlacement }) {
         <h3>Limitations</h3>
         <div className="limitations">
           <p>
-            <strong>Login required:</strong> Log in to ChatGPT, Claude or Gemini
-            to show your chats. Doesn’t work in ChatGPT’s temporary chat mode.
-          </p>
-          <p>
-            <strong>Protection:</strong> If you delete a chat on the site, it’ll
-            be deleted even if it’s protected in ChatSweeper.
+            <strong>Login required:</strong> Log in first. Not in ChatGPT’s
+            temporary chats.
           </p>
           <p>
             <strong>Saved in this browser:</strong> Protected chats and settings
-            stay until you unprotect them or remove ChatSweeper. Clearing
-            cookies doesn’t remove them, and they don’t sync to other devices.
+            stay until you remove ChatSweeper, even if you clear cookies.
           </p>
           <p>
             <strong>English only:</strong> Set the site to English.
           </p>
           <p>
-            <strong>Stay on the tab:</strong> Deleting stops if you switch tabs
-            or minimize.
+            <strong>Stay on the tab:</strong> Deleting stops if you switch tabs.
           </p>
           <p>
             <strong>No dates:</strong> Can’t sort chats by date.
           </p>
           <p>
-            <strong>Site changes:</strong> A site redesign may break ChatSweeper
-            until it’s updated.
+            <strong>Site changes:</strong> A redesign may break ChatSweeper.
           </p>
         </div>
       </div>

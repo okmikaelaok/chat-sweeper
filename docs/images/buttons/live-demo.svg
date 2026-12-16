@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="272" height="64" viewBox="0 0 272 64" role="img" aria-label="Try the live demo at chatsweeper.com">
+  <defs>
+    <linearGradient id="fill" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6d28d9"/>
+      <stop offset="1" stop-color="#a21caf"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="270" height="62" rx="16" fill="url(#fill)"/>
+  <rect x="1.5" y="1.5" width="269" height="61" rx="15.5" fill="none" stroke="#ffffff" stroke-opacity="0.25"/>
+  <circle cx="34" cy="32" r="18" fill="#ffffff" fill-opacity="0.18"/>
+  <g transform="translate(22 20)" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M14 4.1 12 6M5.1 8l-2.9-.8M6 12l-1.9 2M7.2 2.2 8 5.1M9.037 9.69a.498.498 0 0 1 .653-.653l11 4.5a.5.5 0 0 1-.074.949l-4.349 1.041a1 1 0 0 0-.74.739l-1.04 4.35a.5.5 0 0 1-.95.074z"/>
+  </g>
+  <g font-family="Segoe UI, system-ui, -apple-system, Helvetica, Arial, sans-serif" fill="#ffffff">
+    <text x="64" y="29" font-size="18" font-weight="700">Try the live demo</text>
+    <text x="64" y="47" font-size="13" fill-opacity="0.85">chatsweeper.com · no install</text>
+  </g>
+</svg>
