@@ -30,7 +30,7 @@ On Claude, the sidebar only shows recent chats. Open **View all** in Claude's si
 
 ## Protect chats
 
-Use the shield button to keep a chat: protected chats are excluded from ChatSweeper deletion. Protection persists across reloads. Protecting a selected chat deselects it. Protection is stored by provider and ID in local extension storage, shared between supported tabs and ChatGPT's current/legacy hosts. It is not synced to other devices and disappears if extension data is cleared or the extension is removed.
+Use the shield button to keep a chat: protected chats are excluded from ChatSweeper deletion. Protection persists across reloads. Protecting a selected chat deselects it. Protection is stored by provider and ID in local extension storage, shared between supported tabs and ChatGPT's current/legacy hosts. It is not synced to other devices. Clearing cookies or browsing data does not remove it; it is removed only when you unprotect the chat or remove the extension.
 
 Find protected chats through **Show → Protected**. Saved IDs that have not been discovered in this tab appear there with an ID label; they do not inflate the discovered count. Click their shield to unprotect. Protection applies to extension operations, not manual actions on the websites.
 
@@ -70,7 +70,7 @@ The **About** button in the header opens a dialog over the panel, immediately be
 
 ## Privacy and checks
 
-No messages or titles are saved to disk, no analytics/remote servers/private API calls are used, and all UI assets are bundled. Only protected IDs, the theme preference and Settings are saved locally. Permissions are `activeTab` and `storage`, with static content scripts limited to the three supported HTTPS hosts.
+No messages or titles are saved to disk, no analytics/remote servers/private API calls are used, and all UI assets are bundled. Only protected IDs, the theme preference and Settings are saved locally. Permissions are `activeTab` and `storage`, with static content scripts limited to the three supported HTTPS hosts. Full details: [privacy policy](https://chatsweeper.com/privacy).
 
 Tests simulate the sites and extension storage. A user has confirmed signed-in chat discovery and deletion on both sites. The updated deletion flow still needs checking on the live sites; UI changes can affect compatibility. Start with a disposable chat. See [development](DEVELOPMENT.md) for build/test commands and limitations.
 

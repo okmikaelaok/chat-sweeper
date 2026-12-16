@@ -67,6 +67,18 @@ export function AboutDialog({ placement }: { placement: DialogPlacement }) {
           </Fragment>
         ))}
       </p>
+      <p>
+        Privacy: Nothing leaves your browser.{" "}
+        <a
+          className="about-privacy"
+          href="https://chatsweeper.com/privacy"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Privacy policy
+          <ExternalLink />
+        </a>
+      </p>
       <div className="about-explanation">
         <h3>Tips</h3>
         <UsageTips />
@@ -81,6 +93,11 @@ export function AboutDialog({ placement }: { placement: DialogPlacement }) {
           <p>
             <strong>Protection:</strong> If you delete a chat on the site, it’ll
             be deleted even if it’s protected in ChatSweeper.
+          </p>
+          <p>
+            <strong>Saved in this browser:</strong> Protected chats and settings
+            stay until you unprotect them or remove ChatSweeper. Clearing
+            cookies doesn’t remove them, and they don’t sync to other devices.
           </p>
           <p>
             <strong>English only:</strong> Set the site to English.

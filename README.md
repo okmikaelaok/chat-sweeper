@@ -1,7 +1,7 @@
 <div align="center">
   <img src="extension/assets/icon-128.png" width="64" height="64" alt="ChatSweeper icon">
   <h1>ChatSweeper</h1>
-  <p><strong>v0.15.1</strong> · Early release</p>
+  <p><strong>v0.16.0</strong> · Early release</p>
   <p><strong>Select. Manage. Keep or Sweep.</strong></p>
   <p>Find, organize and delete ChatGPT, Claude and Gemini chats from one panel.</p>
   <p><strong>Works on:</strong> <a href="https://chatgpt.com/">ChatGPT</a> · <a href="https://claude.ai/new">Claude</a> · <a href="https://gemini.google.com/app">Gemini</a>, in desktop Chromium browsers</p>
@@ -25,7 +25,7 @@ The main chat management features are ready for this early release, in both ligh
 - **Tips:** a short "Before you start" dialog the first time the panel opens. The same tips, plus the limitations, stay in About.
 - **Settings:** confirm before deleting, chats per page and opening the panel when the site loads.
 - **Appearance:** shadcn/ui, Tailwind CSS and Lucide icons, with automatic system detection and saved System / Light / Dark themes.
-- **Privacy:** no analytics, private chat API calls or external data collection. Only protected IDs, theme preferences and settings are saved locally.
+- **Privacy:** no analytics, private chat API calls or external data collection. Only protected IDs, theme preferences and settings are saved locally. [Privacy policy →](https://chatsweeper.com/privacy)
 
 ## Gallery
 
@@ -95,7 +95,7 @@ To update, extract the new zip and copy its files into the folder you loaded bef
 - **Works through the page, not an API.** ChatSweeper presses the site's own sidebar menus, confirms the site's own Delete dialog and waits for the chat to disappear. It uses no private APIs. If a site changes its layout or wording (English only), ChatSweeper stops rather than guessing. Server-side deletion is not independently confirmed.
 - **Only lists what the sidebar shows.** Discovery reads chat links on the page, so counts cover chats discovered in the current tab. Collapsed sections (Recents, ChatGPT Projects and project folders), searches, archived chats and unloaded older history limit what it finds; **Load more chats** scrolls to load more. Chats deleted on the site leave the list; a chat missing from the end of the loaded list stays, since it may only be unloaded.
 - **On Claude, use View all.** Claude's sidebar only shows recent chats. Open **View all** in the sidebar (`claude.ai/chats`) and ChatSweeper lists the full list instead, including older chats loaded with **Load more chats**. On other Claude pages, Status suggests opening View all. Claude support is new: it follows the same steps as the other sites (the chat's **…** menu, **Delete**, then Claude's own confirmation), built from Claude's current page layout. Try it on a disposable chat first.
-- **Protection is local and ChatSweeper-only.** Protected chat IDs are stored per site in the browser's extension storage, checked before each deletion and again right before confirming. A change in another tab stops the run. Protection does not block manual deletion on the site.
+- **Protection is local and ChatSweeper-only.** Protected chat IDs are stored per site in the browser's extension storage, checked before each deletion and again right before confirming. A change in another tab stops the run. Protection does not block manual deletion on the site. Saved IDs and settings stay until you unprotect the chats or remove ChatSweeper: clearing cookies or browsing data does not remove them, and they are not synced to other devices.
 - **Deletion needs the tab in front.** Chats are deleted one at a time in the active tab. Chrome slows down background tabs, so a run stops if you switch away; interacting with that tab during a run can also interfere. Expect roughly 2 to 4 seconds per chat.
 - **The Deleted list is per tab and in memory only**; it clears on reload.
 - Chat dates and date sorting are not included. They may return if OpenAI and Google expose reliable timestamps through supported interfaces.
@@ -123,6 +123,7 @@ npm run typecheck
 npm run build
 npm test
 npm run package
+npm run site
 ```
 
 React, shadcn/ui components, Tailwind CSS and Lucide icons are bundled locally at build time; the panel renders with React in the browser. Clicking the toolbar icon on any other site opens the landing page, which is a live demo of the panel on a pretend chat site. `npm run storybook` runs the same demo in Storybook, with a light and a dark control for every theme color; it is experimental and a work in progress ([Storybook guide →](.storybook/README.md)). [Development details →](docs/DEVELOPMENT.md)

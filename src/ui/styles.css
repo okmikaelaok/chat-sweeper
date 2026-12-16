@@ -1679,7 +1679,8 @@ dialog a {
   font-weight: 600;
 }
 
-.about-source {
+.about-source,
+.about-privacy {
   display: inline-flex;
   gap: 8px;
   align-items: center;

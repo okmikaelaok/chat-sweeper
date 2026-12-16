@@ -8,7 +8,10 @@ npm run typecheck
 npm run build
 npm test
 npm run package
+npm run site
 ```
+
+`npm run site` builds the website for chatsweeper.com into `dist/site/` from the built `extension/` folder (run `npm run build` first): the landing demo becomes `index.html` at the site root, next to the scripts, icons and chat pictures it loads, plus the privacy policy from `src/site/`. The extension's manifest and background script are left out. `.github/workflows/pages.yml` runs the same command and deploys `dist/site/` to GitHub Pages whenever a GitHub release is published; it can also be started by hand from the Actions tab. `npm test` builds the site into `.tools/site-test/`, checks that every file the pages load is there, that the privacy policy names every manifest permission and the stored keys, and that the panel runs on the built page.
 
 `npm test` needs a local Chrome/Chromium installation. Set `CHROME_BIN` to its executable if automatic discovery fails. Browser fixtures run headlessly in isolated profiles under `.tools/`; they never sign in to accounts or delete real chats. The package command also needs Python 3 (`py` on Windows or `python3` elsewhere; override with `PYTHON_BIN`). It writes `dist/chatsweeper-extension-vX.Y.Z.zip` and `dist/chatsweeper-source-vX.Y.Z.zip`, using the version in `package.json`. The second archive includes corresponding editable source and build instructions for GPLv3 distribution. Publish both together if distributing a generated release.
 

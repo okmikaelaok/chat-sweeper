@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Privacy policy · ChatSweeper</title>
+    <meta
+      name="description"
+      content="ChatSweeper collects no data. Everything it saves stays in your browser."
+    />
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/icon-32.png" />
+    <link rel="stylesheet" href="privacy.css" />
+  </head>
+  <body>
+    <header class="site-bar">
+      <a class="site-brand" href="./">
+        <img src="assets/icon-48.png" alt="" width="28" height="28" />
+        ChatSweeper
+      </a>
+    </header>
+    <main class="policy">
+      <h1>Privacy policy</h1>
+      <p class="policy-updated">Last updated: December 16, 2026</p>
+
+      <p class="policy-summary">
+        <strong>In short:</strong> ChatSweeper doesn't collect, send, sell or
+        share any of your data. It has no servers, accounts, analytics, ads or
+        trackers. The little it saves stays in your own browser.
+      </p>
+
+      <h2>What ChatSweeper reads</h2>
+      <p>
+        ChatSweeper runs only on chatgpt.com, chat.openai.com, claude.ai and
+        gemini.google.com. On those sites it reads the chat titles and chat
+        links that the site already shows you, so it can list them in its panel.
+        It doesn't read the messages inside your chats. What it reads stays in
+        the open tab and is forgotten when you close or reload it.
+      </p>
+
+      <h2>What ChatSweeper saves</h2>
+      <p>
+        ChatSweeper saves these items in your browser's extension storage, on
+        your own computer:
+      </p>
+      <ul>
+        <li>
+          <strong>Protected chats:</strong> the ID of each chat you protect, one
+          entry per chat, stored as
+          <code>chat-manager:protected:&lt;site&gt;:&lt;chat ID&gt;</code>. Only
+          the ID is saved, not the title or the contents.
+        </li>
+        <li>
+          <strong>Settings:</strong> whether to confirm before deleting, how
+          many chats to show per page and whether to open the panel on page
+          load, stored as <code>chatsweeper:settings</code>.
+        </li>
+        <li>
+          <strong>Theme:</strong> Light, Dark or System, stored as
+          <code>chatsweeper:theme</code>.
+        </li>
+        <li>
+          <strong>Tips:</strong> whether you have seen the first-run tips,
+          stored as <code>chatsweeper:tips-seen</code>.
+        </li>
+        <li>
+          <strong>Reopen after reload:</strong> if the page reloads within a few
+          seconds of opening the panel, a short-lived note in the tab's session
+          storage, <code>chatsweeper:reopen-panel</code>, opens the panel again.
+          It is removed as soon as it has been used.
+        </li>
+      </ul>
+      <p>
+        The list of chats deleted in a session is kept in memory only and is
+        gone when you close or reload the tab.
+      </p>
+
+      <h2>What ChatSweeper sends</h2>
+      <p>
+        Nothing. ChatSweeper makes no network requests of its own and uses no
+        APIs. When you delete a chat, ChatSweeper clicks through the site's own
+        menu and delete dialog in your open tab, the same steps you would take
+        by hand. The chat site then handles the deletion under its own privacy
+        policy.
+      </p>
+
+      <h2>Permissions</h2>
+      <ul>
+        <li>
+          <code>storage</code>: saves the items listed above on your computer.
+        </li>
+        <li>
+          <code>activeTab</code>: lets the toolbar button open or close the
+          panel in the tab you are looking at, only when you click it.
+        </li>
+        <li>
+          <strong>Site access:</strong> ChatSweeper can read and change pages
+          only on ChatGPT (chatgpt.com and its old address chat.openai.com),
+          Claude (claude.ai) and Gemini (gemini.google.com). It never runs
+          inside any other website.
+        </li>
+      </ul>
+
+      <h2>How long it's kept</h2>
+      <p>
+        ChatSweeper's saved items stay on your computer until you remove them.
+        They survive closing the browser, updates, and clearing your cookies,
+        cache or history, because extension storage is separate from website
+        data. They are not synced to your other devices.
+      </p>
+      <ul>
+        <li>
+          <strong>Remove one protection:</strong> click the chat's shield in the
+          panel.
+        </li>
+        <li><strong>Remove all protections:</strong> use Unprotect all.</li>
+        <li>
+          <strong>Remove everything:</strong> remove ChatSweeper from your
+          browser. Chrome then deletes everything it saved.
+        </li>
+      </ul>
+      <p>
+        If you delete a protected chat on the chat site itself, its ID stays
+        saved until you remove ChatSweeper. Chat IDs can't be used to open or
+        restore a deleted chat.
+      </p>
+
+      <h2>This website</h2>
+      <p>
+        chatsweeper.com is hosted on GitHub Pages. The site uses no cookies,
+        analytics or trackers. The live demo runs entirely in your browser with
+        pretend chats, and forgets its settings when you leave the page. GitHub
+        may log visitors' IP addresses for security, as described in the
+        <a
+          href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement"
+          >GitHub General Privacy Statement</a
+        >.
+      </p>
+
+      <h2>Changes and contact</h2>
+      <p>
+        Changes to this policy are published on this page, with the date at the
+        top, and in the
+        <a href="https://github.com/okmikaelaok/chat-sweeper"
+          >source code on GitHub</a
+        >. Questions are welcome as a
+        <a href="https://github.com/okmikaelaok/chat-sweeper/issues"
+          >GitHub issue</a
+        >.
+      </p>
+
+      <p class="policy-footer">
+        ChatSweeper is an independent project, not affiliated with OpenAI,
+        Anthropic or Google. <a href="./">Back to ChatSweeper</a>
+      </p>
+    </main>
+  </body>
+</html>

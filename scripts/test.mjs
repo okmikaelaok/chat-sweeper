@@ -1,6 +1,6 @@
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
-import { mkdir, mkdtemp, writeFile, readFile } from "node:fs/promises";
+import { mkdir, mkdtemp, writeFile, readFile, rm } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import path from "node:path";
 const chrome =
@@ -222,7 +222,9 @@ if (
   !landingDemo.includes(`id="chat-thread"`) ||
   landingDemo.includes(`id="privacy"`) ||
   landingDemo.includes(`href="#privacy"`) ||
-  !landingDemo.includes(`class="answer-perks"`) ||
+  !/class="answer-perks"[\s\S]*?perk-wide perk-account[\s\S]*?<strong>No subscription<\/strong>[\s\S]*?<strong>Free<\/strong>[\s\S]*?<strong>Open source<\/strong>[\s\S]*?perk-local[\s\S]*?<strong>Local<\/strong>[\s\S]*?<\/ul>/.test(
+    landingDemo,
+  ) ||
   !landingDemo.includes(`id="try-now"`) ||
   !landingDemo.includes(`class="live-badge"`) ||
   !landingDemo.includes(`data-demo-open="(min-width: 1280px)"`) ||
@@ -260,6 +262,87 @@ if (
   !chatImages.every((image) => existsSync("extension/demo/" + image))
 )
   throw new Error("Every demo chat needs a conversation, with its pictures");
+const siteDir = path.resolve(".tools/site-test");
+await rm(siteDir, { recursive: true, force: true });
+if (
+  spawnSync(process.execPath, ["scripts/site.mjs", siteDir], {
+    stdio: "inherit",
+  }).status !== 0
+)
+  throw new Error("The website build failed");
+const siteFile = (file) => readFile(path.join(siteDir, file), "utf8");
+const localLinks = (html) =>
+  [...html.matchAll(/(?:src|href)="([^"]+)"/g)]
+    .map((match) => match[1])
+    .filter((link) => !/^(?:[a-z]+:|#)/.test(link));
+const siteIndex = await siteFile("index.html");
+const privacyPage = await siteFile("privacy.html");
+if (
+  !siteIndex.includes(`v${packageInfo.version}`) ||
+  siteIndex.includes('"../') ||
+  ![...localLinks(siteIndex), ...localLinks(privacyPage), ...chatImages].every(
+    (file) => existsSync(path.join(siteDir, file)),
+  ) ||
+  ["manifest.json", "background.js", "demo", "landing.html"].some((file) =>
+    existsSync(path.join(siteDir, file)),
+  )
+)
+  throw new Error(
+    "The website must be the landing page at its root with every file it loads",
+  );
+if (
+  ![landingDemo, aboutSource, readme].every((text) =>
+    text.includes("https://chatsweeper.com/privacy"),
+  ) ||
+  !limitationLabels.includes("Saved in this browser:") ||
+  !privacyPage.includes("<h1>Privacy policy</h1>") ||
+  !privacyPage.includes("<h2>How long it's kept</h2>") ||
+  !privacyPage.includes("remove ChatSweeper") ||
+  !privacyPage.includes('href="./"') ||
+  !manifest.permissions.every((permission) =>
+    privacyPage.includes(`<code>${permission}</code>`),
+  ) ||
+  ![
+    "chat-manager:protected:",
+    "chatsweeper:settings",
+    "chatsweeper:theme",
+    "chatsweeper:tips-seen",
+    "chatsweeper:reopen-panel",
+  ].every((key) => privacyPage.includes(`<code>${key}`))
+)
+  throw new Error(
+    "The privacy policy must be linked from the landing page and explain every permission and stored key",
+  );
+const pagesWorkflow = existsSync(".github/workflows/pages.yml")
+  ? await readFile(".github/workflows/pages.yml", "utf8")
+  : "";
+if (
+  !/release:\s+types: \[published\]/.test(pagesWorkflow) ||
+  !pagesWorkflow.includes("workflow_dispatch:") ||
+  !pagesWorkflow.includes("node scripts/site.mjs dist/site") ||
+  !pagesWorkflow.includes("path: dist/site") ||
+  !pagesWorkflow.includes("actions/deploy-pages@")
+)
+  throw new Error(
+    "GitHub Pages must deploy the website when a release is published",
+  );
+const siteProfile = await mkdtemp(path.resolve(".tools/test-profile-"));
+const siteDom = spawnSync(
+  chrome,
+  [
+    "--headless",
+    "--disable-gpu",
+    "--no-first-run",
+    `--user-data-dir=${siteProfile}`,
+    "--window-size=1440,900",
+    "--virtual-time-budget=5000",
+    "--dump-dom",
+    pathToFileURL(path.join(siteDir, "index.html")).href,
+  ],
+  { encoding: "utf8", windowsHide: true, timeout: 40000 },
+).stdout;
+if (!siteDom?.includes('id="chatsweeper-root"'))
+  throw new Error("The website must run the ChatSweeper panel");
 console.log(
   `${checks} browser checks; manifest, asset paths and permission checks passed.`,
 );
