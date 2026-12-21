@@ -1,12 +1,12 @@
 <div align="center">
   <img src="extension/assets/icon-128.png" width="64" height="64" alt="ChatSweeper icon">
   <h1>ChatSweeper</h1>
-  <p><strong>v0.16.3</strong> · Early release</p>
+  <p><strong>v1.0.1</strong></p>
   <p><strong>Select. Manage. Keep or Sweep.</strong></p>
   <p>Find, organize and delete ChatGPT, Claude and Gemini chats from one panel.</p>
   <p>
     <a href="https://chatsweeper.com"><img src="docs/images/buttons/live-demo.svg" width="272" height="64" alt="Try the live demo on chatsweeper.com, no install"></a>
-    <a href="#install"><img src="docs/images/buttons/chrome-web-store-soon.svg" width="232" height="64" alt="Chrome Web Store: coming soon"></a>
+    <a href="https://chromewebstore.google.com/detail/chatsweeper/debcjnmpnaookhohgfhlgmpppaofkmpk"><img src="docs/images/buttons/chrome-web-store.svg" width="272" height="64" alt="Get ChatSweeper from the Chrome Web Store"></a>
     <a href="#install"><img src="docs/images/buttons/edge-add-ons-soon.svg" width="232" height="64" alt="Edge Add-ons: coming soon"></a>
   </p>
   <p><strong>Works on:</strong> <a href="https://chatgpt.com/">ChatGPT</a> · <a href="https://claude.ai/new">Claude</a> · <a href="https://gemini.google.com/app">Gemini</a></p>
@@ -16,7 +16,7 @@
 
 ## Features
 
-The main chat management features are ready for this early release, in both light and dark mode.
+The main chat management features are ready, in both light and dark mode.
 
 - **Live demo:** click the extension icon on any other site to open the ChatSweeper landing page, a pretend chat site where you can try the panel without signing in. Nothing you do there touches your real chats.
 - **Detect:** recognizes ChatGPT, Claude or Gemini automatically. Open ChatSweeper in a tab for each site and switch between them; each tab manages its own site's chats.
@@ -76,7 +76,17 @@ The main chat management features are ready for this early release, in both ligh
 
 ## Install
 
-ChatSweeper isn't in the extension stores yet, so install it from GitHub. These steps work in any desktop Chromium browser, such as Chrome, Edge, Brave and Opera. No build step or API key is needed.
+### From the Chrome Web Store
+
+1. Open [ChatSweeper on the Chrome Web Store](https://chromewebstore.google.com/detail/chatsweeper/debcjnmpnaookhohgfhlgmpppaofkmpk) and click **Add to Chrome**.
+2. Refresh [ChatGPT](https://chatgpt.com/), [Claude](https://claude.ai/new) or [Gemini](https://gemini.google.com/app), sign in and expand the chat sidebar.
+3. Open ChatSweeper with the purple **ChatSweeper** button in the bottom-right corner, or the browser's extension icon.
+
+The store installs updates automatically. Most Chromium browsers, such as Edge, Brave and Opera, can install from the Chrome Web Store too; some ask you to allow extensions from other stores first.
+
+### From GitHub
+
+These steps work in any desktop Chromium browser, such as Chrome, Edge, Brave and Opera. No build step or API key is needed.
 
 1. Download `chatsweeper-extension-vX.Y.Z.zip` from the [latest release](https://github.com/okmikaelaok/chat-sweeper/releases/latest).
 2. Extract it. On Windows, right-click the zip and choose **Extract All**. This creates a `chatsweeper-extension-vX.Y.Z` folder.
@@ -92,9 +102,9 @@ ChatSweeper isn't in the extension stores yet, so install it from GitHub. These 
 
 **Installing from the source code instead?** Download or clone this repository, then in step 4 select the `extension/` folder inside it.
 
-To update, extract the new zip and copy its files into the folder you loaded before (replace them), click **Reload** on the extension card, then refresh your chat tabs. Don't remove the extension: that deletes your protected chats and settings.
+To update a GitHub install, extract the new zip and copy its files into the folder you loaded before (replace them), click **Reload** on the extension card, then refresh your chat tabs. Don't remove the extension: that deletes your protected chats and settings.
 
-**Browsers:** ChatSweeper is designed for desktop Chromium browsers, such as Chrome, Edge, Brave and Opera. Chromium is the open-source engine those browsers share, so ChatSweeper is not Chrome-only. Chrome is locally tested; the others are expected to work. Store listings are coming for the Chrome Web Store and Edge Add-ons, but not every browser will have one. In any Chromium browser, you can load the zip from the [latest release](https://github.com/okmikaelaok/chat-sweeper/releases/latest) instead. Mobile and small screens, Firefox and Safari are on the [roadmap](#roadmap). Access is limited to ChatGPT (and its legacy hostname), Claude and Gemini, with `activeTab` and `storage` permissions.
+**Browsers:** ChatSweeper is designed for desktop Chromium browsers, such as Chrome, Edge, Brave and Opera. Chromium is the open-source engine those browsers share, so ChatSweeper is not Chrome-only. Chrome is locally tested; the others are expected to work. ChatSweeper is on the [Chrome Web Store](https://chromewebstore.google.com/detail/chatsweeper/debcjnmpnaookhohgfhlgmpppaofkmpk), and an Edge Add-ons listing is coming soon. In any Chromium browser, you can also load the zip from the [latest release](https://github.com/okmikaelaok/chat-sweeper/releases/latest) instead. Mobile and small screens, Firefox and Safari are on the [roadmap](#roadmap). Access is limited to ChatGPT (and its legacy hostname), Claude and Gemini, with `activeTab` and `storage` permissions.
 
 ## Limitations
 
@@ -117,7 +127,7 @@ These are plans, not dates:
 - **Firefox:** a version of ChatSweeper for Firefox.
 - **Safari:** a version of ChatSweeper for Safari.
 
-Chrome Web Store and Edge Add-ons listings are coming soon too. Until then, install ChatSweeper from GitHub as described in [Install](#install).
+An Edge Add-ons listing is coming soon too. Until then, Edge can install ChatSweeper from the Chrome Web Store or from GitHub, as described in [Install](#install).
 
 ## Build & Test
 

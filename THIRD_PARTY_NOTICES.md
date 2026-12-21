@@ -1,6 +1,6 @@
 # ChatSweeper — third-party notices
 
-Copyright © 2026 Mikaela Marie Punzalan. ChatSweeper's original code is licensed under **GPL-3.0-only**; see [LICENSE](LICENSE). Third-party materials retain their own notices and licenses.
+Copyright © 2026 Mikaela Marie Punzalan (okmikaelaok). ChatSweeper's original code is licensed under **GPL-3.0-only**; see [LICENSE](LICENSE). Third-party materials retain their own notices and licenses.
 
 | Material | Attribution | License |
 | --- | --- | --- |
@@ -12,4 +12,4 @@ Copyright © 2026 Mikaela Marie Punzalan. ChatSweeper's original code is license
 
 shadcn/ui components are retained as editable TypeScript source in `src/ui/components/ui/`. The panel and the welcome page are rendered in the browser by React, bundled into the extension with Tailwind CSS compiled locally. The extension does not download remote scripts, icons, fonts or styles. React, Lucide SVGs and the generated CSS are included in the extension bundle.
 
-Gemini, ChatGPT, Google Chrome and other product names belong to their respective owners. ChatSweeper is an independent project, not affiliated with or endorsed by Google or OpenAI.
+ChatGPT, Claude, Gemini, Google Chrome, Microsoft Edge and other product names belong to their respective owners. ChatSweeper is an independent project, not affiliated with or endorsed by OpenAI, Anthropic, Google or Microsoft.

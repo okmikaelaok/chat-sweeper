@@ -78,10 +78,24 @@ const manifest = JSON.parse(await readFile("extension/manifest.json", "utf8"));
 if (manifest.name !== "ChatSweeper" || manifest.version !== packageInfo.version)
   throw new Error("Unexpected manifest branding/version");
 if (
-  manifest.author !== "Mikaela Marie Punzalan" ||
+  manifest.author !== "Mikaela Marie Punzalan (okmikaelaok)" ||
   !manifest.description.startsWith("Select. Manage. Keep or Sweep.")
 )
   throw new Error("Missing author/subtitle");
+if (manifest.homepage_url !== "https://chatsweeper.com")
+  throw new Error("The manifest homepage_url must be the ChatSweeper website");
+const thirdPartyNotices = await readFile("THIRD_PARTY_NOTICES.md", "utf8");
+if (
+  !thirdPartyNotices.includes(
+    "not affiliated with or endorsed by OpenAI, Anthropic, Google or Microsoft",
+  ) ||
+  !(await readFile("src/demo/landing.html", "utf8")).includes(
+    "Not affiliated with OpenAI, Anthropic or Google.",
+  )
+)
+  throw new Error(
+    "The notices and the landing page must say ChatSweeper is not affiliated with the chat sites' companies",
+  );
 for (const file of [
   ...manifest.content_scripts[0].js,
   manifest.background.service_worker,
@@ -167,8 +181,22 @@ if (
   throw new Error(
     "README and USAGE must give chrome://extensions and edge://extensions as examples of the browser's extensions page",
   );
+const CHROME_WEB_STORE_URL =
+  "https://chromewebstore.google.com/detail/chatsweeper/debcjnmpnaookhohgfhlgmpppaofkmpk";
 const landingDownload =
   landingDemo.split('id="download"')[1]?.split("</section>")[0] ?? "";
+const downloadButtons = [
+  ...landingDownload.matchAll(/<a\s+class="([^"]+)"\s+href="([^"]+)"/g),
+];
+if (
+  downloadButtons.length !== 2 ||
+  !downloadButtons[0][2].startsWith("https://github.com/") ||
+  downloadButtons[1][2] !== CHROME_WEB_STORE_URL ||
+  !downloadButtons.every(([, className]) => className === "action-primary")
+)
+  throw new Error(
+    "The landing page must offer GitHub first, then the Chrome Web Store, both as primary buttons",
+  );
 if (
   !["Chrome, Edge, Brave and Opera", "zip", 'href="#roadmap"'].every((text) =>
     landingDownload.replace(/\s+/g, " ").includes(text),
@@ -186,7 +214,7 @@ const readmeHeader = readme.split("</div>")[0];
 if (
   ![
     '<a href="https://chatsweeper.com"><img src="docs/images/buttons/live-demo.svg"',
-    '<a href="#install"><img src="docs/images/buttons/chrome-web-store-soon.svg"',
+    `<a href="${CHROME_WEB_STORE_URL}"><img src="docs/images/buttons/chrome-web-store.svg"`,
     '<a href="#install"><img src="docs/images/buttons/edge-add-ons-soon.svg"',
     "Chrome, Edge, Brave and Opera",
     "plans, not dates",
@@ -244,6 +272,7 @@ if (
     "https://claude.ai/new",
     "https://gemini.google.com/app",
     "https://github.com/okmikaelaok/chat-sweeper/releases/latest",
+    CHROME_WEB_STORE_URL,
   ].every((url) => landingDemo.includes(`href="${url}"`)) ||
   ![
     "#overview",
@@ -360,6 +389,24 @@ if (
 )
   throw new Error(
     "The privacy policy must be linked from the landing page and explain every permission and stored key",
+  );
+const robotsTxt = await siteFile("robots.txt");
+const sitemapXml = await siteFile("sitemap.xml");
+if (
+  !/User-agent: \*\s+Allow: \//.test(robotsTxt) ||
+  /Disallow:\s*\S/.test(robotsTxt) ||
+  !robotsTxt.includes("Sitemap: https://chatsweeper.com/sitemap.xml") ||
+  !sitemapXml.includes("<loc>https://chatsweeper.com/</loc>") ||
+  !sitemapXml.includes("<loc>https://chatsweeper.com/privacy</loc>") ||
+  !siteIndex.includes(
+    '<link rel="canonical" href="https://chatsweeper.com/" />',
+  ) ||
+  !privacyPage.includes(
+    '<link rel="canonical" href="https://chatsweeper.com/privacy" />',
+  )
+)
+  throw new Error(
+    "The website must allow crawling, list its pages in sitemap.xml and give each page its canonical URL",
   );
 const pagesWorkflow = existsSync(".github/workflows/pages.yml")
   ? await readFile(".github/workflows/pages.yml", "utf8")

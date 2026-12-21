@@ -2,10 +2,10 @@
   "manifest_version": 3,
   "name": "ChatSweeper",
   "short_name": "ChatSweeper",
-  "version": "0.16.3",
+  "version": "1.0.1",
   "description": "Select. Manage. Keep or Sweep. Find, protect and delete ChatGPT, Claude and Gemini chats with visible progress.",
-  "author": "Mikaela Marie Punzalan",
-  "homepage_url": "https://github.com/okmikaelaok/chat-sweeper",
+  "author": "Mikaela Marie Punzalan (okmikaelaok)",
+  "homepage_url": "https://chatsweeper.com",
   "permissions": ["activeTab", "storage"],
   "action": {
     "default_title": "ChatSweeper — Select. Manage. Keep or Sweep.",
